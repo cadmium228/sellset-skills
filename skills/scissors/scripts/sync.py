@@ -1,0 +1,127 @@
+"""Synchronize one project-local SFX stem with Remotion without replacing previous versions."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+SKILL = Path(__file__).resolve().parents[1]
+SOUND = SKILL / 'scripts' / 'sound.py'
+TAG = 'motion-studio/sync-1'
+
+
+def sha(path):
+    with path.open('rb') as f:
+        return hashlib.file_digest(f, 'sha256').hexdigest()
+
+
+def read(path):
+    return json.loads(path.read_text(encoding='utf-8-sig'))
+
+
+def digest(data):
+    return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def inputs(plan, recorded):
+    cues = read(plan)
+    timing = read(plan.parent / cues['timing']) if 'timing' in cues else cues
+    names = [cue['marker'] for cue in cues['cues'] if 'marker' in cue]
+    names += [v for pair in cues.get('speech', []) for v in pair if isinstance(v, str)]
+    markers = timing.get('markers', {})
+    selected = {name: markers.get(name) for name in names}
+    files = {cue['file'] for cue in cues['cues'] if 'file' in cue}
+    sources = {name: sha(plan.parent / name) for name in files}
+    return digest([cues, timing['fps'], timing['frames'], selected, sources, recorded])
+
+
+def sync(folder, *, check=False, recorded=False, online=False, sound=SOUND):
+    project = folder.resolve(strict=True)
+    src, public = project / 'src', project / 'public'
+    plan = src / 'cues.json'
+    pointer, component = src / 'sound-studio.json', src / 'SoundLayer.tsx'
+    template = SKILL / 'assets' / component.name
+    raw_template = template.read_bytes()
+    legacy_template = raw_template.replace(b'scissors/scripts/sync.py', b'motion-studio/scripts/sync.py')
+    if component.exists() and component.read_bytes() not in (raw_template, legacy_template):
+        raise ValueError(f'{component.name} was edited manually. Save your changes under a separate name.')
+    previous = read(pointer) if pointer.exists() else {}
+    if pointer.exists() and (not isinstance(previous, dict) or previous.get('generator') != TAG):
+        raise ValueError(f'File {pointer} is in use and was not overwritten.')
+    # A rerun keeps an existing strict recording policy, even without the flag.
+    recorded = recorded or previous.get('recorded', False)
+    signature = inputs(plan, recorded)
+    if previous.get('signature') == signature and component.exists():
+        stem = public / previous['src']
+        report = project / previous['report']
+        if (stem.is_file() and report.is_file() and sha(stem) == previous['sha256'] and
+                sha(report) == previous['report_sha256']):
+            print('Sync is up to date.', stem, report, sep='\n')
+            return previous
+    if check:
+        raise ValueError('The track is missing, modified or stale. Run sync.py without --check.')
+    if not sound.is_file():
+        raise ValueError('Set --sound to the path of Scissors scripts/sound.py')
+    versions = project / 'out' / 'sound'
+    versions.mkdir(parents=True, exist_ok=True)
+    # Keep source audio and attribution outside public. Only the final stem goes to Remotion.
+    with tempfile.TemporaryDirectory(dir=versions) as tmp:
+        temp = Path(tmp) / 'build'
+        cmd = [sys.executable, '-I', '-X', 'utf8', str(sound), 'render', str(plan), '--out', str(temp)]
+        if online:
+            cmd.append('--online')
+        if recorded:
+            cmd.append('--recorded')
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
+        data = read(temp / 'placements.json')
+        if inputs(plan, recorded) != signature:
+            raise ValueError('Project changed during the build. Run sync again.')
+        checksum = sha(temp / 'sfx.wav')
+        version = versions / (signature[:12] + '-' + checksum[:12])
+        if version.exists():
+            for f in temp.rglob('*'):
+                if f.is_file() and sha(f) != sha(version / f.relative_to(temp)):
+                    raise ValueError(f'Local files for version {version} were modified. Save them separately.')
+        else:
+            temp.rename(version)
+    report = version / 'placements.json'
+    stem = public / 'sfx' / (checksum[:20] + '.wav')
+    stem.parent.mkdir(parents=True, exist_ok=True)
+    if stem.exists() and sha(stem) != checksum:
+        raise ValueError(f'Track {stem} changed. The original was left untouched.')
+    if not stem.exists():
+        with tempfile.TemporaryDirectory(dir=stem.parent) as tmp:
+            staged = Path(tmp) / stem.name
+            shutil.copyfile(version / 'sfx.wav', staged)
+            staged.rename(stem)
+    from fractions import Fraction
+    track = dict(generator=TAG, src=stem.relative_to(public).as_posix(), sha256=checksum,
+                 signature=signature, frames=data['frames'], fps=float(Fraction(data['fps'])),
+                 markers=data['markers'], recorded=recorded, report=report.relative_to(project).as_posix(),
+                 report_sha256=sha(report))
+    if not component.exists():
+        shutil.copyfile(template, component)
+    with tempfile.TemporaryDirectory(dir=src) as tmp:
+        staged = Path(tmp) / pointer.name
+        staged.write_text(json.dumps(track, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+        os.replace(staged, pointer)
+    print(f"Track accents: {len(data['cues'])}. Rendered WAV and report", stem, report, sep='\n')
+    return track
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('project', type=Path, nargs='?', default=Path.cwd())
+    parser.add_argument('--sound', type=Path, default=SOUND)
+    parser.add_argument('--check', action='store_true', help='Only check the current build, without writing files')
+    parser.add_argument('--recorded', action='store_true', help='Require documented recordings')
+    parser.add_argument('--online', action='store_true', help='Allow chosen remote Freesound files')
+    args = parser.parse_args()
+    try:
+        sync(args.project, check=args.check, recorded=args.recorded, online=args.online, sound=args.sound)
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
+        sys.exit('Scissors: ' + ('audio build failed' if isinstance(exc, subprocess.CalledProcessError) else str(exc)))

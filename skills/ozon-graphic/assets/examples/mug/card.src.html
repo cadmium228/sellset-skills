@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>mug</title>
+<!-- Example C "Desk scene": photo background with a veil on the text side, icon cards in a column,
+     accent gift plaque under the icon cards, nothing in the bottom band. Facts read off the photo. -->
+<link data-embed href="https://fonts.googleapis.com/css2?family=Onest:wght@600;700;800&family=Inter:wght@500;600;700&display=swap">
+<style>
+  :root {
+    --pad: 96px;
+    --accent: #c2561a;            /* amber of the glaze */
+    --accent-ink: #ffffff;
+    --paper: #ffffff;
+    --ink: #17181b;
+    --ink-soft: #53575d;
+    --radius: 32px;
+    --font-head: 'Onest', Arial, sans-serif;
+    --font-text: 'Inter', Arial, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 1600px; }
+  body { font-family: var(--font-text); color: var(--ink); text-rendering: optimizeLegibility; }
+  .card { position: relative; width: 1200px; height: 1600px; overflow: hidden;
+          background: linear-gradient(180deg, #ece7e0 0%, #d9d2c9 100%); }
+  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .veil { position: absolute; inset: 0;
+          background: linear-gradient(90deg, rgba(255, 253, 249, .94) 0%, rgba(255, 253, 249, .74) 42%, rgba(255, 253, 249, .10) 78%, rgba(255, 253, 249, 0) 100%),
+                      linear-gradient(180deg, rgba(255, 253, 249, .35) 0%, rgba(255, 253, 249, 0) 30%, rgba(255, 253, 249, 0) 70%, rgba(255, 253, 249, .55) 100%); }
+
+  .top { position: absolute; left: var(--pad); top: var(--pad); width: 1000px; }
+  .headline { font: 800 120px/1.02 var(--font-head); letter-spacing: -.02em; }
+  .headline .accent { color: var(--accent); }
+  .lead { margin-top: 18px; font: 600 46px/1.2 var(--font-text); color: var(--ink-soft); }
+
+  .icards { position: absolute; left: var(--pad); top: 492px; display: flex; flex-direction: column; gap: 20px; }
+  .icard { width: 286px; padding: 26px 20px 24px; border-radius: 36px; background: var(--paper); text-align: center;
+           box-shadow: 0 18px 44px rgba(40, 30, 20, .14); }
+  .icard svg { width: 88px; height: 88px; color: var(--accent); }
+  .icard span { display: block; margin-top: 14px; font: 700 32px/1.2 var(--font-text); color: var(--ink); }
+
+  .hero { position: absolute; left: 404px; top: 540px; width: 714px; height: 826px; object-fit: contain;
+          filter: drop-shadow(0 44px 40px rgba(40, 30, 20, .42)); }
+
+  .gift { position: absolute; left: 96px; top: 1156px; width: 286px; padding: 16px 22px; border-radius: 32px; background: var(--accent); color: var(--accent-ink);
+          font: 700 28px/1.2 var(--font-text); box-shadow: 0 18px 44px rgba(40, 30, 20, .20); }
+</style>
+</head>
+<body>
+<div class="card">
+  <img class="bg" src="bg.jpg" alt="">
+  <div class="veil"></div>
+  <div class="top">
+    <h1 class="headline">Декоративная<br><span class="accent">кружка</span></h1>
+    <p class="lead">Для чая, кофе и какао</p>
+  </div>
+  <div class="icards">
+    <div class="icard"><i data-icon="lucide:coffee"></i><span>Керамика</span></div>
+    <div class="icard"><i data-icon="lucide:flower-2"></i><span>Серебристый орнамент</span></div>
+    <div class="icard"><i data-icon="lucide:hand-grab"></i><span>Удобная ручка</span></div>
+  </div>
+  <img class="hero" src="product.png" alt="Кружка">
+  <div class="gift">Украсит кухню и подойдёт в подарок</div>
+</div>
+</body>
+</html>

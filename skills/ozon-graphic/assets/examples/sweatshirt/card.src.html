@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>sweatshirt</title>
+<!-- Example "Poster + liquid glass": model in front of a chrome-gradient Onest 900 headline, a big lime
+     plaque "ЧЁРНЫЙ" with a soft glow centered above the word, a left column of varied plaques
+     (accent plaque with an arrow, a numbered details card, an arch stat tile "4 акцента"), a glass callout
+     "БЕЛЫЙ ВОРОТ" with a leader line whose dot sits on the white collar. Painted canvas backdrop
+     (RefractGL refracts it). Facts read off the photo; nothing sits in the bottom band.
+     Every infographic element carries data-layer="info": `build.py --cover` hides them and leaves the clean cover for WB slot 1. -->
+<link data-embed href="https://fonts.googleapis.com/css2?family=Onest:wght@400;800;900&display=swap">
+<style>
+  :root {
+    --pad: 96px;
+    --accent: #d4ff3a;
+    --accent-ink: #0c0f0a;
+    --ink: #f5f6f8;
+    --ink-soft: #c3cad8;
+    --radius: 32px;
+    --font: 'Onest', Arial, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 1600px; }
+  body { font-family: var(--font); color: var(--ink); text-rendering: optimizeLegibility; }
+  .card { position: relative; width: 1200px; height: 1600px; overflow: hidden; background: #0b0d12; }
+  .bg { position: absolute; left: 0; top: 0; width: 1200px; height: 1600px; }
+  .card::after { content: ""; position: absolute; inset: 0; opacity: .085; mix-blend-mode: overlay; pointer-events: none;
+                 background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+  .logo { position: absolute; left: 96px; top: 94px; height: 64px; width: auto; }
+  .tag-lime { position: absolute; left: 320px; top: 84px; width: 560px; height: 160px; padding-top: 20px; border-radius: 40px; background: var(--accent);
+              color: var(--accent-ink); display: flex; align-items: center; justify-content: center;
+              font: 900 100px/1 var(--font); letter-spacing: -.01em;
+              box-shadow: 0 0 22px rgba(212, 255, 58, .55), 0 0 72px rgba(212, 255, 58, .34), 0 26px 46px rgba(0, 0, 0, .38); }
+
+  .headline { position: absolute; left: 96px; top: 238px; font: 900 196px/1 var(--font); letter-spacing: -.03em; white-space: nowrap; color: transparent;
+              background-image:
+                linear-gradient(104deg, rgba(255, 255, 255, 0) 36%, rgba(255, 255, 255, .80) 46%, rgba(255, 255, 255, 0) 56%),
+                repeating-linear-gradient(180deg, rgba(255, 255, 255, .10) 0 2px, rgba(8, 12, 22, .08) 2px 4px),
+                linear-gradient(180deg, #ffffff 0%, #e7ecf4 32%, #98a3b6 52%, #f2f5fa 66%, #8490a5 100%);
+              background-clip: text; -webkit-background-clip: text; }
+
+  .hero { position: absolute; left: 540px; top: 292px; width: 660px; height: 1325px;
+          filter: drop-shadow(0 34px 46px rgba(0, 0, 0, .55)); }
+
+  .leader { position: absolute; left: 924px; top: 494px; }
+  .collar { position: absolute; left: 1020px; top: 428px; width: 152px; height: 98px; border-radius: 26px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+            font: 800 26px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+
+  .facts { position: absolute; left: 96px; top: 482px; width: 430px; display: flex; flex-direction: column; gap: 18px; }
+
+  .plaque { padding: 22px 24px 24px; border-radius: var(--radius); }
+  .plaque.accent { background: var(--accent); color: var(--accent-ink);
+                   box-shadow: 0 0 20px rgba(212, 255, 58, .34), 0 20px 40px rgba(0, 0, 0, .32); }
+  .plaque h3 { display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 800 40px/1.05 var(--font); letter-spacing: -.01em; }
+  .plaque h3 svg { flex: none; width: 32px; height: 32px; }
+  .plaque small { display: block; margin-top: 8px; font: 400 29px/1.2 var(--font); opacity: .82; }
+
+  .glist { padding: 20px 22px; border-radius: var(--radius); color: var(--ink); }
+  .li { display: flex; gap: 16px; padding: 16px 0; }
+  .li:first-child { padding-top: 2px; }
+  .li:last-child { padding-bottom: 2px; }
+  .li + .li { border-top: 1.5px solid rgba(255, 255, 255, .16); }
+  .li b { flex: none; width: 46px; font: 800 28px/1.25 var(--font); color: rgba(255, 255, 255, .58); letter-spacing: .02em; }
+  .li h3 { font: 800 31px/1.12 var(--font); }
+  .li small { display: block; margin-top: 4px; font: 400 26px/1.22 var(--font); color: var(--ink-soft); }
+
+  .arch { height: 176px; border-radius: 88px 88px 52px 52px; padding: 22px 26px 22px 34px;
+          display: flex; align-items: center; gap: 22px; color: var(--ink);
+          background: linear-gradient(180deg, #232839 0%, #161a28 100%);
+          box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14); }
+  .arch b { font: 900 118px/0.86 var(--font); letter-spacing: -.04em; color: var(--ink); }
+  .arch-t { display: flex; flex-direction: column; gap: 6px; }
+  .arch strong { font: 800 30px/1 var(--font); letter-spacing: .05em; text-transform: uppercase; }
+  .arch small { font: 400 26px/1.25 var(--font); color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="card">
+  <canvas class="bg" width="1200" height="1600"></canvas>
+  <img class="logo" src="logo.svg" alt="SAINT" data-layer="info">
+  <div class="tag-lime" data-layer="info">ЧЁРНЫЙ</div>
+  <h1 class="headline" data-layer="info">СВИТШОТ</h1>
+  <img class="hero" src="model.png" alt="Свитшот SAINT">
+  <svg class="leader" width="116" height="122" viewBox="0 0 116 122" fill="none" aria-hidden="true" data-layer="info">
+    <circle cx="14" cy="101" r="9" fill="#0c0e14" stroke="#fff" stroke-width="4.5"/>
+    <path d="M27 90 L102 23" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+  </svg>
+  <div class="collar glass" id="collar" data-layer="info"><span>Белый</span><span>ворот</span></div>
+  <div class="facts" data-layer="info">
+    <div class="plaque accent">
+      <h3>Свободный крой <i data-icon="ph:arrow-up-right-bold"></i></h3>
+      <small>широкий рукав и прямой силуэт</small>
+    </div>
+    <div class="glist glass" id="glist">
+      <div class="li"><b>01</b><div><h3>Принт-звезда</h3><small>белый знак на груди</small></div></div>
+      <div class="li"><b>02</b><div><h3>Контрастная строчка</h3><small>белая нить по швам и рукавам</small></div></div>
+      <div class="li"><b>03</b><div><h3>Сетчатые вставки</h3><small>узорные панели на рукавах</small></div></div>
+    </div>
+    <div class="arch">
+      <b>4</b>
+      <div class="arch-t"><strong>акцента</strong><small>ворот · принт<br>строчка · сетка</small></div>
+    </div>
+  </div>
+</div>
+<script data-embed src="refractgl.js"></script>
+<script>
+(() => {
+  const cv = document.querySelector('canvas.bg'), g = cv.getContext('2d'), W = 1200, H = 1600;
+  const hero = document.querySelector('.hero');
+  const paint = () => {
+    const lin = g.createLinearGradient(0, 0, W, H);
+    lin.addColorStop(0, '#3a4260'); lin.addColorStop(.45, '#1b2030'); lin.addColorStop(1, '#090b11');
+    g.fillStyle = lin; g.fillRect(0, 0, W, H);
+    const v = g.createRadialGradient(860, 320, 0, 860, 320, 780);
+    v.addColorStop(0, 'rgba(124,108,255,.60)'); v.addColorStop(.5, 'rgba(90,70,220,.20)'); v.addColorStop(1, 'rgba(90,70,220,0)');
+    g.fillStyle = v; g.fillRect(0, 0, W, H);
+    const l = g.createRadialGradient(80, 1480, 0, 80, 1480, 640);
+    l.addColorStop(0, 'rgba(212,255,58,.26)'); l.addColorStop(1, 'rgba(212,255,58,0)');
+    g.fillStyle = l; g.fillRect(0, 0, W, H);
+    const h = g.createRadialGradient(600, 170, 0, 600, 170, 420);          // lime bloom behind the ЧЁРНЫЙ plaque
+    h.addColorStop(0, 'rgba(212,255,58,.30)'); h.addColorStop(1, 'rgba(212,255,58,0)');
+    g.fillStyle = h; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(200,214,255,.16)'; g.lineWidth = 2;
+    for (let x = 30; x < W; x += 120) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (let y = 20; y < H; y += 120) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    if (hero.complete && hero.naturalWidth) {
+      const r = hero.getBoundingClientRect();
+      g.drawImage(hero, r.left, r.top, r.width, r.height);
+    }
+  };
+  paint();
+  hero.decode().then(() => { paint(); if (window.RefractGL) RefractGL.invalidateBackdrop(); }).catch(() => {});
+  RefractGL.setBackdrop(cv);
+  new RefractGL('#glist', { preset: 'ios', thickness: 24 });
+  new RefractGL('#collar', { preset: 'ios', thickness: 16 });
+})();
+</script>
+</body>
+</html>

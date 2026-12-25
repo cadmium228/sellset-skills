@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>backpack</title>
+<link data-embed href="https://fonts.googleapis.com/css2?family=Onest:wght@600;700;800&family=Inter:wght@500;600;700&display=swap">
+<style>
+  :root {
+    --pad: 96px;
+    --accent: #a6f511;
+    --accent-ink: #101214;
+    --paper: #ffffff;
+    --ink: #f4f5f7;
+    --ink-soft: #a9b0bb;
+    --radius: 32px;
+    --font-head: 'Onest', Arial, sans-serif;
+    --font-text: 'Inter', Arial, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 1600px; }
+  body { font-family: var(--font-text); color: var(--ink); text-rendering: optimizeLegibility; }
+  .card { position: relative; width: 1200px; height: 1600px; overflow: hidden; background: #101114; }
+  .bg { position: absolute; left: 0; top: 0; width: 1200px; height: 1600px; }
+
+  .pill { position: absolute; left: 96px; top: 96px; display: inline-flex; align-items: center; gap: 16px;
+          padding: 12px 36px 12px 22px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+          font: 700 40px/1.15 var(--font-text); }
+  .pill .emoji { font-size: 50px; }
+  .headline { position: absolute; left: 90px; top: 245px; font: 800 152px/.95 var(--font-head); letter-spacing: -.025em; }
+  .headline .accent { color: var(--accent); }
+
+  .hero { position: absolute; left: 10px; top: 530px; width: 782px; height: 1000px;
+          filter: drop-shadow(0 50px 54px rgba(0, 0, 0, .55)); }
+
+  .plaque { position: absolute; left: 872px; width: 232px; padding: 24px 22px; border-radius: var(--radius); }
+  .plaque .stat { display: block; font: 800 124px/.82 var(--font-head); letter-spacing: -.03em; }
+  .plaque .label { display: block; margin-top: 10px; font: 700 36px/1.05 var(--font-head); }
+  .plaque small { display: block; margin-top: 8px; font: 500 28px/1.2 var(--font-text); opacity: .78; }
+  .plaque svg { display: block; width: 50px; height: 50px; margin-bottom: 14px; }
+  .plaque h3 { font: 700 34px/1.12 var(--font-head); }
+  .plaque.lime { top: 520px; background: var(--accent); color: var(--accent-ink); }
+  .plaque.lime small { opacity: .8; }
+  .plaque.white { top: 816px; background: var(--paper); color: #111418; }
+  .plaque.white svg { color: #111418; }
+  .plaque.glass { top: 1030px; color: #fff; }
+  .plaque.glass svg { color: var(--accent); }
+
+</style>
+</head>
+<body>
+<div class="card">
+  <canvas class="bg" width="1200" height="1600"></canvas>
+  <div class="pill"><i data-emoji="🎒"></i>На каждый день</div>
+  <h1 class="headline">РЮКЗАК ДЛЯ<br><span class="accent">ГОРОДА</span></h1>
+  <img class="hero" src="product.png" alt="Рюкзак">
+  <div class="plaque lime"><span class="stat">2</span><span class="label">отделения</span><small>основное и фронтальное</small></div>
+  <div class="plaque white"><i data-icon="lucide:briefcase"></i><h3>Ручка для переноски</h3></div>
+  <div class="plaque glass" id="g1"><i data-icon="lucide:move-horizontal"></i><h3>Боковые стяжки</h3><small>регулируют объём</small></div>
+</div>
+<script data-embed src="refractgl.js"></script>
+<script>
+(() => {
+  const cv = document.querySelector('canvas.bg'), g = cv.getContext('2d'), W = 1200, H = 1600;
+  const hero = document.querySelector('.hero');
+  const paint = () => {
+    const rad = g.createRadialGradient(260, -80, 0, 260, -80, 1500);
+    rad.addColorStop(0, '#40434e'); rad.addColorStop(.32, '#22242b'); rad.addColorStop(.68, '#111216'); rad.addColorStop(1, '#060607');
+    g.fillStyle = rad; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,.11)';
+    for (let y = 18; y < H; y += 30) for (let x = 18; x < W; x += 30) { g.beginPath(); g.arc(x, y, 1.7, 0, 6.2832); g.fill(); }
+    const beam = g.createLinearGradient(1250, 100, 350, 900);
+    beam.addColorStop(0, 'rgba(255,255,255,0)'); beam.addColorStop(.5, 'rgba(255,255,255,.10)'); beam.addColorStop(1, 'rgba(255,255,255,0)');
+    g.save(); g.transform(1, -.62, 0, 1, 0, 640); g.fillStyle = beam; g.fillRect(0, 60, W, 300); g.restore();
+    if (hero.complete && hero.naturalWidth) {
+      const r = hero.getBoundingClientRect();
+      g.drawImage(hero, r.left, r.top, r.width, r.height);
+    }
+  };
+  paint();
+  hero.decode().then(() => { paint(); if (window.RefractGL) RefractGL.invalidateBackdrop(); }).catch(() => {});
+  RefractGL.setBackdrop(cv);
+  new RefractGL('#g1', { preset: 'ios', thickness: 22 });
+})();
+</script>
+</body>
+</html>

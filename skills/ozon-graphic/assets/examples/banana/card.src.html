@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>banana</title>
+<!-- Demo card for Ozon: a bunch of bananas on a dark-green stage. No category pill — the card opens with the
+     amber sub-headline «спелые»: a real tilt shift (sharp diagonal band, blur only at the edges) on a dark
+     brush-stroke smear (mask assets/brush-stroke.png), cadmium228/tilt-shift-text. Below it the lowercase
+     Raleway 900 gradient headline «бананы» with a soft glow, and the mirrored banana bunch paints IN FRONT of the
+     headline, its stem covering the last letter. Yellow accent plaque and white checklist card carry a slight glow;
+     compact liquid-glass stat card (RefractGL) over a painted canvas; grain; facts stay out of the bottom band.
+     Info blocks carry data-layer="info". -->
+<link data-embed href="https://fonts.googleapis.com/css2?family=Raleway:wght@400..900&display=swap">
+<link data-embed href="tilt-shift-text.css">
+<style>
+  :root {
+    --pad: 96px;
+    --accent: #ffd83d;
+    --accent-ink: #14220f;
+    --ink: #f6f7f2;
+    --ink-soft: #cbd8c5;
+    --radius: 28px;
+    --font: 'Raleway', Arial, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 1600px; }
+  body { font-family: var(--font); color: var(--ink); text-rendering: optimizeLegibility; background: #060d09; }
+  .card { position: relative; width: 1200px; height: 1600px; overflow: hidden; background: #0b1710; }
+  .card::after { content: ""; position: absolute; inset: 0; opacity: .085; mix-blend-mode: overlay; pointer-events: none;
+                 background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  .bg { position: absolute; left: 0; top: 0; width: 1200px; height: 1600px; }
+
+  /* sub-headline: amber word with tilt shift on a brush-stroke smear. The mask keeps the paint's ragged dry-brush
+     edges; the ::before carries the mask so the parent's drop-shadow follows the stroke silhouette */
+  .sub-wrap { position: absolute; left: 66px; top: 74px; width: 670px; height: 204px; display: flex; align-items: center; justify-content: center; }
+  .brush { position: absolute; inset: 0; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .38)); }
+  .brush::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #1b211c 0%, #121613 100%);
+                   -webkit-mask: url(brush-stroke.png) center / 100% 100% no-repeat; mask: url(brush-stroke.png) center / 100% 100% no-repeat; }
+  /* tilt shift: angle 9, focus 50, width .18, falloff .34, blur .055, stretch 1.32 — a crisp band across the word, blur only at the edges */
+  .sub { position: relative; width: max-content; font: 900 116px/1 var(--font); letter-spacing: -.005em; color: #ffb52c;
+         filter: drop-shadow(0 0 22px rgba(255, 150, 40, .45)) drop-shadow(0 0 60px rgba(255, 120, 30, .22)); }
+  .headline { position: absolute; left: 90px; top: 276px; font: 900 248px/1 var(--font); letter-spacing: -.035em; white-space: nowrap;
+              color: transparent; background-image: linear-gradient(180deg, #fff8d6 0%, #ffe14d 52%, #ffc62e 100%);
+              background-clip: text; -webkit-background-clip: text;
+              filter: drop-shadow(0 0 26px rgba(255, 200, 60, .42)) drop-shadow(0 14px 22px rgba(0, 0, 0, .35)); }
+
+  /* the hero paints above the headline (it comes after it in the DOM): the bunch crosses «бананы», never the reverse.
+     mirrored: the bunch curls to the right and its stem crosses the last letter (no text on the fruit) */
+  .hero { position: absolute; left: 542px; top: 350px; width: 640px; height: 1149px; object-fit: contain;
+          transform: scaleX(-1); filter: drop-shadow(0 26px 30px rgba(0, 0, 0, .45)); }
+
+  .plaque { position: absolute; left: 96px; top: 600px; width: 430px; padding: 22px 24px 24px; border-radius: var(--radius); }
+  .plaque.accent { background: var(--accent); color: var(--accent-ink);
+                   box-shadow: 0 0 42px rgba(255, 216, 60, .38), 0 0 96px rgba(255, 200, 50, .14), 0 16px 32px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .35); }
+  .plaque h3 { display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 800 38px/1.05 var(--font); letter-spacing: -.015em; }
+  .plaque h3 svg { flex: none; width: 30px; height: 30px; }
+  .plaque small { display: block; margin-top: 8px; font: 500 27px/1.25 var(--font); opacity: .84; }
+
+  .check { position: absolute; left: 96px; top: 802px; width: 430px; padding: 26px 24px; border-radius: var(--radius);
+           background: #f5f6ef; color: #14220f; display: flex; flex-direction: column; gap: 18px;
+           box-shadow: 0 0 38px rgba(245, 246, 239, .26), 0 0 90px rgba(230, 255, 210, .10), 0 18px 36px rgba(0, 0, 0, .28); }
+  .check .c { display: flex; align-items: center; gap: 15px; font: 700 28px/1.16 var(--font); letter-spacing: -.005em; }
+  .check .c i { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+  .check .c svg { width: 24px; height: 24px; }
+
+  .stat { position: absolute; left: 96px; top: 1062px; width: 430px; height: 176px; border-radius: 40px;
+          padding: 18px 22px 18px 26px; display: flex; align-items: center; gap: 14px; color: var(--ink); }
+  .stat b { font: 900 86px/0.9 var(--font); letter-spacing: -.04em; color: var(--accent); }
+  .stat-t { display: flex; flex-direction: column; gap: 4px; }
+  .stat strong { font: 800 29px/1 var(--font); letter-spacing: .05em; text-transform: uppercase; }
+  .stat small { font: 500 26px/1.18 var(--font); color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="card">
+  <canvas class="bg" width="1200" height="1600"></canvas>
+  <div class="sub-wrap" data-layer="info">
+    <div class="brush" aria-hidden="true"></div>
+    <div class="sub" data-tst data-tst-angle="9" data-tst-focus="50" data-tst-width="0.18" data-tst-falloff="0.34" data-tst-blur="0.055" data-tst-stretch="1.32" data-tst-layers="8" data-tst-halo="#ff7a1a">спелые</div>
+  </div>
+  <h1 class="headline" data-layer="info">бананы</h1>
+  <img class="hero" src="product.png" alt="Связка спелых бананов">
+  <div class="plaque accent" data-layer="info">
+    <h3>Источник калия <i data-icon="ph:arrow-up-right-bold"></i></h3>
+    <small>и клетчатки —<br>для сытости и энергии</small>
+  </div>
+  <div class="check" data-layer="info">
+    <div class="c"><i><i data-icon="ph:check-bold"></i></i>Натуральный состав</div>
+    <div class="c"><i><i data-icon="ph:check-bold"></i></i>Без добавленного сахара</div>
+    <div class="c"><i><i data-icon="ph:check-bold"></i></i>Удобно взять с собой</div>
+  </div>
+  <div class="stat glass" id="stat" data-layer="info">
+    <b>≈90</b>
+    <div class="stat-t"><strong>ккал</strong><small>в одном банане</small></div>
+  </div>
+</div>
+<script data-embed src="tilt-shift-text.js"></script>
+<script data-embed src="refractgl.js"></script>
+<script>
+(() => {
+  const cv = document.querySelector('canvas.bg'), g = cv.getContext('2d'), W = 1200, H = 1600;
+  const hero = document.querySelector('.hero');
+  const paint = () => {
+    const lin = g.createLinearGradient(0, 0, W * .55, H);
+    lin.addColorStop(0, '#1d4832'); lin.addColorStop(.45, '#0e2a1d'); lin.addColorStop(1, '#06120d');
+    g.fillStyle = lin; g.fillRect(0, 0, W, H);
+    const warm = g.createRadialGradient(860, 880, 0, 860, 880, 820);      // warm light behind the bunch
+    warm.addColorStop(0, 'rgba(255, 205, 70, .44)'); warm.addColorStop(.45, 'rgba(255, 190, 60, .15)'); warm.addColorStop(1, 'rgba(255, 190, 60, 0)');
+    g.fillStyle = warm; g.fillRect(0, 0, W, H);
+    const teal = g.createRadialGradient(130, 70, 0, 130, 70, 560);        // cool light top-left
+    teal.addColorStop(0, 'rgba(110, 220, 160, .16)'); teal.addColorStop(1, 'rgba(110, 220, 160, 0)');
+    g.fillStyle = teal; g.fillRect(0, 0, W, H);
+    const lime = g.createRadialGradient(140, 1540, 0, 140, 1540, 800);     // lime floor light fills the lower-left corner
+    lime.addColorStop(0, 'rgba(160, 215, 90, .28)'); lime.addColorStop(.55, 'rgba(150, 210, 80, .10)'); lime.addColorStop(1, 'rgba(150, 220, 80, 0)');
+    g.fillStyle = lime; g.fillRect(0, 0, W, H);
+    g.save(); g.translate(940, 1520); g.scale(1.45, 0.34);                // warm floor bounce spreading under the bunch
+    const floor = g.createRadialGradient(0, 0, 0, 0, 0, 420);
+    floor.addColorStop(0, 'rgba(255, 195, 80, .19)'); floor.addColorStop(1, 'rgba(255, 195, 80, 0)');
+    g.fillStyle = floor; g.beginPath(); g.arc(0, 0, 420, 0, 6.283); g.fill(); g.restore();
+    g.save(); g.translate(420, 1510); g.scale(1.6, 0.36);                 // faint floor pool in the lower-left corner
+    const pool = g.createRadialGradient(0, 0, 0, 0, 0, 380);
+    pool.addColorStop(0, 'rgba(130, 200, 110, .13)'); pool.addColorStop(1, 'rgba(130, 200, 110, 0)');
+    g.fillStyle = pool; g.beginPath(); g.arc(0, 0, 380, 0, 6.283); g.fill(); g.restore();
+    g.fillStyle = 'rgba(230, 255, 210, .09)';
+    for (let x = 36; x < W; x += 56) for (let y = 36; y < H; y += 56) { g.beginPath(); g.arc(x, y, 2, 0, 6.283); g.fill(); }
+    const vig = g.createRadialGradient(600, 800, 420, 600, 800, 940);      // vignette
+    vig.addColorStop(0, 'rgba(0, 0, 0, 0)'); vig.addColorStop(.62, 'rgba(0, 0, 0, 0)'); vig.addColorStop(1, 'rgba(0, 0, 0, .40)');
+    g.fillStyle = vig; g.fillRect(0, 0, W, H);
+    g.save(); g.translate(985, 1478); g.scale(1, 0.155);                  // soft ground shadow under the bunch tips
+    const sh = g.createRadialGradient(0, 0, 0, 0, 0, 330);
+    sh.addColorStop(0, 'rgba(0, 0, 0, .52)'); sh.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    g.fillStyle = sh; g.beginPath(); g.arc(0, 0, 320, 0, 6.283); g.fill(); g.restore();
+    if (hero.complete && hero.naturalWidth) {
+      const r = hero.getBoundingClientRect();
+      g.save(); g.translate(r.right, r.top); g.scale(-1, 1);             // same mirroring as the <img>
+      g.drawImage(hero, 0, 0, r.width, r.height); g.restore();
+    }
+  };
+  paint();
+  hero.decode().then(() => { paint(); if (window.RefractGL) RefractGL.invalidateBackdrop(); }).catch(() => {});
+  RefractGL.setBackdrop(cv);
+  new RefractGL('#stat', { preset: 'ios', thickness: 22 });
+})();
+</script>
+</body>
+</html>

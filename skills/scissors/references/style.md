@@ -1,0 +1,26 @@
+# Palette, motion, and reference analysis
+
+## Building a scene
+
+Start with one object or action. Move the camera in to show an important detail and pull back to reveal the context. Keep the anchor point fixed during the zoom. Show the change first, then place a short label next to the object that changed. Align labels along a shared axis and check their coordinates in every frame of the move.
+
+Use authentic brand marks. Remove decorative stripes, underlines, and cuts that distract from the action. Match the sound to the physics of the action. For example, when an object falls, align a short attack with the moment of contact and add a decaying resonance that suits the material.
+
+## Choosing a palette for the task
+
+Choose one background per section of the story. Check text and silhouette contrast in grayscale. The project palette or a supplied reference takes precedence.
+
+| Scene | Starting colors | Composition and motion |
+|---|---|---|
+| Game world or how an object is built | Sand `#EAD7A1`, mint `#BBDAC4` | Start with one detail, show its role, and reveal the wide shot. Leave room to one side for labels anchored to it. |
+| Diagram or spatial grid | Light blue `#B1CCDF`, lilac `#C9BBE2` | Let viewers follow one element from an isolated shape to its place in the structure. |
+| Process demonstration | Peach `#ECC4B4`, mint `#C3E1CC`, graphite `#1B1F23` | Keep the diagram separate from the screen recording. Return to the part of the interface that shows the result of the action. |
+| Comparison of two results | Near-black `#030505`–`#0E0E11`, light text | Match the scales and synchronize the start of the action. Keep a common axis and highlight the specific difference. |
+
+## Refining motion from a reference
+
+For a specific transition, use the supplied clip or available timecodes. For a short insert, 5–15 seconds is usually enough. Analyze the file locally. Record the object’s size as a fraction of the frame, the anchor position, the durations of acceleration, deceleration, and hold, when the text appears, and when the sound hits.
+
+To check a zoom, choose two points on the same rigid object and compare the distance between them across several frames. Find the point on the screen that stays fixed. If a perspective camera rotates, also assess parallax and how different depth planes overlap.
+
+Still images let you assess composition and palette. To measure frame rate, the motion curve, audio, and transition duration, you need a video clip. Distinguish measured parameters from those chosen for the new scene. Adapt the technique while keeping the graphics and sound original.

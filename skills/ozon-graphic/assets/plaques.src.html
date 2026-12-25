@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>ozon-graphic — plaque kit</title>
+<!-- Reference board: 23 plaque types built with plain CSS on a dark stage.
+     Every recipe here is copied into references/components.md ("Plaque types").
+     Demo copy only; build with: build.py assets/plaques.src.html --size 1200x1900 --market none -->
+<link data-embed href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800;900&display=swap">
+<style>
+  :root {
+    --accent: #d4ff3a;
+    --accent-ink: #0c0f0a;
+    --ink: #f5f6f8;
+    --ink-soft: #bcc6d9;
+    --radius: 28px;
+    --font: 'Onest', Arial, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 1820px; }
+  body { font-family: var(--font); color: var(--ink); background: #090b11; text-rendering: optimizeLegibility; }
+  .board { position: relative; width: 1200px; height: 1820px; overflow: hidden;
+           background:
+             radial-gradient(780px 560px at 86% 4%, rgba(124, 108, 255, .40), transparent 70%),
+             radial-gradient(680px 520px at 4% 96%, rgba(212, 255, 58, .14), transparent 70%),
+             linear-gradient(158deg, #2a3150 0%, #161a29 44%, #090b11 100%); }
+  .board::before { content: ""; position: absolute; inset: 0; background:
+    linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
+    background-size: 64px 64px; }
+  .board::after { content: ""; position: absolute; inset: 0; opacity: .08; mix-blend-mode: overlay; pointer-events: none;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+  .hdr { position: relative; z-index: 1; padding: 48px 56px 0; }
+  .hrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-top: 8px; }
+  .kicker { display: block; font: 800 26px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+  .hdr h1 { font: 900 66px/1 var(--font); letter-spacing: -.02em; white-space: nowrap; }
+  .hdr p { padding-bottom: 6px; text-align: right; font: 400 26px/1.3 var(--font); color: var(--ink-soft); white-space: nowrap; }
+
+  .cols { position: absolute; z-index: 1; left: 56px; right: 56px; top: 176px; bottom: 56px; display: flex; gap: 22px; }
+  .col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .pl { position: relative; border-radius: var(--radius); }
+
+  /* ---------- 01 accent plaque with arrow ---------- */
+  .t-arrow { padding: 20px 22px 22px; background: var(--accent); color: var(--accent-ink);
+             box-shadow: 0 0 20px rgba(212, 255, 58, .34), 0 18px 36px rgba(0, 0, 0, .32); }
+  .t-arrow h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 800 31px/1.05 var(--font); letter-spacing: -.01em; white-space: nowrap; }
+  .t-arrow h3 svg { flex: none; width: 30px; height: 30px; }
+  .t-arrow small { display: block; margin-top: 8px; font: 400 26px/1.22 var(--font); opacity: .82; }
+
+  /* ---------- 02 arch stat tile ---------- */
+  .t-arch { height: 170px; border-radius: 88px 88px 52px 52px; padding: 18px 22px 18px 26px;
+            display: flex; align-items: center; gap: 16px;
+            background: linear-gradient(180deg, #232839 0%, #161a28 100%);
+            box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14); }
+  .t-arch b { font: 900 100px/0.86 var(--font); letter-spacing: -.04em; color: var(--ink); }
+  .t-arch .at { display: flex; flex-direction: column; gap: 4px; }
+  .t-arch strong { font: 800 28px/1 var(--font); letter-spacing: .05em; text-transform: uppercase; }
+  .t-arch small { font: 400 26px/1.22 var(--font); color: var(--ink-soft); }
+
+  /* ---------- 03 numbered list card ---------- */
+  .t-list { padding: 18px 20px; background: rgba(255, 255, 255, .06);
+            box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .16), 0 20px 38px rgba(0, 0, 0, .30); }
+  .t-list .r { display: flex; gap: 14px; padding: 13px 0; }
+  .t-list .r:first-child { padding-top: 2px; }
+  .t-list .r:last-child { padding-bottom: 2px; }
+  .t-list .r + .r { border-top: 1.5px solid rgba(255, 255, 255, .16); }
+  .t-list .r b { flex: none; width: 42px; font: 800 28px/1.25 var(--font); color: rgba(255, 255, 255, .58); letter-spacing: .02em; }
+  .t-list h3 { font: 800 30px/1.12 var(--font); }
+  .t-list small { display: block; margin-top: 4px; font: 400 26px/1.22 var(--font); color: var(--ink-soft); }
+
+  /* ---------- 04 icon -> title -> description card ---------- */
+  .t-icard { padding: 20px; background: #f2f5fa; color: #10141d; display: flex; gap: 16px; align-items: center; box-shadow: 0 18px 36px rgba(0, 0, 0, .35); }
+  .t-icard .ic { flex: none; width: 68px; height: 68px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+  .t-icard .ic svg { width: 36px; height: 36px; }
+  .t-icard h3 { font: 800 29px/1.1 var(--font); }
+  .t-icard small { display: block; margin-top: 4px; font: 400 26px/1.2 var(--font); color: #4a5468; }
+
+  /* ---------- 05 ticket with notches ---------- */
+  .t-ticket { padding: 20px 26px 22px; text-align: center;
+              background: linear-gradient(180deg, #2b3146, #171b2b);
+              -webkit-mask: radial-gradient(circle 14px at 0 50%, transparent 13px, #000 13.6px), radial-gradient(circle 14px at 100% 50%, transparent 13px, #000 13.6px);
+              mask: radial-gradient(circle 14px at 0 50%, transparent 13px, #000 13.6px), radial-gradient(circle 14px at 100% 50%, transparent 13px, #000 13.6px);
+              mask-composite: intersect; -webkit-mask-composite: source-in;
+              box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14); }
+  .t-ticket b { display: block; font: 900 56px/1 var(--font); letter-spacing: -.02em; }
+  .t-ticket small { display: block; margin-top: 10px; padding-top: 10px; border-top: 1.5px dashed rgba(255, 255, 255, .30);
+                    font: 400 26px/1 var(--font); color: var(--ink-soft); }
+
+  /* ---------- 06 checklist card ---------- */
+  .t-check { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; background: rgba(255, 255, 255, .06);
+             box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .16), 0 20px 38px rgba(0, 0, 0, .28); }
+  .t-check .c { display: flex; align-items: center; gap: 14px; font: 600 28px/1.15 var(--font); }
+  .t-check .c i { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+  .t-check .c svg { width: 24px; height: 24px; }
+
+  /* ---------- 07 callout with leader ---------- */
+  .t-call { height: 150px; background: rgba(255, 255, 255, .045); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .12); overflow: hidden; }
+  .t-call .dot { position: absolute; left: 38px; top: 92px; width: 26px; height: 26px; border-radius: 50%; background: #0c0e14; box-shadow: 0 0 0 5px #fff; }
+  .t-call svg.line { position: absolute; left: 52px; top: 16px; }
+  .t-call .lbl { position: absolute; left: 156px; top: 29px; width: 156px; height: 92px; border-radius: 24px;
+                 display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+                 background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .32);
+                 font: 800 26px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; }
+
+  /* ---------- 08 big stat card ---------- */
+  .n-stat { padding: 20px 24px 22px; overflow: hidden;
+            background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .02)), linear-gradient(180deg, #202638, #12151f);
+            box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14), 0 18px 36px rgba(0, 0, 0, .34); }
+  .n-stat b { position: relative; display: block; font: 900 104px/0.9 var(--font); letter-spacing: -.04em; }
+  .n-stat b small { font: 800 40px/1 var(--font); margin-left: 10px; letter-spacing: 0; }
+  .n-stat span { position: relative; display: block; margin-top: 8px; font: 400 26px/1.2 var(--font); color: var(--ink-soft); }
+
+  /* ---------- 09 glossy number tile ---------- */
+  .n-gloss { height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+             background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .03) 42%, rgba(0, 0, 0, .25)), linear-gradient(180deg, #303850 0%, #1a1f30 100%);
+             box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .16), inset 0 4px 0 rgba(255, 255, 255, .16), 0 20px 38px rgba(0, 0, 0, .36); }
+  .n-gloss b { font: 900 86px/0.9 var(--font); letter-spacing: -.03em; color: transparent;
+               background: linear-gradient(180deg, #fff 0%, #c9d2e6 60%, #93a0ba 100%); background-clip: text; -webkit-background-clip: text; }
+  .n-gloss strong { margin-top: 6px; font: 800 28px/1 var(--font); }
+  .n-gloss small { margin-top: 4px; font: 400 26px/1 var(--font); color: var(--ink-soft); }
+
+  /* ---------- 10 ring gauge ---------- */
+  .n-ring { display: flex; justify-content: center; }
+  .n-ring .wrap { position: relative; width: 204px; height: 204px; }
+  .n-ring .wrap svg { position: absolute; inset: 0; }
+  .n-ring .rt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .n-ring .rt b { font: 900 46px/1 var(--font); letter-spacing: -.02em; }
+  .n-ring .rt small { font: 400 26px/1 var(--font); color: var(--ink-soft); }
+
+  /* ---------- 11 arc dial with needle ---------- */
+  .n-dial { text-align: center; }
+  .n-dial svg { display: block; margin: 0 auto; }
+  .n-dial p { margin-top: 2px; font: 400 26px/1 var(--font); color: var(--ink-soft); }
+
+  /* ---------- 12 scalloped seal ---------- */
+  .n-seal { width: 180px; height: 180px; margin: 2px auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+            color: var(--accent-ink); background: var(--accent);
+            clip-path: polygon(90.0px 0.0px, 104.5px 7.6px, 120.8px 5.4px, 131.8px 17.6px, 147.8px 21.1px, 154.1px 36.2px, 167.9px 45.0px, 168.6px 61.4px, 178.6px 74.3px, 173.6px 90.0px, 178.6px 105.7px, 168.6px 118.6px, 167.9px 135.0px, 154.1px 143.8px, 147.8px 158.9px, 131.8px 162.4px, 120.8px 174.6px, 104.5px 172.4px, 90.0px 180.0px, 75.5px 172.4px, 59.2px 174.6px, 48.2px 162.4px, 32.2px 158.9px, 25.9px 143.8px, 12.1px 135.0px, 11.4px 118.6px, 1.4px 105.7px, 6.4px 90.0px, 1.4px 74.3px, 11.4px 61.4px, 12.1px 45.0px, 25.9px 36.2px, 32.2px 21.1px, 48.2px 17.6px, 59.2px 5.4px, 75.5px 7.6px); }
+  .n-seal .in { width: 132px; height: 132px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(12, 15, 10, .26);
+                display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; }
+  .n-seal b { font: 900 66px/0.95 var(--font); letter-spacing: -.03em; }
+  .n-seal span { font: 600 26px/1 var(--font); }
+
+  /* ---------- 13 shield ---------- */
+  .n-shield { width: 200px; height: 212px; margin: 2px auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center;
+              clip-path: path("M100 4 C 124 20 152 26 188 28 L 188 100 C 188 150 154 184 100 206 C 46 184 12 150 12 100 L 12 28 C 48 26 76 20 100 4 Z");
+              background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .02) 40%), linear-gradient(180deg, #2a3148, #141826);
+              box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .16), inset 0 0 40px rgba(124, 108, 255, .25); }
+  .n-shield svg { width: 38px; height: 38px; margin-bottom: 8px; color: var(--accent); }
+  .n-shield b { font: 900 46px/0.95 var(--font); letter-spacing: -.02em; }
+  .n-shield span { margin-top: 4px; font: 800 26px/1 var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); }
+
+  /* ---------- 14 pills and chips ---------- */
+  .n-pills { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 2px 0; }
+  .pill { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 999px; font: 700 28px/1 var(--font); }
+  .pill.accent { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 18px rgba(212, 255, 58, .30); }
+  .pill.outline { color: var(--ink); box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, .55); }
+  .pill svg { width: 24px; height: 24px; }
+  .dot-chip { display: inline-flex; align-items: center; gap: 10px; font: 600 26px/1 var(--font); color: var(--ink-soft); }
+  .dot-chip .d { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(212, 255, 58, .7); }
+
+  /* ---------- 15 clock tile ---------- */
+  .n-clock { height: 150px; padding: 18px 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+             background: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .02) 40%, rgba(0, 0, 0, .2)), linear-gradient(180deg, #272d40, #131620);
+             box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14), inset 0 3px 0 rgba(255, 255, 255, .12); }
+  .n-clock b { font: 900 64px/1 var(--font); letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+  .n-clock small { font: 400 26px/1 var(--font); color: var(--ink-soft); }
+
+  /* ---------- 16 toggle switches ---------- */
+  .c-toggle { padding: 20px 22px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .16), 0 18px 36px rgba(0, 0, 0, .26); }
+  .c-toggle h3 { font: 800 30px/1 var(--font); }
+  .c-toggle h3 small { margin-left: 8px; font: 400 26px/1 var(--font); color: var(--ink-soft); }
+  .c-toggle .sw { display: flex; align-items: center; gap: 14px; margin-top: 14px; font: 600 26px/1 var(--font); color: var(--ink-soft); }
+  .c-toggle .tr { position: relative; flex: none; width: 92px; height: 48px; border-radius: 999px; background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14); }
+  .c-toggle .tr.on { background: var(--accent); box-shadow: 0 0 18px rgba(212, 255, 58, .35); }
+  .c-toggle .tr::after { content: ""; position: absolute; top: 5px; left: 5px; width: 38px; height: 38px; border-radius: 50%; background: #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, .35); }
+  .c-toggle .tr.on::after { left: auto; right: 5px; }
+
+  /* ---------- 17 segmented level bar ---------- */
+  .c-level { padding: 20px 22px 22px; background: linear-gradient(180deg, #242a3d, #151927); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14), 0 16px 30px rgba(0, 0, 0, .3); }
+  .c-level h3 { font: 800 30px/1 var(--font); }
+  .c-level .segs { display: flex; gap: 14px; margin-top: 18px; }
+  .c-level .s { flex: 1; }
+  .c-level .bar { height: 12px; border-radius: 6px; background: rgba(255, 255, 255, .14); position: relative; overflow: hidden; }
+  .c-level .bar::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: var(--accent); border-radius: 6px; }
+  .c-level .s b { display: block; margin-top: 8px; font: 800 28px/1 var(--font); }
+
+  /* ---------- 18 thermometer scale ---------- */
+  .c-thermo { padding: 20px 22px; display: flex; gap: 22px; align-items: center; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .16), 0 18px 36px rgba(0, 0, 0, .26); }
+  .c-thermo .tube { position: relative; flex: none; width: 44px; height: 150px; border-radius: 22px; background: rgba(255, 255, 255, .10);
+                    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .20); overflow: hidden; }
+  .c-thermo .tube::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, transparent 0 28px, rgba(255, 255, 255, .26) 28px 30px); }
+  .c-thermo .tube::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 6px; height: 60%; border-radius: 16px 16px 22px 22px;
+                           background: linear-gradient(180deg, #fff 0%, var(--accent) 45%, #86b800 100%); box-shadow: 0 0 16px rgba(212, 255, 58, .45); }
+  .c-thermo b { display: block; font: 900 50px/1 var(--font); letter-spacing: -.02em; }
+  .c-thermo small { display: block; margin-top: 8px; font: 400 26px/1.2 var(--font); color: var(--ink-soft); }
+
+  /* ---------- 19 slider ---------- */
+  .c-slider { padding: 20px 22px 22px; background: linear-gradient(180deg, #242a3d, #151927); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14), 0 16px 30px rgba(0, 0, 0, .3); }
+  .c-slider .cap { font: 400 26px/1 var(--font); color: var(--ink-soft); }
+  .c-slider b { display: block; margin: 8px 0 20px; font: 900 46px/1 var(--font); letter-spacing: -.02em; }
+  .c-slider .track { position: relative; height: 12px; border-radius: 6px; background: rgba(255, 255, 255, .14); }
+  .c-slider .track::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 62%; border-radius: 6px; background: var(--accent); }
+  .c-slider .track::after { content: ""; position: absolute; left: 62%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; background: #fff;
+                            box-shadow: 0 6px 14px rgba(0, 0, 0, .45), 0 0 0 6px rgba(212, 255, 58, .22); }
+  .c-slider .ends { display: flex; justify-content: space-between; margin-top: 16px; font: 600 26px/1 var(--font); color: var(--ink-soft); }
+
+  /* ---------- 20 tag with pointer ---------- */
+  .c-tagwrap { padding: 8px 18px 8px 2px; }
+  .c-tag { display: inline-flex; align-items: center; gap: 14px; padding: 16px 26px; border-radius: 22px; background: var(--accent); color: var(--accent-ink);
+           font: 800 30px/1 var(--font); box-shadow: 0 0 18px rgba(212, 255, 58, .30), 0 16px 30px rgba(0, 0, 0, .3); }
+  .c-tag::after { content: ""; position: absolute; right: -7px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 4px; background: var(--accent); transform: rotate(45deg); }
+  .c-tag svg { width: 28px; height: 28px; }
+
+  /* ---------- 21 barcode ticket ---------- */
+  .c-barcode { padding: 20px 22px 18px; background: linear-gradient(180deg, #2c3246, #181c2c); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14), 0 18px 36px rgba(0, 0, 0, .3); }
+  .c-barcode small { display: block; font: 400 26px/1 var(--font); color: var(--ink-soft); }
+  .c-barcode b { display: block; margin: 6px 0 14px; font: 800 34px/1.1 var(--font); letter-spacing: -.01em; }
+  .c-barcode svg { display: block; width: 100%; height: 44px; fill: rgba(255, 255, 255, .92); }
+
+  /* ---------- 22 spec grid 2x2 ---------- */
+  .c-spec { display: grid; grid-template-columns: 1fr 1fr; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .16), 0 18px 36px rgba(0, 0, 0, .26); overflow: hidden; }
+  .c-spec div { padding: 16px 18px; }
+  .c-spec div:nth-child(odd) { border-right: 1.5px solid rgba(255, 255, 255, .12); }
+  .c-spec div:nth-child(-n+2) { border-bottom: 1.5px solid rgba(255, 255, 255, .12); }
+  .c-spec b { display: block; font: 900 34px/1 var(--font); letter-spacing: -.02em; }
+  .c-spec small { display: block; margin-top: 6px; font: 400 26px/1.1 var(--font); color: var(--ink-soft); }
+
+  /* ---------- 23 photo-insert card ---------- */
+  .c-photo { overflow: hidden; background: linear-gradient(180deg, #242a3d, #151927); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14), 0 18px 34px rgba(0, 0, 0, .32); }
+  .c-photo .ph { height: 92px; display: grid; place-items: center; color: #fff;
+                 background: radial-gradient(120px 80px at 30% 20%, rgba(255, 255, 255, .35), transparent 70%), linear-gradient(130deg, #6e5cff 0%, #2a2f6e 55%, #11142a 100%); }
+  .c-photo .ph svg { width: 46px; height: 46px; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .4)); }
+  .c-photo .tx { padding: 14px 20px 18px; }
+  .c-photo b { display: block; font: 800 30px/1.1 var(--font); }
+  .c-photo small { display: block; margin-top: 4px; font: 400 26px/1.2 var(--font); color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="board" id="card">
+  <header class="hdr">
+    <span class="kicker">ozon-graphic · шпаргалка</span>
+    <div class="hrow">
+      <h1>ПЛАШКИ</h1>
+      <p>23 типа вместо трёх одинаковых карточек.<br>Текст демо · рецепты — references/components.md</p>
+    </div>
+  </header>
+
+  <div class="cols">
+    <!-- ============ column 1: text blocks ============ -->
+    <div class="col">
+      <div class="pl t-arrow">
+        <h3>Свободный крой <i data-icon="ph:arrow-up-right-bold"></i></h3>
+        <small>широкий рукав и прямой силуэт</small>
+      </div>
+
+      <div class="pl t-arch">
+        <b>4</b>
+        <div class="at"><strong>акцента</strong><small>ворот · принт<br>строчка · сетка</small></div>
+      </div>
+
+      <div class="pl t-list">
+        <div class="r"><b>01</b><div><h3>Принт-звезда</h3><small>знак на груди</small></div></div>
+        <div class="r"><b>02</b><div><h3>Контрастная строчка</h3><small>белая нить по швам</small></div></div>
+        <div class="r"><b>03</b><div><h3>Сетчатые вставки</h3><small>панели на рукавах</small></div></div>
+      </div>
+
+      <div class="pl t-icard">
+        <span class="ic"><i data-icon="ph:lightning-bold"></i></span>
+        <div><h3>Быстрая зарядка</h3><small>полный заряд за 2 часа</small></div>
+      </div>
+
+      <div class="pl t-ticket">
+        <b>250 г</b>
+        <small>вес упаковки</small>
+      </div>
+
+      <div class="pl t-check">
+        <div class="c"><i><i data-icon="ph:check-bold"></i></i>2 отделения</div>
+        <div class="c"><i><i data-icon="ph:check-bold"></i></i>Ручка для переноски</div>
+        <div class="c"><i><i data-icon="ph:check-bold"></i></i>Боковые стяжки</div>
+      </div>
+
+      <div class="pl t-call">
+        <i class="dot"></i>
+        <svg class="line" width="110" height="90" viewBox="0 0 110 90" fill="none" aria-hidden="true">
+          <path d="M21 80 L106 46" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>
+        <div class="lbl"><span>Белый</span><span>ворот</span></div>
+      </div>
+    </div>
+
+    <!-- ============ column 2: numbers and badges ============ -->
+    <div class="col">
+      <div class="pl n-stat">
+        <b>120<small>шт</small></b>
+        <span>в упаковке</span>
+      </div>
+
+      <div class="pl n-gloss">
+        <b>24</b>
+        <strong>часа</strong>
+        <small>работы</small>
+      </div>
+
+      <div class="pl n-ring">
+        <div class="wrap">
+          <svg width="204" height="204" viewBox="0 0 204 204">
+            <circle cx="102" cy="102" r="84" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="14"/>
+            <circle cx="102" cy="102" r="84" fill="none" stroke="#d4ff3a" stroke-width="14" stroke-linecap="round" stroke-dasharray="369.5 527.8" transform="rotate(-90 102 102)"/>
+            <circle cx="102" cy="102" r="62" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2" stroke-dasharray="2 10"/>
+          </svg>
+          <div class="rt"><b>70%</b><small>за 30 мин</small></div>
+        </div>
+      </div>
+
+      <div class="pl n-dial">
+        <svg width="308" height="150" viewBox="0 0 308 150" fill="none">
+          <path d="M58 120 A96 96 0 0 1 250 120" stroke="rgba(255,255,255,.14)" stroke-width="16" stroke-linecap="round"/>
+          <path d="M58 120 A96 96 0 0 1 210.4 42.3" stroke="#d4ff3a" stroke-width="16" stroke-linecap="round"/>
+          <path d="M56.0 120.0 L48.0 120.0 M58.9 89.1 L53.2 87.2 M73.1 61.2 L68.2 57.7 M95.2 39.1 L91.7 34.2 M123.1 24.9 L121.2 19.2 M154.0 22.0 L154.0 14.0 M184.9 24.9 L186.8 19.2 M212.8 39.1 L216.3 34.2 M234.9 61.2 L239.8 57.7 M249.1 89.1 L254.8 87.2 M252.0 120.0 L260.0 120.0" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M154 120 L197.5 60.1" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="154" cy="120" r="11" fill="#fff"/><circle cx="154" cy="120" r="4.5" fill="#10141d"/>
+          <text x="50" y="147" fill="#bcc6d9" font-family="Onest, Arial, sans-serif" font-weight="800" font-size="28" text-anchor="middle">0</text>
+          <text x="258" y="147" fill="#bcc6d9" font-family="Onest, Arial, sans-serif" font-weight="800" font-size="28" text-anchor="middle">5</text>
+        </svg>
+        <p>плавная регулировка</p>
+      </div>
+
+      <div class="pl n-seal">
+        <div class="in"><b>25</b><span>качество</span></div>
+      </div>
+
+      <div class="pl n-shield">
+        <i data-icon="ph:shield-check-bold"></i>
+        <b>24/7</b>
+        <span>сервис</span>
+      </div>
+
+      <div class="pl n-pills">
+        <span class="pill accent">3 отделения</span>
+        <span class="pill outline">Ручка сверху <i data-icon="ph:arrow-right-bold"></i></span>
+        <span class="dot-chip"><i class="d"></i>в наличии</span>
+      </div>
+
+      <div class="pl n-clock">
+        <b>07:46</b>
+        <small>будильник</small>
+      </div>
+    </div>
+
+    <!-- ============ column 3: controls and cards ============ -->
+    <div class="col">
+      <div class="pl c-toggle">
+        <h3>2 режима<small>съёмки</small></h3>
+        <div class="sw"><span class="tr on"></span>день</div>
+        <div class="sw"><span class="tr"></span>ночь</div>
+      </div>
+
+      <div class="pl c-level">
+        <h3>3 яркости</h3>
+        <div class="segs">
+          <div class="s"><div class="bar" style="--w:25%"></div><b>25%</b></div>
+          <div class="s"><div class="bar" style="--w:50%"></div><b>50%</b></div>
+          <div class="s"><div class="bar" style="--w:100%"></div><b>100%</b></div>
+        </div>
+      </div>
+
+      <div class="pl c-thermo">
+        <div class="tube"></div>
+        <div><b>40°C</b><small>температура нагрева</small></div>
+      </div>
+
+      <div class="pl c-slider">
+        <div class="cap">регулируемая длина</div>
+        <b>280 см</b>
+        <div class="track"></div>
+        <div class="ends"><span>мин</span><span>макс</span></div>
+      </div>
+
+      <div class="c-tagwrap">
+        <span class="pl c-tag"><i data-icon="ph:speaker-high-bold"></i>Чистый звук</span>
+      </div>
+
+      <div class="pl c-barcode">
+        <small>плотная ткань</small>
+        <b>100% хлопок</b>
+        <svg viewBox="0 0 110 44" preserveAspectRatio="none" aria-hidden="true">
+          <rect x="0" y="0" width="3" height="44"/><rect x="4" y="0" width="2" height="44"/><rect x="7" y="0" width="1" height="44"/><rect x="12" y="0" width="2" height="44"/><rect x="15" y="0" width="3" height="44"/><rect x="19" y="0" width="2" height="44"/><rect x="22" y="0" width="4" height="44"/><rect x="27" y="0" width="1" height="44"/><rect x="31" y="0" width="2" height="44"/><rect x="34" y="0" width="2" height="44"/><rect x="40" y="0" width="1" height="44"/><rect x="42" y="0" width="3" height="44"/><rect x="47" y="0" width="1" height="44"/><rect x="52" y="0" width="1" height="44"/><rect x="55" y="0" width="1" height="44"/><rect x="59" y="0" width="1" height="44"/><rect x="61" y="0" width="4" height="44"/><rect x="67" y="0" width="1" height="44"/><rect x="71" y="0" width="1" height="44"/><rect x="74" y="0" width="2" height="44"/><rect x="77" y="0" width="4" height="44"/><rect x="82" y="0" width="1" height="44"/><rect x="86" y="0" width="2" height="44"/><rect x="89" y="0" width="4" height="44"/><rect x="94" y="0" width="2" height="44"/><rect x="99" y="0" width="1" height="44"/><rect x="101" y="0" width="4" height="44"/><rect x="107" y="0" width="1" height="44"/>
+        </svg>
+      </div>
+
+      <div class="pl c-spec">
+        <div><b>12 ч</b><small>работа</small></div>
+        <div><b>120 кг</b><small>нагрузка</small></div>
+        <div><b>26″</b><small>колесо</small></div>
+        <div><b>IPX5</b><small>защита</small></div>
+      </div>
+
+      <div class="pl c-photo">
+        <div class="ph"><i data-icon="ph:speaker-high-bold"></i></div>
+        <div class="tx"><b>Объёмное звучание</b><small>чистый звук без помех</small></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

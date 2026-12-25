@@ -1,0 +1,31 @@
+{
+  "name": "motion-lab-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Remotion Studio and render tools for a Blender composite",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "list": "remotion compositions src/index.ts",
+    "check": "tsc --noEmit",
+    "still": "remotion still src/index.ts",
+    "render": "remotion render src/index.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "@remotion/fonts": "4.0.550",
+    "@remotion/layout-utils": "4.0.550",
+    "@remotion/media": "4.0.550",
+    "@remotion/motion-blur": "4.0.550",
+    "@remotion/paths": "4.0.550",
+    "@remotion/shapes": "4.0.550",
+    "@remotion/transitions": "4.0.550",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}

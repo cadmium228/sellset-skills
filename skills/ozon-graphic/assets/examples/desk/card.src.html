@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>fox-petit-desk</title>
+<!-- Main card for Ozon. Archetype A "Stage, light": a dark solid-wood bureau on a warm cream stage,
+     fact plaques in a column beside the product. Facts: the user's text (массив дерева, 3 ящика) and the photo (замки). -->
+<link data-embed href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400%3B600%3B700&display=swap">
+<style>
+  :root {
+    --w: 1200px;
+    --h: 1600px;
+    --pad: 96px;                                  /* side margin, 8% of the width */
+    --bg-1: #fbf6ee;                               /* background: top of the gradient (wall) */
+    --bg-2: #ecdfcc;                               /*                bottom of the gradient (floor) */
+    --ink: #1f1b18;                                /* main text */
+    --ink-soft: #6a5f55;                           /* secondary text */
+    --paper: #ffffff;                              /* chips and cards */
+    --accent: #c74a10;                             /* fox, from the brand name (the photo is black and white) */
+    --accent-ink: #ffffff;                         /* text on the accent */
+    --radius: 28px;
+    --shadow: 0 18px 44px rgba(60, 40, 20, .14);
+    --font-head: 'Playfair Display', Georgia, serif;
+    --font-text: 'Inter', Arial, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: var(--w); height: var(--h); }
+  body { font-family: var(--font-text); color: var(--ink); text-rendering: optimizeLegibility; }
+  .card { position: relative; width: var(--w); height: var(--h); overflow: hidden;
+          background: linear-gradient(180deg, var(--bg-1) 0%, #f5ecdd 62%, var(--bg-2) 100%); }
+
+  /* top block: brand, headline, lead */
+  .top { position: absolute; left: var(--pad); top: var(--pad); width: 1008px; }
+  .brand { font: 700 32px/1 var(--font-text); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+  .brand .accent { color: var(--accent); }
+  .headline { margin-top: 28px; max-width: 1008px; font: 700 100px/1.18 var(--font-head); letter-spacing: -.01em; }
+  .headline .l { display: block; }                /* one line per block: the audit measures each line */
+  .headline .accent { color: var(--accent); }
+  .lead { margin-top: 22px; font: 600 48px/1.2 var(--font-text); color: var(--ink-soft); }
+
+  /* the stage: an arch behind the product, light from the top left */
+  .arch { position: absolute; left: 40px; top: 612px; width: 664px; height: 858px; border-radius: 332px 332px var(--radius) var(--radius);
+          background: radial-gradient(90% 70% at 28% 18%, #f7ebd8 0%, #ead6b8 55%, #dfc8a2 100%);
+          box-shadow: 0 40px 80px rgba(90, 60, 30, .18), inset 0 0 0 2px rgba(255, 255, 255, .4); }
+
+  /* the product: largest element of the card, never covered by text. Fixed box + object-fit keeps any aspect ratio inside it */
+  .ground { position: absolute; left: 110px; top: 1408px; width: 540px; height: 70px; border-radius: 50%;
+            background: radial-gradient(closest-side, rgba(40, 25, 10, .38), rgba(40, 25, 10, 0)); filter: blur(10px); }
+  .hero { position: absolute; left: 80px; top: 632px; width: 600px; height: 838px; object-fit: contain;
+          filter: drop-shadow(0 40px 50px rgba(40, 25, 10, .35)); }
+
+  /* fact plaques beside the product */
+  .plaque { position: absolute; left: 744px; width: 360px; padding: 26px 30px 24px; border-radius: var(--radius); box-shadow: var(--shadow); }
+  .plaque.accent { top: 612px; padding: 24px 30px 22px; background: var(--accent); color: var(--accent-ink); }
+  .stat { display: flex; align-items: baseline; gap: 16px; }
+  .stat b { font: 700 120px/1 var(--font-head); letter-spacing: -.02em; }
+  .stat span { font: 700 44px/1 var(--font-text); }
+  .plaque.accent small { display: block; margin-top: 20px; font: 600 28px/1.2 var(--font-text); }
+
+  .plaque.white { background: var(--paper); color: var(--ink); }
+  .plaque.white svg { display: block; width: 56px; height: 56px; margin-bottom: 14px; color: var(--accent); }
+  .plaque.white b { display: block; font: 700 36px/1.15 var(--font-text); }
+  .plaque.white small { display: block; margin-top: 8px; font: 600 28px/1.2 var(--font-text); color: var(--ink-soft); }
+  .p2 { top: 856px; }
+  .p3 { top: 1083px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <div class="brand">Fox <span class="accent">&amp;</span> Petit</div>
+    <h1 class="headline"><span class="l">Детский</span><span class="l">письменный стол</span><span class="l accent">из массива дерева</span></h1>
+    <p class="lead">Классика для детской</p>
+  </div>
+
+  <div class="arch"></div>
+  <div class="ground"></div>
+  <img class="hero" src="product.png" alt="Детский письменный стол из массива дерева">
+
+  <div class="plaque accent">
+    <div class="stat"><b>3</b><span>ящика</span></div>
+    <small>всё по местам</small>
+  </div>
+  <div class="plaque white p2"><i data-icon="tabler:tree"></i><b>Массив дерева</b><small>на долгие годы</small></div>
+  <div class="plaque white p3"><i data-icon="tabler:lock"></i><b>С замками</b><small>на ящиках и крышке</small></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>tilt-shift text — демо</title>
+<!-- Optional text effect: cadmium228/tilt-shift-text (MIT). The repository is alive — refresh the effect files
+     and read its README and presets before use:  python <skill-dir>/scripts/tst.py --dest assets/tilt-shift
+     Live demos of the three repo presets: «Мягкий» (the default for product cards), «Референс», «Плёнка»,
+     and a sub-headline on «Мягкий». -->
+<link data-embed href="https://fonts.googleapis.com/css2?family=Onest:wght@400;700;800;900&display=swap">
+<link data-embed href="tilt-shift-text.css">
+<style>
+  :root {
+    --accent: #d4ff3a;
+    --ink: #f5f6f8;
+    --ink-soft: #bcc6d9;
+    --radius: 28px;
+    --font: 'Onest', Arial, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 1600px; }
+  body { font-family: var(--font); color: var(--ink); background: #090b11; text-rendering: optimizeLegibility; }
+  .card { position: relative; width: 1200px; height: 1600px; overflow: hidden;
+          background:
+            radial-gradient(760px 540px at 86% 6%, rgba(124, 108, 255, .38), transparent 70%),
+            radial-gradient(680px 520px at 4% 96%, rgba(212, 255, 58, .14), transparent 70%),
+            linear-gradient(158deg, #2a3150 0%, #161a29 44%, #090b11 100%); }
+  .card::before { content: ""; position: absolute; inset: 0; background:
+    linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
+    background-size: 64px 64px; }
+  .card::after { content: ""; position: absolute; inset: 0; opacity: .08; mix-blend-mode: overlay; pointer-events: none;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+  .hdr { position: absolute; left: 96px; right: 96px; top: 52px; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+  .kicker { display: block; font: 800 26px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+  .hdr h2 { margin-top: 8px; font: 900 52px/1 var(--font); letter-spacing: -.02em; white-space: nowrap; }
+  .hdr p { padding-bottom: 4px; text-align: right; font: 400 26px/1.3 var(--font); color: var(--ink-soft); white-space: nowrap; }
+
+  /* the box hugs the word (width: max-content): the focus band is measured from the box centre */
+  .t1 { position: absolute; left: 96px; top: 196px; width: max-content; font: 900 190px/1 var(--font); letter-spacing: -.03em; color: var(--ink); }
+  .t2 { position: absolute; left: 96px; top: 468px; width: max-content; font: 900 136px/1 var(--font); letter-spacing: -.025em; color: var(--ink); }
+  .t3 { position: absolute; left: 96px; top: 660px; width: max-content; font: 900 118px/1 var(--font); letter-spacing: -.02em; color: var(--ink); }
+  .sub { position: absolute; left: 96px; top: 836px; width: max-content; font: 800 62px/1.05 var(--font); letter-spacing: -.01em; color: var(--ink); }
+
+  .recipe { position: absolute; left: 96px; top: 956px; width: 1008px; padding: 24px 30px; border-radius: var(--radius);
+            background: rgba(255, 255, 255, .06);
+            box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .16); }
+  .recipe h3 { font: 800 30px/1 var(--font); }
+  .recipe ul { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .recipe li { font: 400 26px/1.25 var(--font); color: var(--ink-soft); }
+  .recipe li b { font-weight: 700; color: var(--ink); }
+  .recipe code, .foot code { font: inherit; font-weight: 600; color: var(--ink); }
+  .foot { position: absolute; left: 96px; right: 96px; top: 1346px; display: flex; justify-content: space-between; font: 400 26px/1.2 var(--font); color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="card">
+  <header class="hdr">
+    <div>
+      <span class="kicker">ozon-graphic · опционально</span>
+      <h2>TILT-SHIFT TEXT</h2>
+    </div>
+    <p>Полоса слова остаётся резкой,<br>края уходят в размытие с ореолом</p>
+  </header>
+
+  <!-- «Мягкий» preset — angle 11, focus 51, width 0.14, falloff 0.70, blur 0.042, stretch 1.35 (+ layers 8) -->
+  <h1 class="t1" data-tst data-tst-angle="11" data-tst-focus="51" data-tst-width="0.14" data-tst-falloff="0.7" data-tst-blur="0.042" data-tst-stretch="1.35" data-tst-layers="8" data-tst-halo="#d4ff3a">МОЩНЫЙ</h1>
+
+  <!-- «Референс» preset — angle 15.5, focus 57, width 0.10, falloff 0.50, blur 0.062, stretch 1.25 -->
+  <div class="t2" data-tst data-tst-angle="15.5" data-tst-focus="57" data-tst-width="0.1" data-tst-falloff="0.5" data-tst-blur="0.062" data-tst-stretch="1.25" data-tst-layers="8" data-tst-halo="#8e7bff">СКОРОСТЬ</div>
+
+  <!-- «Плёнка» preset — angle 22, focus 58, width 0.07, falloff 0.46, blur 0.078, stretch 1.45 -->
+  <div class="t3" data-tst data-tst-angle="22" data-tst-focus="58" data-tst-width="0.07" data-tst-falloff="0.46" data-tst-blur="0.078" data-tst-stretch="1.45" data-tst-layers="8" data-tst-halo="#ff7a45">ПЛЁНКА</div>
+
+  <!-- sub-headline on «Мягкий» -->
+  <div class="sub" data-tst data-tst-angle="11" data-tst-focus="51" data-tst-width="0.14" data-tst-falloff="0.7" data-tst-blur="0.042" data-tst-stretch="1.35" data-tst-layers="8" data-tst-halo="#d4ff3a">3 режима · 12 скоростей</div>
+
+  <div class="recipe">
+    <h3>Как ставить</h3>
+    <ul>
+      <li><b>Пресеты из репы:</b> «Мягкий» (по умолчанию для карточек), «Референс», «Плёнка» — значения в <code>index.html</code>, <code>tst.py</code> печатает их.</li>
+      <li><b>Бокс по слову:</b> <code>width: max-content</code> — полоса фокуса идёт от центра бокса.</li>
+      <li><b>Только сплошной color:</b> с градиентом через <code>background-clip: text</code> не работает.</li>
+      <li><b>Свечение и запас:</b> ореол выходит за буквы на ~falloff + blur em; добавь <code>drop-shadow</code> для свечения шрифта.</li>
+    </ul>
+  </div>
+
+  <div class="foot">
+    <span><code>python scripts/tst.py --dest cards/&lt;slug&gt;</code> — свежий репозиторий, README и пресеты</span>
+    <span>cadmium228/tilt-shift-text · MIT</span>
+  </div>
+</div>
+<script data-embed src="tilt-shift-text.js"></script>
+</body>
+</html>

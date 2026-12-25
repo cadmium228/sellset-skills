@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<title>Product card</title>
+<!--
+  Copy to cards/<slug>/card.src.html beside product.png. Fill only confirmed fields and supply alt text.
+  Pick data-layout on .card: stage (default), wide (horizontal), split (narrow cutout + side column).
+  Use the photo's palette. Keep the title clear of the favourite icon; check the actual silhouette at 240 px.
+  For a photo-only source remove the font link and empty info blocks. For --size square set --h: 1200px.
+  build.py card.src.html --cover sets html[data-cover] and hides all data-layer="info" wrappers.
+  Put added plaques, labels, icons, effects and their backgrounds inside those wrappers, not on the hero.
+-->
+<link data-embed href="https://fonts.googleapis.com/css2?family=Raleway:wght@400..900&amp;display=swap">
+<style>
+  :root {
+    --w: 1200px;
+    --h: 1600px;
+    --pad: 96px;
+    --gap: 24px;
+    --bg-1: #fffaf2;
+    --bg-2: #e9dfd3;
+    --cover-bg: #fff;
+    /* Optical adjustment for uneven silhouettes; keep the full item inside the canvas. */
+    --hero-x: 0px;
+    --hero-y: 0px;
+    --cover-x: 0px;
+    --cover-y: 0px;
+    --ink: #241e1d;
+    --ink-soft: #524940;
+    --paper: #fff;
+    --accent: #8d242e;
+    --accent-ink: #fff;
+    --radius: 28px;
+    --shadow: 0 24px 36px rgb(51 28 18 / 22%);
+    --font-head: 'Raleway', Arial, sans-serif;
+    --font-text: 'Raleway', Arial, sans-serif;
+    --display: 164px;
+    --fact: 50px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: var(--w); height: var(--h); }
+  body { font-family: var(--font-text); color: var(--ink); text-rendering: optimizeLegibility; }
+  .card {
+    position: relative; width: var(--w); height: var(--h); overflow: hidden;
+    display: grid; grid-template: auto auto minmax(0, 1fr) / 100%; padding: var(--pad) 0 6%;
+    background: radial-gradient(ellipse at 52% 32%, var(--bg-1) 20%, var(--bg-2));
+  }
+  .top { grid-area: 1 / 1 / 2 / -1; margin-left: var(--pad); width: 67%; }
+  .headline { font: 900 var(--display)/1 var(--font-head); letter-spacing: -.025em; text-wrap: balance; }
+  .headline .accent { color: var(--accent); }
+  .lead { margin-top: var(--gap); font: 600 48px/1.12 var(--font-text); color: var(--ink-soft); }
+  .facts {
+    grid-area: 2 / 1; margin: calc(var(--gap) * 1.5) var(--pad) var(--gap);
+    display: flex; flex-wrap: wrap; gap: var(--gap); align-items: center;
+  }
+  .chip { padding: 20px 32px; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink);
+          font: 800 var(--fact)/1.08 var(--font-head); }
+  .feature { font: 600 40px/1.15 var(--font-text); }
+  .headline:empty, .lead:empty, .chip:empty, .feature:empty, .facts:not(:has(> :not(:empty))) { display: none; }
+  .hero {
+    grid-area: 3 / 1; place-self: center; min-height: 0; min-width: 0; width: 90%; height: 100%;
+    object-fit: contain; object-position: center; filter: drop-shadow(var(--shadow));
+    translate: var(--hero-x) var(--hero-y);
+  }
+
+  /* Let a wide silhouette use the horizontal span; don't squeeze it beside a fact column. */
+  .card[data-layout="wide"] { padding-top: 19%; padding-bottom: 14%; }
+  [data-layout="wide"] .top { width: calc(100% - 2 * var(--pad)); }
+  [data-layout="wide"] .hero { width: 94%; }
+
+  /* Give a tall subject the full lower grid; keep any labels up beside it. */
+  .card[data-layout="split"]:has(.facts > :not(:empty)) { grid-template: auto minmax(0, 1fr) / 36% 64%; }
+  [data-layout="split"] .facts {
+    align-self: start; flex-direction: column; flex-wrap: nowrap; align-items: flex-start;
+    margin: calc(var(--gap) * 6) var(--gap) 0 var(--pad);
+  }
+  [data-layout="split"]:has(.facts > :not(:empty)) .hero { grid-area: 2 / 2; width: 94%; }
+
+  /* Same photograph, independent composition. Reset any additional poster effects here too. */
+  html[data-cover] .card[data-layout] { display: block; padding: 0; background: var(--cover-bg); }
+  html[data-cover] .card[data-layout] .hero {
+    position: absolute; inset: 5%; width: 90%; height: 90%; object-fit: contain; object-position: center;
+    translate: var(--cover-x) var(--cover-y); filter: none; transform: none; mix-blend-mode: normal;
+  }
+</style>
+</head>
+<body>
+<main class="card" data-layout="stage">
+  <header class="top" data-layer="info">
+    <h1 class="headline"></h1>
+    <p class="lead"></p>
+  </header>
+  <div class="facts" data-layer="info">
+    <p class="chip"></p>
+    <p class="feature"></p>
+  </div>
+  <img class="hero" src="product.png" alt="">
+</main>
+</body>
+</html>

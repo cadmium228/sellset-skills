@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>headphones</title>
+<link data-embed href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700;800&family=Inter:wght@500;600;700&display=swap">
+<style>
+  :root {
+    --pad: 96px;
+    --accent: #ffd833;
+    --accent-ink: #141824;
+    --ink: #ffffff;
+    --ink-soft: #bcd0fa;
+    --radius: 48px;
+    --font-head: 'Onest', Arial, sans-serif;
+    --font-text: 'Inter', Arial, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 1600px; }
+  body { font-family: var(--font-text); color: var(--ink); text-rendering: optimizeLegibility; }
+  .card { position: relative; width: 1200px; height: 1600px; overflow: hidden; background: #0a1e8c; }
+  .bg { position: absolute; left: 0; top: 0; width: 1200px; height: 1600px; }
+
+  .pill { position: absolute; left: 96px; top: 96px; display: inline-flex; align-items: center; gap: 16px;
+          padding: 12px 36px 12px 22px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+          font: 700 40px/1.15 var(--font-text); }
+  .pill .emoji { font-size: 52px; }
+  .tag { position: absolute; left: 590px; top: 96px; width: 330px; height: 74px; border-radius: 999px;
+         display: flex; align-items: center; justify-content: center; gap: 14px; color: #fff;
+         font: 700 36px/1 var(--font-text); letter-spacing: .02em; }
+  .tag svg { width: 44px; height: 44px; color: var(--accent); }
+  .headline { position: absolute; left: 90px; top: 243px; font: 800 172px/.95 var(--font-head); letter-spacing: -.025em; }
+
+  .hero { position: absolute; left: 372px; top: 572px; width: 760px; height: 1028px;
+          filter: drop-shadow(0 46px 50px rgba(0, 6, 50, .55)); }
+
+  .stat { position: absolute; left: 96px; top: 540px; width: 236px; }
+  .stat .num { display: block; font: 800 214px/.8 var(--font-head); color: var(--accent); letter-spacing: -.04em; }
+  .stat .label { display: block; margin-top: 24px; font: 700 46px/1.05 var(--font-head); }
+  .stat small { display: block; margin-top: 10px; font: 500 30px/1.2 var(--font-text); color: var(--ink-soft); }
+
+  .panel { position: absolute; left: 96px; top: 905px; width: 264px; padding: 22px 20px; border-radius: 36px;
+           display: flex; flex-direction: column; gap: 16px; color: #fff; }
+  .feat { display: flex; align-items: center; gap: 12px; font: 700 26px/1.15 var(--font-text); }
+  .feat svg { flex: none; width: 44px; height: 44px; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="card">
+  <canvas class="bg" width="1200" height="1600"></canvas>
+  <div class="pill"><i data-emoji="🎧"></i>Для музыки дома</div>
+  <div class="tag glass" id="tag"><i data-icon="lucide:headphones"></i>ЗАКРЫТЫЕ</div>
+  <h1 class="headline">НАУШНИКИ</h1>
+  <img class="hero" src="product.png" alt="Наушники">
+  <div class="stat"><span class="num">2</span><span class="label">дужки</span><small>внешняя и мягкая</small></div>
+  <div class="panel glass" id="panel">
+    <div class="feat"><i data-icon="lucide:tree-deciduous"></i><span>Деревянные чашки</span></div>
+    <div class="feat"><i data-icon="lucide:ear"></i><span>Мягкие амбушюры</span></div>
+    <div class="feat"><i data-icon="lucide:cable"></i><span>Проводной кабель</span></div>
+  </div>
+</div>
+<script data-embed src="refractgl.js"></script>
+<script>
+(() => {
+  const cv = document.querySelector('canvas.bg'), g = cv.getContext('2d'), W = 1200, H = 1600;
+  const hero = document.querySelector('.hero');
+  const paint = () => {
+    const rad = g.createRadialGradient(220, 40, 0, 220, 40, 1500);
+    rad.addColorStop(0, '#4d9cff'); rad.addColorStop(.32, '#1d55e6'); rad.addColorStop(.66, '#0b2ca6'); rad.addColorStop(1, '#050e42');
+    g.fillStyle = rad; g.fillRect(0, 0, W, H);
+    g.lineWidth = 2; g.strokeStyle = 'rgba(180,212,255,.20)';
+    for (let x = 50; x < W; x += 92) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (let y = 60; y < H; y += 92) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    const beam = g.createLinearGradient(0, 0, 1000, 700);
+    beam.addColorStop(0, 'rgba(150,205,255,0)'); beam.addColorStop(.5, 'rgba(150,205,255,.22)'); beam.addColorStop(1, 'rgba(150,205,255,0)');
+    g.save(); g.translate(-120, -40); g.transform(1, .5, 0, 1, 0, 0); g.fillStyle = beam; g.fillRect(120, 520, 1300, 230); g.restore();
+    if (hero.complete && hero.naturalWidth) {
+      const r = hero.getBoundingClientRect();
+      g.drawImage(hero, r.left, r.top, r.width, r.height);
+    }
+  };
+  paint();
+  hero.decode().then(() => { paint(); if (window.RefractGL) RefractGL.invalidateBackdrop(); }).catch(() => {});
+  RefractGL.setBackdrop(cv);
+  new RefractGL('#panel', { preset: 'ios', thickness: 20 });
+  new RefractGL('#tag', { preset: 'iosTinted', thickness: 16 });
+})();
+</script>
+</body>
+</html>

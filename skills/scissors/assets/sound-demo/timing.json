@@ -1,0 +1,7 @@
+{
+  "width": 1280,
+  "height": 720,
+  "fps": 60,
+  "frames": 288,
+  "markers": {"wood": 43, "metal": 111, "glass": 179, "settle": 213}
+}

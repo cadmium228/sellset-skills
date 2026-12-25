@@ -1,0 +1,13 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "frames": 252,
+  "plate": {"first": 0, "last": 155, "holdLast": true},
+  "pullback": [0, 81],
+  "separate": [52, 148],
+  "questionExit": [52, 74],
+  "labels": [78, 99, 120],
+  "revealFrames": 30,
+  "safe": 0.065
+}
