@@ -2,7 +2,9 @@
 
 Design the first frame, first line or sound, and the very next action together. The opening works when someone unfamiliar with the creator can recognize a situation, care about the outcome and see the story start to deliver.
 
-## TikTok openings
+## Short-form openings
+
+Use this comparison for a new opening in a scrolling feed (TikTok, Shorts, Reels or VK Clips). Keep a locked opening intact. For a targeted revision elsewhere, skip this pass.
 
 1. **Work backwards from the payoff.** Find the strongest moment you can actually use. Look past the introduction for a revealing gesture, a failed attempt, an unexpected reply, a telltale sound or a result the viewer can inspect. Name the exact detail that earns the promise. Preserve context, chronology where it matters and the meaning of quotes. With an idea alone, describe a proposed shot and leave untested outcomes open.
 2. **Find the viewer's reason to stop.** Picture one situation in their own words. «Снимаю в очках, а вместо глаз два белых квадрата» suggests a shot and a frustration. «Люди, интересующиеся съёмкой» gives neither. Ask what they expect to happen, what the footage reveals and why the difference matters to them. Recognition, delight or a character's predicament can be enough.

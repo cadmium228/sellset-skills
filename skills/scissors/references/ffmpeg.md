@@ -3,7 +3,7 @@
 Find `scripts/probe.py`, `scripts/frames.py`, and `scripts/export.py` in `scissors/scripts/`. Run each with `python -I -X utf8 "$S/scripts/<name>.py"`.
 
 - `probe.py IN...` reports dimensions, approximate fps, rotation, HDR indicators, duration, and audio. Embedded artwork flagged `attached_pic` does not count as video footage. Preserve `duration unknown` as unknown. The script processes the entire list and returns exit code 1 if it cannot parse any of the files. An `ERROR` indicates a probe failure and tells you nothing about whether the video has sound.
-- `export.py IN OUT --preset instagram|tiktok|shorts|youtube|master|preview` transcodes the input. See §3 for limitations.
+- `export.py IN OUT --preset instagram|tiktok|shorts|youtube|master|preview [--track N]` transcodes the input. See §3 for limitations.
 - `frames.py IN OUTDIR (--times 0.5,3,7.2 | --every 1 | --cuts) [--sheet]` extracts additional frames for selection. Avoid duplicating the `review.py` contact sheet without a reason.
 
 ## 1. Probe and normalize first
@@ -107,7 +107,7 @@ Read source frames the same way (`-f rawvideo -pix_fmt rgb24 -`), which avoids O
 
 ## 3. Export profiles
 
-Use `export.py` for the final encode of a single standard SDR video. It does not edit or archive arbitrary streams. Choose a **new filename** because the script uses `-y` internally. Check `PRESETS` in `scripts/export.py` for project-specific settings. The following profiles are built in.
+Use `export.py` for a single local SDR video. Choose a **new filename**. The script refuses to replace a file by default. Use `--overwrite` only for a replacement the user requested. Encoding and measurements complete in a temporary folder beside the destination before publication. The source can never serve as the output. Check `PRESETS` in `scripts/export.py` for project-specific settings.
 
 | `--preset` | Default dimensions | Video | Audio |
 |---|---|---|---|
@@ -116,6 +116,7 @@ Use `export.py` for the final encode of a single standard SDR video. It does not
 | `master` | Source | ProRes 422 HQ, 10-bit, MOV container | 24-bit PCM, 48 kHz |
 | `preview` | 720×1280 | H.264, CRF 28, veryfast | AAC 128 kbps |
 
+- The script selects the first video stream excluding cover art and one audio track if present. It defaults to the first audio track. Inspect multitrack masters with `ffprobe -v error -select_streams a -show_streams -of json IN.mov` and listen to identify the intended mix. Count only audio streams from zero. For example, `--track 1` uses the second audio track for both normalization passes and encoding. The output mix becomes `a:0`. An explicitly requested missing track, failed probe or failed measurement stops publication.
 - `--size` applies **scale + pad**. Recompose manually when needed. Avoid upscaling Full HD to 4K in hopes of getting a different codec. A Full HD export might use `python -I -X utf8 "$S/scripts/export.py" out/master.mov out/web.mp4 --preset youtube --size 1920x1080`. Never use `preview` as a master.
 - Without `--fps`, the script skips the `fps` filter. Leave the flag off when the video already has the intended constant rate. For deliberate conversion, pass a number such as `--fps 60` or use an FFmpeg filter with an exact fraction. [YouTube recommends keeping the original recording rate](https://support.google.com/youtube/answer/1722171?hl=en), which can differ from 30 or 60 fps.
 - The script tags the output as BT.709. It **does not convert HDR to SDR**. Configure color and `-map` separately for HDR or multitrack delivery. For standard social SDR video, use `yuv420p` and `+faststart`. The `--loudnorm` option runs two passes on profiles targeting −14 LUFS and skips `preview`. Enable it only when appropriate. Check peaks after encoding.

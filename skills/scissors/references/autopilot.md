@@ -28,10 +28,14 @@ If setup fails, leave the folder intact. A standard `project.py` run does not cr
 
 ## 3. Assemble the rough cut
 
-- For TikTok, use “TikTok openings” in `hook-craft.md` before locking the story. Find the strongest moment anywhere in the material. Try starting there, then just before it. Which cut gives a stranger enough context to care and a reason to stay for the next action? Keep the better sequence in `src/hook-plan.md` and fill in the hypothesis.
+Use `direction.md` to decide what the audience needs to notice and how the camera, speech and pace will reveal it. When adapting a supplied reference, use `reference-analysis.md` first. For an interview with many takes, start with `auto-edit.md` and check the proposed selections in context.
+
+- For a short in a scrolling feed, use “Short-form openings” in `hook-craft.md` before locking the story. Find the strongest moment anywhere in the material. Try starting there, then just before it. Which cut gives a stranger enough context to care and a reason to stay for the next action? Keep the better sequence in `src/hook-plan.md` and fill in the hypothesis.
 - For any platform, complete the plan around the actual demonstration, story or joke. In a short tutorial the result can already be visible at `hook`. Use `payoff` to show how to reproduce or verify it. Let the action and natural speech set the pace. Add one CTA only if useful.
 - Determine each audio file's role from its content and the brief. Even a lone WAV may be an interview rather than music. Preserve speech and useful ambience. When music is needed and available, choose the window per `beat-sync.md` §§1–2 **before** anchoring edit events. For example, 12 s into a track falls 3 s into a 9–39 s window. Lyrics are optional.
 - Write `src/timing.json` according to the contract in `SKILL.md`. Review the rough cut to check that the promise and result make sense without decorative layers, that trimming preserved essential conditions and that viewers have time to notice the change.
+
+Review the plain cut using the draft pass in `direction.md`. Correct the most consequential problems before spending time on graphics, music or final captions.
 
 ## 4. Finish and verify
 

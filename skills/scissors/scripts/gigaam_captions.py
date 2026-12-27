@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import importlib.util
+import json
 import os
 from pathlib import Path
 import shutil
@@ -112,28 +113,61 @@ def transcribe(args):
                 start = offset + round(word.start * 1000)
                 end = offset + round(word.end * 1000)
                 words.append((word.text, start, min(end, duration)))
-    return render(words, duration, vtt=args.output.suffix.lower() == '.vtt')
+    text = render(words, duration, vtt=args.output.suffix.lower() == '.vtt')
+    return text, words, duration
+
+
+def word_track(source, target, track, words, duration):
+    from speech_timing import validate_words
+
+    # The path travels with the private transcript, never with cached model files.
+    try:
+        name = Path(os.path.relpath(source.resolve(), target.resolve().parent))
+    except ValueError:  # Different Windows drives.
+        name = source.resolve()
+    data = {
+        'source': name.as_posix(), 'track': track, 'duration_ms': duration,
+        'words': [{'text': text, 'start_ms': a, 'end_ms': b} for text, a, b in words],
+    }
+    validate_words(data)
+    return data
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('source', type=Path, help='Local video or audio file')
     p.add_argument('output', type=Path, help='New .srt or .vtt file')
+    p.add_argument('--words-json', type=Path, metavar='PATH',
+                   help='Also save ASR word timings before caption grouping to a new JSON file')
     p.add_argument('--track', type=int, default=0, help='Zero-based audio track number')
     p.add_argument('--offline', action='store_true', help='Use only the existing cache')
     p.add_argument('--device', choices=('cpu', 'cuda'))
     args = p.parse_args()
     if args.output.suffix.lower() not in ('.srt', '.vtt'):
         p.error('Specify an .srt or .vtt output file')
-    if args.output.exists() or args.output.is_symlink():
-        p.error(f'File already exists: {args.output}')
+    if args.words_json and args.words_json.suffix.lower() != '.json':
+        p.error('Specify a .json file for --words-json')
+    for path in (args.output, args.words_json):
+        if path is None:
+            continue
+        if path.exists() or path.is_symlink():
+            p.error(f'File already exists: {path}')
+        if path.resolve().is_relative_to(CACHE.resolve()):
+            p.error('Keep transcripts out of the GigaAM cache')
+        path.parent.mkdir(parents=True, exist_ok=True)
     if not args.source.is_file() or not shutil.which('ffmpeg'):
         p.error('A local source file and ffmpeg on PATH are required')
-    text = transcribe(args)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
+    text, words, duration = transcribe(args)
+    if args.words_json:
+        data = word_track(args.source, args.words_json, args.track, words, duration)
     with args.output.open('x', encoding='utf-8', newline='\n') as output:
         output.write(text)
     print(args.output)
+    if args.words_json:
+        with args.words_json.open('x', encoding='utf-8', newline='\n') as output:
+            json.dump(data, output, ensure_ascii=False, indent=2)
+            output.write('\n')
+        print(args.words_json)
 
 
 if __name__ == '__main__':

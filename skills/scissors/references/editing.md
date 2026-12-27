@@ -12,6 +12,8 @@ Tie all notes to one version. If the user has a project, edit the original scene
 
 Compare the entry and exit of the edited range, the first unchanged event after it and the ending with the original version. For video, finish per `delivery.md`. If timings shifted, include the old and new times for key changes in your reply.
 
+For comparisons and multiple deliverables, follow `versions.md`. For a transcript-based rough cut, see `auto-edit.md`.
+
 ## 1. Inspect the material
 
 Work in the edit root and leave originals untouched. For example, to inspect one recording, substitute the actual paths below.
@@ -31,7 +33,7 @@ python -I -X utf8 "$S/scripts/frames.py" sources/A.mov out/selects/A --every 5 -
 2. First exclude misleading material, unusable audio and anything you cannot use. Choose among viable takes for expression, clarity of action, continuity and technical quality. Brevity alone is a poor criterion. A precise detail shot can cover a weak image. Replace an unintelligible key line with a verified take where possible.
 3. For an interview, assemble a dialogue cut without music. Check it against the question and full answer. Who spoke, when, under what conditions and with what degree of certainty? Preserve negations, qualifications such as “so far,” numbers, hesitation and any pause that changes the meaning. Never splice together a line the speaker never said. For news, follow the editorial standard. For example, [AP, Quotations](https://www.ap.org/about/news-values-and-principles/telling-the-story/) prohibits internal edits to a newsmaker's sound bite. Never present separate excerpts as a continuous answer.
 4. For action, build a silent sequence first. Establish the initial state, the change and the result. Comparisons need comparable scale, angle and conditions. Check that the change is clear on first viewing at 1×. Hold after introducing a new fact. A pause, anticipation or reaction may convey more than another cut.
-5. For a TikTok opening, use “TikTok openings” in `hook-craft.md`. A later moment can lead if it stands on its own. Play through the join with the body. If a preview repeats, let the second view reveal a cause or a missed detail. Preserve chronology cues, speaker context and any condition that changes the claim. If the excerpt depends on an unseen question, include the shortest context that makes it intelligible or choose another take.
+5. For a new short-form opening in a feed, use “Short-form openings” in `hook-craft.md`. A later moment can lead if it stands on its own. Play through the join with the body. If a preview repeats, let the second view reveal a cause or a missed detail. Preserve chronology cues, speaker context and any condition that changes the claim. If the excerpt depends on an unseen question, include the shortest context that makes it intelligible or choose another take.
 
 ## 3. Choose the cut by its function
 

@@ -144,11 +144,7 @@ def validate_timing(data, label: str, report: Report, *, project: bool = True):
                 f"{label}: hook starts at frame {markers['hook']} instead of 0 — "
                 'start the content on the very first frame'
             )
-        if 'payoff' in markers and 'end' in markers and markers['payoff'] == markers['end']:
-            report.warn(
-                f"{label}: payoff and end coincide at frame {markers['end']} — "
-                'consider whether you need a separate closing beat'
-            )
+        # The final shot may itself deliver the answer. Its tail runs to frames.
 
     if frames is not None and fps is not None:
         report.note(f'{label}: {frames} frames at {float(fps):g} fps ≈ {frames / float(fps):.1f} s')

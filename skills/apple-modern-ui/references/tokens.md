@@ -150,6 +150,7 @@ body { margin: 0; min-height: 100svh; font-size: var(--text-body); line-height: 
 h1, h2, h3, h4 { margin: 0; font-weight: 600; text-wrap: balance; overflow-wrap: break-word; }
 p { margin: 0; text-wrap: pretty; }
 img, video { display: block; max-width: 100%; height: auto; }
+button, input, select, textarea, output { font-family: inherit; }
 ::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); color: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -165,6 +166,8 @@ The 17 px font size is set on `body`, not `html`: otherwise `1rem` becomes 17 px
 /* app/globals.css */
 @import "tailwindcss";
 @import "./tokens.css";   /* shadows, glass, durations, section rhythm, header offsets */
+/* Optional: import the complete block from “Glass: recipes and fallbacks” as glass.css. */
+/* @import "./glass.css" layer(utilities); */
 
 @theme {
   --color-*: initial;   /* drop the stock palette (indigo-500 etc.) */
@@ -247,20 +250,9 @@ The 17 px font size is set on `body`, not `html`: otherwise `1rem` becomes 17 px
   --font-mono: var(--font-geist-mono, ui-monospace), "SF Mono", Menlo, monospace;
 }
 
-@utility glass {
-  background-color: color-mix(in srgb, var(--color-bg) 72%, transparent);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  backdrop-filter: blur(24px) saturate(1.5);
-}
-@utility glass-media {
-  color: var(--color-on-media);
-  background-color: var(--glass-media-fill);
-  border: 1px solid var(--glass-media-border);
-  -webkit-backdrop-filter: blur(12px) saturate(1.4);
-  backdrop-filter: blur(12px) saturate(1.4);
-}
 ```
 
+- **Glass utilities.** Use one copy of the complete CSS from [Glass: recipes and fallbacks](layout-glass.md#75-glass-recipes-and-fallbacks). For plain classes, save it as `glass.css` and enable the import above. If Tailwind variants are needed, put the blocks at the top level of the Tailwind stylesheet instead. Change the outer selectors `.glass`, `.glass-media`, `.glass--panel` to `@utility glass`, `@utility glass-media`, `@utility glass--panel`, retaining each opaque base and all nested conditions. Keep the CSS tokens those rules use (`--surface`, `--ink`, `--bg`, `--on-media`, `--media-solid`, glass and shadow values), or alias them to the project's theme.
 - Shadows and durations come from `tokens.css`: `shadow-(--shadow-float)`, `shadow-(--shadow-modal)`, `duration-(--dur-ui)`.
 - One source of truth. In a Tailwind project, the scale, radii and curves live in `@theme`, while `tokens.css` keeps shadows, glass, durations, section rhythm and `--header-h` (identical names with identical values don't conflict, but must never diverge).
 - Use the project spacing scale. For the sample system, typical Tailwind steps include `1, 2, 3, 4, 6, 8, 12, 16, 20, 24, 30, 40, 50`.

@@ -73,18 +73,16 @@ def select_frames(args, markers, count):
         if not markers:
             raise ValueError('--markers needs --expect with a non-empty markers object')
         frames = sorted(set(markers.values()))
-        wide = {n for frame in frames for n in range(max(0, frame - 1), min(count, frame + 2))}
-        if len(wide) <= 24:
-            selected |= wide
-        else:
-            # Many markers on a long timeline: keep the frame and the one right after.
-            compact = set(frames) | {min(count - 1, frame + 1) for frame in frames}
-            if len(compact) <= 24:
-                selected |= compact
-            elif len(frames) <= 24:
-                selected |= set(frames)
-            else:
-                raise ValueError(f'{len(frames)} markers do not fit one sheet. Use --frames for chosen groups')
+        selected.update((0, count - 1))
+        selected.update(frames)
+        if len(selected) > 24:
+            raise ValueError(f'{len(selected)} required positions including first/last frames. '
+                             'Use --frames without --markers in groups of up to 24')
+        # Reserve all required positions before adding optional neighbors.
+        for step in (1, -1):
+            for frame in frames:
+                if len(selected) < 24 and 0 <= frame + step < count:
+                    selected.add(frame + step)
     if not selected:
         selected = {round((count - 1) * i / 5) for i in range(6)}
     if min(selected) < 0 or max(selected) >= count or len(selected) > 24:
@@ -139,16 +137,16 @@ def check_placements(path, fps, count, markers, warnings):
     return len(cues)
 
 
-def measure_audio(source, audio, video, duration, tolerance, warnings):
-    log = execute('ffmpeg', '-nostdin', '-hide_banner', '-nostats', '-i', str(source),
-                  '-map', '0:a:0', '-af', 'loudnorm=print_format=json', '-f', 'null', '-', log=True)
+def measure_audio(source, audio, video, duration, tolerance, warnings, track=0):
+    log = execute('ffmpeg', '-nostdin', '-hide_banner', '-nostats', '-xerror', '-i', str(source),
+                  '-map', f'0:a:{track}', '-af', 'loudnorm=print_format=json', '-f', 'null', '-', log=True)
     match = re.search(rb'\{\s*"input_i"[^}]*\}', log)
     if not match:
-        raise ValueError('FFmpeg could not measure the first audio track')
+        raise ValueError(f'FFmpeg could not measure audio track a:{track}')
     levels = json.loads(match[0])
     loudness, peak = float(levels['input_i']), float(levels['input_tp'])
     if not math.isfinite(peak):
-        raise ValueError('First audio track is silent or empty')
+        raise ValueError(f'Audio track a:{track} is silent or empty')
     if not math.isfinite(loudness):
         # A short or quiet nonzero signal can fall below the integrated loudness gate.
         loudness = None
@@ -162,7 +160,7 @@ def measure_audio(source, audio, video, duration, tolerance, warnings):
         gap = duration - delay - float(audio['duration'])
         if gap > tolerance:
             warnings.append(f'Audio ends {gap:.3f}s before video')
-    return dict(codec=audio['codec_name'], sample_rate=int(audio['sample_rate']),
+    return dict(track=track, stream_index=audio['index'], codec=audio['codec_name'], sample_rate=int(audio['sample_rate']),
                 channels=audio['channels'], integrated_lufs=loudness, true_peak_dbtp=peak)
 
 
@@ -207,7 +205,12 @@ def review(args):
         '-of', 'json', str(source)))
     video = next((s for s in info['streams'] if s['codec_type'] == 'video'
                   and not s.get('disposition', {}).get('attached_pic')), None)
-    audio = next((s for s in info['streams'] if s['codec_type'] == 'audio'), None)
+    tracks = [s for s in info['streams'] if s['codec_type'] == 'audio']
+    requested = getattr(args, 'track', None)
+    track = 0 if requested is None else integer(requested, '--track', 0)
+    if requested is not None and track >= len(tracks):
+        raise ValueError(f'No audio track a:{track}. Found {len(tracks)} audio tracks (zero-based)')
+    audio = tracks[track] if tracks else None
     if not video:
         raise ValueError('No video stream')
     if not audio and (args.require_audio or args.placements):
@@ -229,14 +232,14 @@ def review(args):
         markers = marker_map(plan, count)
     sample = select_frames(args, markers, count)
     checked = check_placements(args.placements, fps, count, markers, warnings) if args.placements else 0
-    levels = measure_audio(source, audio, video, duration, tolerance, warnings) if audio else None
+    levels = measure_audio(source, audio, video, duration, tolerance, warnings, track) if audio else None
     measured = []
     if args.stem:
         import sys
         sys.dont_write_bytecode = True
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from audio_match import check_stem
-        measured = check_stem(source, args.stem, args.placements, fps)
+        measured = check_stem(source, args.stem, args.placements, fps, track)
         for row in measured:
             if row['status'] == 'inconclusive':
                 warnings.append(f"f{row['frame']}: insufficient evidence for a reliable SFX timing match")
@@ -264,7 +267,7 @@ def review(args):
     summary = f"{video['width']}x{video['height']} | {count} frames @ {fps} fps"
     if levels:
         value = levels['integrated_lufs']
-        summary += f" | a:0 I {value if value is not None else 'N/A'} LUFS, TP {levels['true_peak_dbtp']:.2f} dBTP"
+        summary += f" | a:{track} I {value if value is not None else 'N/A'} LUFS, TP {levels['true_peak_dbtp']:.2f} dBTP"
     else:
         summary += ' | no audio'
     if measured:
@@ -286,9 +289,10 @@ def main():
     parser.add_argument('--out-dir', type=Path, help='Write PNG and JSON here without overwriting existing reports')
     parser.add_argument('--expect', type=Path, help='Check width, height, frames and fps in a timing JSON')
     parser.add_argument('--frames', help='Comma-separated zero-based decoded frame indices')
-    parser.add_argument('--markers', action='store_true', help='Add each --expect marker with its neighbors (falls back to marker and next frame above 24)')
+    parser.add_argument('--markers', action='store_true', help='Include first/last frames, all --expect markers and neighbors when space permits')
     parser.add_argument('--placements', type=Path, help='Check Sound Studio cue metadata and require audio')
-    parser.add_argument('--require-audio', action='store_true', help='Fail if the first audio track is missing or silent')
+    parser.add_argument('--track', type=int, help='Require and analyze this zero-based audio track for levels and SFX (default: first if present)')
+    parser.add_argument('--require-audio', action='store_true', help='Fail if the selected audio track is missing or silent')
     parser.add_argument('--stem', type=Path, help='Match the SFX WAV against the encoded audio using --placements')
     args = parser.parse_args()
     if args.stem and not args.placements:

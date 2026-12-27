@@ -4,7 +4,7 @@ Default to **specific result or conflict → early proof → development → ful
 
 ## Choose the level of detail
 
-Follow `SKILL.md` for response format and files. For a text plan, use the sections from `assets/hook-plan.md` in your reply, mark times as estimates and describe the role of sound as “speech,” “natural sound” or “none.” Never claim to have completed checks you did not perform. See `references/captions.md` for timed speech captions and `references/audit.md` for a review.
+Follow `SKILL.md` for response format and files. For a requested full plan, adapt `assets/hook-plan.md` in your reply. Label times as estimates. Keep planning notes internal for finished scripts, boards and voiceover copy. Include a retention hypothesis when the user requests a retention plan or an experiment. Never claim to have completed checks you did not perform. See `references/captions.md` for timed speech captions and `references/audit.md` for a review.
 
 ## 1. Gather the inputs
 
@@ -20,7 +20,7 @@ Follow `SKILL.md` for response format and files. For a text plan, use the sectio
 
 1. **Viewer.** Name a situation the viewer recognizes and what they expect to happen. Assume someone discovering the creator for the first time unless the brief says otherwise.
 2. **Payoff.** Locate the exact shot, line, decision or demonstration worth staying for. What can the viewer do, understand or feel afterward? Narrow the promise to what the material can deliver. Mark proposed shots as such.
-3. **Opening.** For TikTok, use “TikTok openings” in `references/hook-craft.md` before scripting. Compare distinct ways into the same payoff privately. Pick the one this viewer can recognize and the next beat can substantiate most directly. Keep a required opening and improve the transition around it.
+3. **Opening.** For a short in a scrolling feed, use “Short-form openings” in `references/hook-craft.md` before scripting. Compare distinct ways into the same payoff privately. Pick the one this viewer can recognize and the next beat can substantiate most directly. Keep a required opening and improve the transition around it.
 4. **Continuation.** Write the opening and the next action together. What will the viewer want to see next? Give them part of that answer immediately. If the result opens the video, the payoff can be the missing method, condition or consequence.
 
 Use one selected opening in a script or edit. For hook ideas, offer 3–5 distinct options unless the user specifies a count. Recommend one and say why it fits the material. For a new editing project, fill out `src/hook-plan.md` from `assets/hook-plan.md`. Keep text-only advice in the reply.
@@ -49,10 +49,10 @@ Read straight from the hook into the next beat. If the script starts over with a
 
 ## 4. Give editing and sound a shared plan
 
-For a script without files, suggest markers in your reply and never pretend to have synced them. In a new project, `src/hook-plan.md` records the story and `src/timing.json` stores frame numbers. Use `src/cues.json` only for separate effects. Speech itself does not require it.
+For a script without files, give markers only if requested. In a new project, `src/hook-plan.md` records the story and `src/timing.json` stores frame numbers. Use `src/cues.json` only for separate effects. Speech itself does not require it.
 
 1. See `references/motion-guide.md` for graphics and `references/editing.md` for recorded footage. Compose a vertical shot in its own right. Preserve the settings of an existing edit.
-2. Map observable events to global frame numbers as shown in `SKILL.md`. Strict mode requires `0 = hook ≤ proof ≤ development < payoff < end < frames`. Include `proof` and `development` as the content warrants. Give each additional action its own name (`step`, `change`, `check`, `turn`) instead of repeating `development`. Refer to names in the plan and scenes to avoid duplicating numbers.
+2. Map observable events to global frame numbers as shown in `SKILL.md`. Let `end` coincide with `payoff` when the reveal or last line closes the story. Keep both names and play the final shot through its natural finish. Include `proof` and `development` as the content warrants. Give each additional action its own name (`step`, `change`, `check`, `turn`) instead of repeating `development`. Refer to names in the plan and scenes to avoid duplicating numbers.
 3. Check completeness, marker ranges and cue references with `python -I -X utf8 "$S/scripts/check_plan.py" . --strict`. Separately assess the meaning and whether it matches the footage.
 
 4. See `references/sound-guide.md` for synchronized effects. In `src/cues.json`, anchor accents to contact points instead of every beat. Specify actual `speech` intervals for ducking. Keep the voice on its own track.

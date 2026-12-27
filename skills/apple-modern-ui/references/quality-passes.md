@@ -3,7 +3,7 @@
 ## 13. Accessibility
 
 - **Contrast:** normal text ≥4.5:1; large text (24 CSS px or about 18.7 px bold) ≥3:1. Required non-text indicators/boundaries ≥3:1 in context. Decorative dividers are not required input boundaries. Check real backgrounds, compositing, hover and focus.
-- **Focus:** keyboard focus is immediate, visible and not obscured. A 2 px outline with offset is a useful default, not automatic proof of every focus criterion. Pointer focus in a text field should not add the generic outer outline; keep a visible field/border state and caret. `scroll-padding` and sensible focus scroll help with sticky chrome.
+- **Focus:** keep the indicator immediate, visible and clear of sticky chrome. Text fields can use a high-contrast inset ring for pointer, keyboard and programmatic focus (see Inputs in `components.md`). Check that moving to the first invalid field leaves both focus and error visible, even without a Tab key event.
 - **Keyboard:** native button/link behavior, logical tab order, appropriate composite-widget arrow keys, Escape and focus return. Modal focus containment only where modal behavior is intended.
 - **Target size:** aim for 44×44 CSS px touch controls. WCAG 2.2 AA 2.5.8 uses 24×24 with exceptions; assess spacing/inline exceptions contextually.
 - **Semantics:** correct document language, landmarks, descriptive title, meaningful headings, visible labels and accessible names. Do not hardcode one locale's copy in a different locale.
@@ -16,13 +16,13 @@
 
 ### 13.1 Keyboard pass (10 steps)
 
-Run this after any change that touches navigation, menus, forms or overlays. Record what was observed; a code review is not a keyboard test.
+Choose relevant steps within the user's verification limits. Record what was observed. Code review alone cannot confirm keyboard behavior.
 
-1. Load the page and press `Tab` once: the skip link appears and is fully visible; `Enter` moves focus to `main`.
-2. Continue tabbing through the header: order follows the visual order, every item shows a focus ring, nothing is hidden under sticky chrome.
+1. On a page with repeated navigation, focus the skip link with `Tab`. Check it is fully visible and `Enter` skips to `main`.
+2. Start again at the header. Check that tab order is logical, every item shows focus and sticky chrome leaves it visible.
 3. At a mobile width open the menu with the keyboard (`Enter`/`Space`): focus moves into the sheet and cannot leave it while open.
 4. Press `Escape`: the sheet closes, focus returns to the trigger, and the page scrolls again (no stuck scroll lock).
-5. In a segmented control or radio group, use arrow keys: selection and focus move together; `Tab` leaves the group once.
+5. In a segmented radio group, use arrows to change the selection and `Tab` to leave the group. The choice stays identifiable after focus moves away, including in forced colors.
 6. In a form, submit with `Enter`; on failure focus reaches the error summary or the first invalid field, and entered values remain.
 7. Open and close a dialog with the keyboard; check focus entry, containment, `Escape` and focus return.
 8. Zoom text to 200% and repeat steps 1–3: no control or message is clipped or covered.
@@ -51,4 +51,4 @@ Run this after any change that touches navigation, menus, forms or overlays. Rec
 - Use content-driven minimum heights. `svh` helps stable hero framing; `dvh` can suit overlays. Do not force a full-screen hero when content needs more room.
 - Respect safe-area insets on fixed controls. A sticky CTA requires a clear user benefit and must not cover content, notices or focus.
 - Galleries retain visible controls and a keyboard/touch path. Do not make every carousel capture page scrolling or impose a gesture-only experience.
-- Reduce expensive effects when needed; reduced motion must preserve all content and useful state changes.
+- Reduced motion preserves content and state changes. Check that optional reveals, counters and scroll scenes show their final content without a hidden item, a stranded sticky panel or an empty scroll interval.

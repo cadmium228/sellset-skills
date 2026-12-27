@@ -13,18 +13,18 @@
 
   <header class="site-header">
     <a class="wordmark" href="#top">Fixture</a>
-    <button class="icon-button" id="menu-btn" type="button"
-            aria-label="Open menu" aria-haspopup="dialog" aria-controls="menu">Menu</button>
+    <button class="btn" id="menu-btn" type="button" hidden
+            aria-haspopup="dialog" aria-controls="menu">Open menu</button>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <h1>Fixture landing page</h1>
     <p>This page exists to keep the static guidance honest. It is not a product demo.</p>
-    <button class="btn" id="theme-btn" type="button">Switch theme</button>
+    <button class="btn" id="theme-btn" type="button" aria-pressed="false" hidden>Dark theme</button>
   </main>
 
   <dialog class="sheet" id="menu" aria-label="Menu">
-    <button class="icon-button" type="button" data-close aria-label="Close menu">Close</button>
+    <button class="btn" type="button" data-close>Close menu</button>
     <nav aria-label="Menu links">
       <a href="#main">Back to content</a>
     </nav>

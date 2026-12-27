@@ -14,14 +14,15 @@ final HTML needs no network and renders the same every time:
     <script data-embed src="tilt-shift-text.js"></script>  a script source is inlined into the HTML
     <i data-icon="lucide:check"></i>              inline SVG from https://api.iconify.design/<set>/<name>.svg
     <i data-emoji="🔥" data-style="apple"></i>     PNG from https://emojicdn.elk.sh (styles: apple, google)
-    <img src="product.png">                       local file relative to the source HTML, or an https:// URL
+    <img data-product src="product.png">          mark the actual product; source-relative file or https URL
+    <aside data-zone-check>…</aside>              audit the full badge rectangle, including any padding
     background: url(bg.jpg)                       in <style> or style="" — same rule
 
 The audit reads the rendered page: clipped or off-canvas text, text under marketplace interface zones,
 low contrast on solid backgrounds, tiny type, upscaled images, fonts that fell back, moderation wording
 (prices, promo, superlatives, contacts, calls to action).
 
-Exit code is 1 when the audit has failures; the PNG is still written so it can be looked at.
+Failed audits exit 1 and keep diagnostics separate from any previous successful export.
 """
 from __future__ import annotations
 
@@ -32,13 +33,17 @@ import io
 import os
 import re
 import sys
+import tempfile
 import urllib.parse
+import urllib.request
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # keep the skill folder free of __pycache__
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import (UA, Fail, cache_dir, die, fail_from, http_get, human, mime_for,  # noqa: E402
                     reconfigure_stdio, safe_replace, sha1, strip_query)
+from publish import check_outputs, publish  # noqa: E402
+from zones import ZONES, WB_TOP  # noqa: E402
 
 try:
     from PIL import Image
@@ -50,13 +55,6 @@ EMOJI_STYLES = ("apple", "google")
 ICONIFY = "https://api.iconify.design"
 EMOJICDN = "https://emojicdn.elk.sh"
 MAX_FILE_MB = 10  # WB, Ozon and Yandex Market all cap an image at 10 MB
-# Zones of the marketplace interface, as fractions of width and height (x0, y0, x1, y1), measured on
-# Ozon's official 3:4 overlay template (1000×1332) and on live Yandex Market search results.
-ZONES = {
-    "heart": (0.77, 0.00, 1.00, 0.16),         # favourites icon, top right
-    "bottom band": (0.00, 0.807, 1.00, 1.0),   # promo badges, discount badge, cart button: no text below y≈1290
-}
-WB_TOP = (0.0, 0.0, 1.0, 0.13)  # WB photo editor: "promo marks may be added here" (top strip)
 # Code points every card needs; these subsets are always kept so a later copy tweak cannot break a font.
 ALWAYS = set(range(0x20, 0x7F)) | {ord(c) for c in "№₽€—–…«»„“”±×÷→←↑↓•Ёё"} | set(range(0x410, 0x450))
 URL_RE = re.compile(r"url\(\s*(?:'([^']*)'|\"([^\"]*)\"|([^'\")\s]+))\s*\)")
@@ -87,7 +85,7 @@ PATCH_JS = r"""(ops) => {
   const inlineEls = [...document.querySelectorAll('[style]')];
   const copyAttrs = (from, to) => {
     for (const a of from.attributes) {
-      if (a.name.startsWith('data-') && a.name !== 'data-layer') continue;
+      if (a.name.startsWith('data-') && !['data-layer', 'data-zone-check', 'data-audit'].includes(a.name)) continue;
       if (a.name === 'class') to.setAttribute('class', ((to.getAttribute('class') || '') + ' ' + a.value).trim());
       else to.setAttribute(a.name, a.value);
     }
@@ -152,7 +150,7 @@ AUDIT_JS = r"""(cfg) => {
   const hidden = (el) => {
     for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
       const cs = getComputedStyle(e);
-      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return true;
+      if (cs.display === 'none' || ['hidden','collapse'].includes(cs.visibility) || parseFloat(cs.opacity) === 0) return true;
     }
     return false;
   };
@@ -279,7 +277,19 @@ AUDIT_JS = r"""(cfg) => {
     const oy = Math.min(a.bottom, d.bottom) - Math.max(a.top, d.top);
     if (ox > 2 && oy > 2) push('warn', 'overlap', { text: `"${lines[i].text}" × "${lines[j].text}"`, rect: [Math.round(Math.max(a.left, d.left)), Math.round(Math.max(a.top, d.top)), Math.round(ox), Math.round(oy)] });
   }
-  if (inWbTop) push('info', 'wb-top-strip', { text: `${inWbTop} line(s) in the top 13% where WB may put promo marks` });
+  // Check each real backing, not an invisible wrapper spanning multiple badges.
+  for (const el of document.querySelectorAll('[data-zone-check]')) {
+    if (hidden(el)) continue;
+    const box = el.getBoundingClientRect();
+    if (!box.width || !box.height) continue;
+    const detail = { text: label(el) + ' (full box)', rect: round(box) };
+    if (cfg.cover) push('fail', 'cover-overlay', detail);
+    if (box.left < -0.5 || box.top < -0.5 || box.right > W + 0.5 || box.bottom > H + 0.5)
+      push('warn', 'off-canvas-box', detail);
+    for (const z of cfg.zones) if (crosses(box, z)) push('warn', 'overlay-zone', { ...detail, zone: z.name });
+    if (cfg.wb_top && crosses(box, cfg.wb_top)) inWbTop++;
+  }
+  if (inWbTop) push('info', 'wb-top-strip', { text: `${inWbTop} line(s) or marked box(es) in the top 13% where WB may put promo marks` });
 
   // --- moderation wording: prices, promo, superlatives, contacts, calls to action (platforms.md "Never on an image").
   // An element with data-audit="text-ok" is skipped (a book title, a quoted phrase).
@@ -287,8 +297,11 @@ AUDIT_JS = r"""(cfg) => {
     [/[₽]|\d\s?(?:руб\.?|рублей|рубля)(?![\p{L}])/iu, 'fail', 'price'],
     [/(?:^|[^\p{L}\p{N}])(?:скидк[а-я]*|распродаж[а-я]*|акци[яию]|промокод[а-я]*|кэшб[эе]к[а-я]*|ценник[а-я]*|цен[аыуе]|дешевле|с доставкой)(?![\p{L}\p{N}])/iu, 'fail', 'promo or price wording'],
     [/(?:^|[^\p{L}\p{N}])[−–-]\s?\d{1,2}\s?%(?![\p{L}\p{N}])/u, 'fail', 'discount badge'],
-    [/(?:^|[^\p{L}\p{N}])(?:хит|хиты|хитов|топ|лучш[а-я]*|идеальн[а-я]*|лидер[а-я]*|бестселлер[а-я]*|самы[йея]|самых|№\s?1|#\s?1|номер\s+1)(?![\p{L}\p{N}])/iu, 'fail', 'superlative'],
-    [/(?:^|[^\p{L}\p{N}])(?:оригинал[а-я]*|аналог[а-я]*|подобн[а-я]*|заменяющ[а-я]*)(?![\p{L}\p{N}])/iu, 'fail', 'original / analog wording'],
+    [/(?:^|[^\p{L}\p{N}])(?:хит|хиты|хитов|лучш[а-я]*|идеальн[а-я]*|лидер[а-я]*|бестселлер[а-я]*|самы[йея]|самых|№\s?1|#\s?1|номер\s+1)(?![\p{L}\p{N}])/iu, 'fail', 'superlative'],
+    // A garment or a signal type is a valid description. Flag promotional phrases, not the noun in a product name.
+    [/(?:^|[^\p{L}\p{N}])топ(?:[\s–—-]+(?:продаж|рейтинга|недели|месяца|года)|\s*[–—-]?\s*\d+)(?![\p{L}\p{N}])/iu, 'fail', 'promotional ranking'],
+    [/^топ$/iu, 'warn', 'check the context of the product name'],
+    [/(?:^|[^\p{L}\p{N}])(?:оригинал[а-я]*|аналог(?:а|у|ом|е|и|ов|ам|ами|ах)?|подобн[а-я]*|заменяющ[а-я]*)(?![\p{L}\p{N}])/iu, 'fail', 'original / analog wording'],
     [/(?:https?:\/\/|www\.|(?:^|[^\p{L}\p{N}])[\w-]+\.(?:ru|com|net|org|su|by|kz)(?![\p{L}\p{N}])|@[\w.]+|telegram|whatsapp|инстаграм[а-я]*|вконтакте|t\.me\/|\+7[\s(-]?\d{3})/iu, 'fail', 'contact or link'],
     [/(?:^|[^\p{L}\p{N}])(?:купи[а-я]*|закажи[а-я]*|заказать|звони[а-я]*|позвони[а-я]*|пиши|напиши|жми|переходи|подпишись|подписывайтесь|оставь отзыв|оставьте отзыв|за отзыв)(?![\p{L}\p{N}])/iu, 'fail', 'call to action'],
     [/(?:^|[^\p{L}\p{N}])(?:доставк[а-я]*|возврат[а-я]*|обмен товара)(?![\p{L}\p{N}])/iu, 'fail', 'delivery / return terms'],
@@ -332,6 +345,61 @@ AUDIT_JS = r"""(cfg) => {
   // --- liquid glass (RefractGL): without WebGL2 the panes stay plain CSS
   if (window.RefractGL && RefractGL.mode === 'unsupported')
     push('warn', 'glass-unsupported', { text: 'RefractGL found no WebGL2: the glass panes rendered as plain CSS' });
+
+  // Product images. An empty text report alone cannot establish that the product survived --cover.
+  // Ignore transparent padding and the spare area around an object-fit:contain image. A reduced
+  // sample bounds memory even on a very large source. Exact contours still need visual review.
+  const visibleProduct = (im) => {
+    const box = im.getBoundingClientRect();
+    if (hidden(im) || !box.width || !box.height || !im.naturalWidth) return false;
+    const w = im.naturalWidth, h = im.naturalHeight, s = Math.min(1, 1024 / Math.max(w, h));
+    const mask = document.createElement('canvas');
+    mask.width = Math.max(1, Math.round(w * s)); mask.height = Math.max(1, Math.round(h * s));
+    const ctx = mask.getContext('2d');
+    let x0 = mask.width, y0 = mask.height, x1 = 0, y1 = 0;
+    try {
+      ctx.drawImage(im, 0, 0, mask.width, mask.height);
+      const pixels = ctx.getImageData(0, 0, mask.width, mask.height).data;
+      for (let y = 0, i = 3; y < mask.height; y++) for (let x = 0; x < mask.width; x++, i += 4) {
+        if (pixels[i] <= 8) continue;
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1);
+        y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1);
+      }
+    } catch {
+      push('warn', 'product-alpha', { text: 'Cannot read product pixels. Inspect the final image.' });
+      x0 = y0 = 0; x1 = mask.width; y1 = mask.height;
+    }
+    if (x1 <= x0 || y1 <= y0) return false;
+    const cs = getComputedStyle(im);
+    const contain = Math.min(box.width / w, box.height / h);
+    const scale = { contain, cover: Math.max(box.width / w, box.height / h),
+                    'scale-down': Math.min(1, contain), none: 1 }[cs.objectFit];
+    const rw = scale ? w * scale : box.width, rh = scale ? h * scale : box.height;
+    const offset = (value, free) => value.endsWith('%') ? free * parseFloat(value) / 100 : parseFloat(value) || 0;
+    const [px, py] = cs.objectPosition.split(/\s+/);
+    const x = box.left + offset(px || '50%', box.width - rw), y = box.top + offset(py || '50%', box.height - rh);
+    const ink = { left: x + rw * x0 / mask.width, top: y + rh * y0 / mask.height,
+                  right: x + rw * x1 / mask.width, bottom: y + rh * y1 / mask.height };
+    const clip = { left: Math.max(box.left, 0), top: Math.max(box.top, 0),
+                   right: Math.min(box.right, W), bottom: Math.min(box.bottom, H) };
+    for (let a = im.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+      const ac = getComputedStyle(a), r = a.getBoundingClientRect();
+      if (ac.overflowX !== 'visible') { clip.left = Math.max(clip.left, r.left); clip.right = Math.min(clip.right, r.right); }
+      if (ac.overflowY !== 'visible') { clip.top = Math.max(clip.top, r.top); clip.bottom = Math.min(clip.bottom, r.bottom); }
+    }
+    if (Math.min(ink.right, clip.right) <= Math.max(ink.left, clip.left) ||
+        Math.min(ink.bottom, clip.bottom) <= Math.max(ink.top, clip.top)) return false;
+    if (cfg.cover && (ink.left < clip.left - 2 || ink.top < clip.top - 2 || ink.right > clip.right + 2 || ink.bottom > clip.bottom + 2))
+      push('warn', 'product-crop', { text: label(im) + ' may be clipped on the cover', rect: round(ink) });
+    return true;
+  };
+  const products = [...document.querySelectorAll('img[data-product]')];
+  if (products.length) {
+    if (!products.map(visibleProduct).some(Boolean))
+      push('fail', 'missing-product', { text: 'All marked products are hidden, transparent, broken or outside the frame.' });
+  } else if (cfg.cover) {
+    push('warn', 'unmarked-product', { text: 'Add data-product to the product img and verify the cover visually.' });
+  }
 
   // --- images
   for (const im of document.images) {

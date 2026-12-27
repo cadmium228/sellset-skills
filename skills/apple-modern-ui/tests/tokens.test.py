@@ -1,15 +1,17 @@
 """Token consistency checks. Run: python -I -B <skill-dir>/tests/tokens.test.py"""
 import re
 from pathlib import Path
+from runpy import run_path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 TOKENS = (ROOT / "references" / "tokens.md").read_text(encoding="utf-8")
 COLOR = (ROOT / "references" / "color.md").read_text(encoding="utf-8")
+contrast = run_path(str(ROOT / "scripts" / "contrast.py"))["contrast"]
 
 HEX_TOKENS = [
     "bg", "bg-2", "surface", "surface-2", "ink", "ink-2", "ink-3",
-    "accent", "accent-hover", "accent-pressed", "accent-text",
+    "accent", "accent-hover", "accent-pressed", "accent-text", "on-accent",
     "focus", "danger", "success", "warning",
 ]
 
@@ -59,7 +61,8 @@ class TokenTests(unittest.TestCase):
         css = css_tokens()
         table = color_table()
         shared = sorted(set(css) & set(table))
-        self.assertGreaterEqual(len(shared), 10, f"Too few shared tokens: {shared}")
+        missing = set(HEX_TOKENS) - {"on-accent"} - set(shared)
+        self.assertFalse(missing, f"Missing CSS or color table tokens: {sorted(missing)}")
         mismatches = {name: (css[name], table[name]) for name in shared if css[name] != table[name]}
         self.assertEqual({}, mismatches, f"tokens.md and color.md disagree: {mismatches}")
 
@@ -67,7 +70,7 @@ class TokenTests(unittest.TestCase):
         css = css_tokens()
         tw = tailwind_tokens()
         shared = sorted(set(css) & set(tw))
-        self.assertGreaterEqual(len(shared), 8, f"Too few shared Tailwind tokens: {shared}")
+        self.assertCountEqual(HEX_TOKENS, shared, "Missing shared CSS or Tailwind tokens")
         mismatches = {name: (css[name], tw[name]) for name in shared if css[name] != tw[name]}
         self.assertEqual({}, mismatches, f"CSS and Tailwind blocks disagree: {mismatches}")
 
@@ -79,28 +82,25 @@ class TokenTests(unittest.TestCase):
         self.assertEqual(("#86868b", "#86868b"), css["ink-3"])
 
     def test_known_contrast_claims(self):
-        # The pairs quoted in color.md must still pass; values live in this test so a token edit fails loudly.
-        def channel(value):
-            value = value.lstrip("#")
-            if len(value) == 3:
-                value = "".join(ch * 2 for ch in value)
-            return [int(value[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-
-        def luminance(value):
-            def linear(c):
-                return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-            r, g, b = [linear(c) for c in channel(value)]
-            return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
-        def ratio(a, b):
-            la, lb = luminance(a), luminance(b)
-            high, low = max(la, lb), min(la, lb)
-            return (high + 0.05) / (low + 0.05)
-
         css = css_tokens()
-        self.assertGreaterEqual(ratio(css["ink-2"][0], css["bg"][0]), 4.5)
-        self.assertGreaterEqual(ratio("#ffffff", css["accent"][0]), 4.5)
-        self.assertGreaterEqual(ratio(css["accent-text"][0], css["bg"][0]), 4.5)
+        surfaces = ("bg", "bg-2", "surface", "surface-2")
+        pairs = (
+            ("ink", surfaces, 4.5),
+            ("ink-2", surfaces, 4.5),
+            ("ink-3", surfaces, 3.0),  # Large text only.
+            ("accent-text", surfaces, 4.5),
+            ("on-accent", ("accent", "accent-hover", "accent-pressed"), 4.5),
+            ("focus", surfaces, 3.0),
+            ("danger", surfaces, 4.5),
+            ("success", ("bg",), 4.5),
+            ("warning", ("bg",), 4.5),
+        )
+        for index, theme in enumerate(("light", "dark")):
+            for foreground, backgrounds, minimum in pairs:
+                for background in backgrounds:
+                    with self.subTest(theme=theme, foreground=foreground, background=background):
+                        ratio = contrast(css[foreground][index], css[background][index])
+                        self.assertGreaterEqual(ratio, minimum)
 
 
 if __name__ == "__main__":

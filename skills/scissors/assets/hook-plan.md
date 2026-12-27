@@ -9,6 +9,7 @@
 - What the viewer will be able to explain or do afterward: [one sentence]
 - Desired viewer action: [follow / try a sample / buy / other, if applicable]
 - Tone and voice: [conversational / dry / humorous, and what to avoid]
+- Direction: [where the viewer looks first, what shifts their attention and where to hold. Include an approved profile if relevant]
 - Available material: [footage / screencast / animation / graphics / voiceover / idea only]
 - Music and tempo: [file, BPM, selected excerpt, source, or “none”]
 - Lyrics: [synced / plain / none / unnecessary]
@@ -37,7 +38,7 @@ Each beat should support, demonstrate, complicate, or fulfill the promise. A dec
 | `payoff` | Answer the central question | [line] | [result] | [promise fulfilled] | [main contact sound] |
 | `end` | Conclude and add a CTA if needed | [short line] | [clean final shot] | [next step] | [silence or natural decay] |
 
-Add or remove intermediate beats as the material warrants. Avoid stretching the video to fill the table.
+Add or remove intermediate beats as the material warrants. If the reveal closes the story, keep both marker names at the same frame. Describe the finishing hold or sound tail under `end` without adding another shot, duplicate accent or CTA.
 
 ## Hook variants (only when requested)
 

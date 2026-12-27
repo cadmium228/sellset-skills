@@ -37,7 +37,8 @@ def blocks(lines: list[str]):
         yield block
 
 
-def check(path: Path, duration: float | None, max_cps: float | None) -> int:
+def check(path: Path, duration: float | None, max_cps: float | None,
+          *, pages: list[tuple[int, int, str]] | None = None) -> int:
     lines = path.read_text(encoding='utf-8-sig').split('\n')
     header = re.fullmatch(r'WEBVTT(?:[ \t].*)?', lines[0])
     suffix = path.suffix.lower()
@@ -85,7 +86,7 @@ def check(path: Path, duration: float | None, max_cps: float | None) -> int:
                 errors.append((number, 'check for a missing blank line between cues'))
                 break
             body.append(text)
-        plain = html.unescape(re.sub(r'<(?:/?[a-zA-Z][^>]*|\d+:[^>]*)>', '', ' '.join(body)))
+        plain = html.unescape(re.sub(r'<(?:/?[a-zA-Z][^>]*|\d+:[^>]*)>', '', '\n'.join(body)))
         visible = ' '.join(plain.split())
         if not visible:
             errors.append((line, 'empty cue'))
@@ -100,6 +101,8 @@ def check(path: Path, duration: float | None, max_cps: float | None) -> int:
         if max_cps is not None and cps > max_cps:
             warnings.append((line, f'{cps:.2f} characters/s exceeds the threshold of {max_cps}'))
         cues.append((start, end, line, cps))
+        if pages is not None:
+            pages.append((start, end, plain))
 
     if not count:
         errors.append((1, 'no cues'))

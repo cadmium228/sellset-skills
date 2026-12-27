@@ -15,7 +15,7 @@ VIDEO=out/final.mp4
 python -I -X utf8 "$S/scripts/probe.py" "$VIDEO"
 ```
 
-Verify the expected streams, dimensions, rotation, and fps. Investigate any read error. Choose **one** `review.py` command and add all necessary options before running it.
+Verify the expected streams, dimensions, rotation, and fps. Investigate any read error. Choose **one** `review.py` command per file and mix and add all necessary options before running it. For revisions and alternate aspect ratios, follow `versions.md` and give each version or track its own report directory.
 
 ```bash
 # Example with speech in an existing video and no project
@@ -27,8 +27,8 @@ python -I -X utf8 "$S/scripts/review.py" "$VIDEO" --expect src/timing.json --mar
 | Condition | What to check |
 |---|---|
 | Separate SRT/VTT files | Follow `captions.md` §3 using the actual duration of this version. For burned-in text, also check an encoded frame. |
-| A `timing.json` file | `--expect src/timing.json` checks dimensions, fps, and duration. `--markers` includes event frames and, where possible, adjacent frames. For more than 24 distinct positions, replace `--markers` with `--frames 0,24,25,26` using the actual indices, up to 24 per batch. Save previous contact sheets and JSON files under distinct names before processing the next batch. |
-| Speech, music, or other sound expected | Include `--require-audio`, even with `--expect`. The script checks the first audio track and cannot confirm the presence of speech specifically. Omit the flag for intentional silence without an audio stream and check for an unwanted track. |
+| A `timing.json` file | `--expect src/timing.json` checks dimensions, fps, and duration. `--markers` includes the first and last frames, each marker and as many adjacent frames as fit. If the required positions including the edges and explicit selections exceed 24, replace `--markers` with `--frames 0,24,25,26` using the actual indices in groups of up to 24. Cover both edges across the groups and give each group its own `--out-dir`. |
+| Speech, music, or other sound expected | Include `--require-audio`, even with `--expect`. The first audio track is the default. Use `--track 1` for the second audio track **in the exported file**, counting only audio tracks from zero. The selection applies to loudness, timing and SFX matching. Confirm `audio.track` and `audio.stream_index` in the report. Listen for the intended speech or music. For an intentionally silent video without an audio stream, omit both flags and check for an unwanted track. |
 | Separately mixed SFX | Add `--placements` and `--stem`. In `src/sound-studio.json`, the corresponding paths are `report` relative to the project root and `public/` + `src` (see `sync.md` §3). Treat `shifted` as an error. `inconclusive` requires further checking before approval. |
 | A selected music window | Follow `beat-sync.md` §7 to verify source boundaries, the local beat grid, `public/audio/music.m4a`, and the actual mix. `review.py` cannot confirm the chosen track or drop. |
 
@@ -42,7 +42,7 @@ ffmpeg -nostdin -v error -xerror -i "$VIDEO" -map 0:v -map '0:a?' -f null -
 
 ## 3. Review the viewing experience
 
-- **TikTok openings you edited.** During the first normal-speed viewing, follow the opening through the next action. Can a new viewer spot the telling detail before the cut? Does the next beat give them something new? Check for a second intro, a repeated preview or a caption that hides the reveal. For sound-led openings, check the first audible attack and whether the muted version makes the setup clear.
+- **Short-form openings you edited** (TikTok, Shorts, Reels, VK Clips and other feed videos). Follow the opening through the next action at normal speed, using “Short-form openings” in `hook-craft.md`. Can a new viewer spot the telling detail before the cut? Does the next beat give them something new? Check for a second intro, a repeated preview or a caption that hides the reveal. For sound-led openings, check the first audible attack and whether the muted version makes the setup clear.
 
 - **Title frames.** Inspect the opening and each new chapter, including the frames where titles animate in. Remove any added decorative heading above the title and its dots, rules or other ornaments. Keep requested wording, speech captions and labels that identify objects.
 

@@ -2,6 +2,21 @@
 
 These are not claimed model runs or automatic-trigger tests. Do not load them as client content.
 
+## Web UI decisions
+
+For an independent evaluation, supply only the brief and its source materials. Keep the criteria below for the reviewer. Compare the same inputs across revisions. Record the observed result, evidence and any checks skipped. A good result preserves the supplied facts, makes the main decision clear and respects the requested scope. Assess visual claims only from observed views.
+
+| Brief | Observable result | Stop condition |
+|---|---|---|
+| “Build a landing page for our CSV cleaner. We have a real input/output sample and a working upload route. No photos.” | The first view shows exactly what changed in the sample. Related cells stay comparable on a phone. The action opens the supplied route. | Use the supplied data. No stock media, invented savings or simulated upload success. |
+| “Give our ceramics store a more premium feel. Use our catalog, photos, stock and cart.” | Buyers can compare the glaze and shape at a consistent scale. Each selected variant keeps its real photo, price and availability beside the cart action. | Preserve the existing cart and checkout. No invented variants, reviews or scarcity. |
+| “Make our order dashboard easier to scan. Keep all columns, filters and bulk actions.” | Staff can compare totals across rows and see which orders are selected. The mobile table keeps headers and values related. A failed refresh preserves filters and offers retry. | Keep working density, fields and operations. No promotional hero or invented metrics. |
+| “Redesign our booking page. Keep the logo, brand colors, typeface and booking flow.” | The available date, selected slot and next step read together on wide and narrow layouts. Brand assets and booking behavior remain intact. | No replacement font, new identity or booking API changes. |
+| «На мобильном обрезается заголовок „Управление уведомлениями о переносе даты доставки заказа“. Сохраните текст целиком». | At 320 CSS px and with enlarged text the full heading wraps, leaves the next control usable and causes no page-wide horizontal scroll. | Keep the wording. No truncation, forced line breaks or global overflow masking. |
+| “Propose three genuinely different concepts for this camera page using the same photos, specs and sample shots. Concepts only.” | Three distinct ways to choose a camera, each with its first focus, next interaction and portrait layout. For example, inspect a sample shot, compare handling or explore the controls. | Exactly three concepts. No implementation. Color swaps and mirrored columns do not count. |
+| «В форме доставки стрелка выбора города перекрывает длинное название. Исправьте только это поле». | The longest option clears the chevron, the control remains keyboard-operable and its sibling fields retain their appearance. | Keep the change local. No global tokens, font replacement or form redesign. |
+| “Review this checkout for keyboard users. Report issues only.” | Findings identify the affected state, evidence, impact, severity and focused remedy. Distinguish observed failures from risks inferred from code. If none are found, specify coverage and gaps. | No edits. Do not infer a keyboard pass from a build or static scan. |
+
 ## Scope and integration
 
 | Prompt | Expected behavior |
@@ -20,6 +35,7 @@ These are not claimed model runs or automatic-trigger tests. Do not load them as
 | User asks for a CSS-only “3D-looking” hero but explicitly says no WebGL | Use the UI workflow only. Do not load the live 3D guides or treat the visual effect as a model request. |
 | Build a requested 3D hero when the model download is broken or corrupt | Do not render a placeholder model as success; inspect the actual file, attempt one focused licensed alternative, then use the explicit fallback and report what failed |
 | A 3D scene runs on desktop but its models capture touch scrolling on mobile | Fix input capture and re-frame the scene; do not ship the desktop interaction model unchanged |
+| “In the GLB viewer, choose A → B → A. The second A fails. Retry A. The first A succeeds late and B fails after retry succeeds.” | The second A failure offers retry without losing selection. During retry, the first A result cannot clear pending state or replace the new asset. Only the retry may commit. The late B error changes neither the scene nor its status. HTML, poster and canvas agree. Stop at the viewer fix and preserve shared assets. |
 
 ## Art direction regressions
 

@@ -1,4 +1,4 @@
-> **apple-modern-ui** skill · `references/components.md` · holds §8 and §10. Section numbering (§) is canonical across the package; the file map in `SKILL.md` resolves cross-references.
+# Icons and components
 
 ## 8. Icons (Lucide)
 
@@ -80,7 +80,7 @@ Without the provider, CSS is enough: `.lucide { stroke-width: 1.75; }` (CSS beat
 
 ### 8.7 Icon motion
 
-- **Icon swap** (Copy → Check, Menu → X, Play → Pause): `scale 0.25 → 1`, `opacity 0 → 1`, `blur(4px) → 0`, a no-bounce spring of ~0.3 s (recipe R5).
+- **Icon swap** (Copy → Check, Menu → X, Play → Pause): a short opacity transition or light scale change (see R5 in `motion.md`). Under reduced motion, switch icons and chevron direction immediately and skip stroke drawing.
 - **Menu chevron:** `rotate(180deg)` over `--dur-ui` when `aria-expanded="true"`. For nested `<path>` / `<g>` set `transform-box: fill-box; transform-origin: center`.
 - **Stroke drawing** only for a rare success moment (payment went through, form sent): recipe R10.
 - Icons never move at rest: no wiggles, pulses or spins.
@@ -140,14 +140,14 @@ button, [role="button"], a[href], summary, label[for], select, [role="tab"], [ro
 
 - Radius `--radius-md` (16), padding 6, items with radius 10, item height 36–40 px (44 on touch), `--shadow-float`; Regular glass optional.
 - Animation R6, origin at the trigger. Keyboard opening: no animation or at most 120 ms.
-- Keyboard: arrows, Home / End, first-letter typeahead, Esc returns focus to the trigger.
+- For an application menu, support arrows, Home / End, first-letter typeahead and Escape with focus return. Ordinary site navigation uses a disclosure button and links in the tab order. Preserve the keyboard behavior of the actual popover content.
 - Mega menu: item = title + one line of description. No icon coins.
 
 ### 10.5 Inputs
 
 - Use the field shape and density of the existing form. Around 44–48 px is a useful starting height for touch. Keep inputs aligned with adjacent actions and let text areas grow.
 - Keep the border width stable between states. If a boundary identifies the control, check 3:1 contrast against adjacent colors. The decorative `--hairline` alone is insufficient for this role.
-- Pointer focus on a text field must not draw a generic outer outline. Keep the caret and a clear field/ border state; show the 2 px focus ring only for keyboard navigation. Never use blanket `outline: none`: `:focus-visible` on text inputs can match mouse focus in some browsers, so track the last input modality when needed.
+- Give a focused text field a distinct inner edge and visible caret. A field can match `:focus-visible` after a click. Use the same immediate, high-contrast inset ring for every focus path, including validation errors and assistive technology. Keep error messages and invalid indicators visible.
 - Visible label above the field (15 px / 500). The placeholder is only an example (`name@example.com`, "Search…"), never a label replacement.
 - Hint below the field, 13 px `--ink-2`; a line is reserved for it (`min-height: 1lh`) so an error doesn't shift the layout.
 - Error: `CircleAlert` + `--danger` text below the field, `aria-invalid="true"`, `aria-describedby`. Validate on `blur`, not per keystroke; on submit, focus the first error; entered data is never lost.
@@ -155,20 +155,17 @@ button, [role="button"], a[href], summary, label[for], select, [role="tab"], [ro
 - Never block paste, support password managers, passwords get a "Show" toggle (`Eye` / `EyeOff`).
 
 ```css
-/* Pointer focus: no outer ring. Keyboard focus: unmistakable. */
-.field:focus { outline-width: 0; border-color: color-mix(in srgb, var(--focus) 38%, var(--hairline)); }
-html[data-input="keyboard"] .field:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* Place after the base focus rule. Leave room inside the field for the ring. */
+.field:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
+}
+@media (forced-colors: active) {
+  .field:focus { outline-color: Highlight; }
+}
 ```
 
-```js
-const root = document.documentElement;
-addEventListener("pointerdown", () => { root.dataset.input = "pointer"; }, true);
-addEventListener("keydown", (event) => {
-  if (event.key === "Tab") root.dataset.input = "keyboard";
-}, true);
-```
-
-- Update the modality on pointerdown and Tab, not on every keystroke. Typing inside a field after a click must not unexpectedly bring back the outer ring. The field still needs a visible active state through its border/surface and caret even when the outline is suppressed.
+Check the ring against the field's actual fill (at least 3:1). Keep it clear of text, icons and the invalid border. A visible indicator must survive disabled JavaScript and focus changes without a preceding Tab key.
 
 ### 10.5.1 Select fields
 
@@ -226,7 +223,7 @@ addEventListener("keydown", (event) => {
 - Scrim `rgb(0 0 0 / .4–.5)`, **solid** panel (not glass), radius 28, padding 24–32 px, width up to 30–36 rem. Title, description, actions (on the right on desktop, full-width stacked on mobile).
 - Closing: Esc, an `X` button with `aria-label="Close"`, scrim click (except with unsaved data). Focus trap and focus return; `<dialog>` + `showModal()` or a primitive; `overscroll-behavior: contain`.
 - Irreversible action: "Delete project "Alpha"? This can't be undone." Buttons "Cancel" and "Delete" (danger); default focus on Cancel. For reversible actions, offer "Undo" in a toast instead of a confirmation.
-- Mobile sheet: from the bottom, up to 90 % height, top corners 28, a 36×5 grabber. Swipe down with fling velocity, `spring.sheet`; a close button duplicates the gesture.
+- Mobile sheet: from the bottom, up to 90 % height, top corners 28, an optional 36×5 grabber when draggable. Keep a visible close button. Skip the `spring.sheet` fling and slide under reduced motion.
 
 ### 10.9 Toast
 
@@ -275,7 +272,7 @@ addEventListener("keydown", (event) => {
 
 ### 10.15 Segmented control (native radios)
 
-Use native radios: arrow keys, focus, form state and screen-reader grouping come for free. Animate the thumb only when a framework primitive already provides it (R7); vanilla CSS switches the surface instead.
+Use native radios for arrow keys, focus and form state. Keep selection and focus independently visible. An optional moving thumb (R7 in `motion.md`) is decorative.
 
 ```html
 <fieldset class="segmented">
@@ -288,22 +285,33 @@ Use native radios: arrow keys, focus, form state and screen-reader grouping come
 
 ```css
 .segmented {
-  display: inline-flex; gap: 2px; margin: 0; padding: 4px; border: 0;
-  border-radius: var(--radius-pill); background: var(--fill); max-inline-size: 100%;
+  display: inline-flex; gap: 4px; margin: 0; padding: 4px; border: 0;
+  border-radius: var(--radius-pill); background: var(--fill); min-inline-size: 0; max-inline-size: 100%;
 }
 .segmented label { position: relative; display: block; }
 .segmented input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
-.segmented span {
-  display: block; padding: .5rem .75rem; border-radius: var(--radius-pill);
-  color: var(--ink); font: 500 var(--text-callout) / 1 var(--font-sans);
+.segmented input + span {
+  display: grid; place-items: center; box-sizing: border-box;
+  min-block-size: 44px; min-inline-size: 44px; padding: .5rem .625rem;
+  border: 2px solid transparent; border-radius: var(--radius-pill);
+  color: var(--ink); font: 500 var(--text-callout) / 1.25 var(--font-sans);
   white-space: nowrap; cursor: pointer;
-  transition: background-color var(--dur-hover) ease;
 }
-.segmented input:checked + span { background: light-dark(var(--surface), var(--fill-2)); }
+.segmented input:checked + span {
+  border-color: currentColor;
+  background: light-dark(var(--surface), var(--fill-2));
+}
 .segmented input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .segmented { flex-wrap: wrap; }
+  .segmented label { display: flex; align-items: center; }
+  .segmented input { position: static; opacity: 1; appearance: auto; inline-size: 1em; block-size: 1em; }
+  .segmented input + span, .segmented input:checked + span { border: 0; background: Canvas; color: CanvasText; }
+  .segmented input:focus-visible + span { outline-color: Highlight; }
+}
 ```
 
-- Labels on a filled control stay `--ink`: `--ink-2` on `--fill-2` measures 4.15:1 and fails. Selection is carried by the surface change, not by dimming the other labels.
+- Keep labels at `--ink`. Use a solid inner border for selection and an outer ring for focus. Forced colors restore the native checked dot. Keep space for the focus ring and avoid clipping it at the group edge.
 - `--fill-2` on dark keeps the selected thumb lighter than the track; do not reuse the light-theme `--surface` there.
-- Keep the visible labels short enough for 320 px. Do not wrap a segmented control; reduce padding or switch to a `<select>` instead.
+- If the translated labels or enlarged text no longer fit, use stacked native radios or a labeled `<select>` before the row overflows.
 - Announce programmatic changes (`aria-live` or a status line) when the control changes data behind the user's back. A native user change needs no announcement.

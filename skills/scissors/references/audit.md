@@ -29,7 +29,7 @@ Work in order. Record observations before drawing conclusions.
 7. **Run technical checks.** For a project, run `check_plan.py` and use `sync.py --check` to check that the sound is up to date. Inspect caption legibility, safe margins, exported frames, and speech intelligibility. Do not claim to have listened if you only took measurements.
 8. **Choose one diagnosis and one change.** Identify the earliest likely obstacle and propose one edit. Preserve a strong opening when the problem comes later.
 
-## TikTok openings
+## Short-form openings
 
 Review through the **first useful change**, even if the request mentions only the first line. Stop at the earliest weak link and show the user the exact replacement or cut.
 
@@ -63,7 +63,7 @@ These are hypotheses to test. A single graph cannot establish a diagnosis.
 
 ## Hook variants
 
-**Creative alternatives.** Give one recommendation by default. When asked for options, give the requested count or 3–5. Follow “TikTok openings” in `hook-craft.md`. Vary the viewer's reason to stay, keeping the evidence and payoff fixed. For each, pair the shot with the exact line or sound, explain its appeal and name the cut back into the existing footage. Pick the best fit for the diagnosed weakness.
+**Creative alternatives.** Give one recommendation by default. When asked for options, give the requested count or 3–5. Follow “Short-form openings” in `hook-craft.md`. Vary the viewer's reason to stay, keeping the evidence and payoff fixed. For each, pair the shot with the exact line or sound, explain its appeal and name the cut back into the existing footage. Pick the best fit for the diagnosed weakness.
 
 **Testing a change.** Isolate one variable, such as the first shot with identical audio and subsequent edit. If both shot and line change, only the whole opening can be compared. State what would weaken the hypothesis. For the cream example, compare retention at the first whisk stroke and through the final swirl, if reported. An early improvement that disappears by the swirl gives little support for better retention through the answer. Align by event when edits differ in length. Account for audience and traffic differences. See `platforms.md` for metric availability. Never infer causation from two posts or promise more views.
 

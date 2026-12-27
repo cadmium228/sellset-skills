@@ -1,12 +1,14 @@
 # Directing a product in 3D
 
-Use this when the scene is open to interpretation or the user asks for another direction. Keep any camera, motion, composition and product constraints the user has supplied. For a narrow bug fix work directly on the failing behavior.
+Use this when the scene is open to interpretation or the user asks for another direction. Keep any camera, motion, composition and product constraints the user has supplied. For a narrow bug fix work directly on the failing behavior. Follow the user's verification limits throughout.
 
 ## Find the view worth showing
 
 Inspect the usable geometry and available textures from several angles. Check the smallest display size. Locate a landmark that communicates something specific, such as a translucent edge, a joint, a recessed control or the relative height of two objects. Decide what viewers need to recognize without touching the screen.
 
 For an open brief, try contrasting frames with the same asset and copy before polishing materials. Compare a view that explains the whole with one that makes the decisive detail unmistakable. Let the better frame lead. Sometimes a single shot covers both. Keep actual product proportions and avoid making a feature look larger through perspective unless the view is clearly a detail.
+
+When a side-by-side example would help choose a viewpoint or lighting setup, see [Camera and light](visual-examples.md#camera-and-light).
 
 | Viewer question | Useful framing | What stays stable |
 |---|---|---|
@@ -48,4 +50,4 @@ With the same approved model of a travel case, a carry-size page might use a bro
 
 Compare the available previous frame and the proposed replacement with the effects turned off. Can the viewer now see a different relationship or inspect it in a more useful way? Preserve the familiar visual language and controls. A new background or a different rotation speed rarely improves understanding by itself.
 
-Capture each useful resting state, any difficult transition, and the fallback. In a configurator keep the selected option in HTML. Use matching stills where possible. If only a generic view is available, identify its limitations clearly and preserve the real selection. Never imply that an unverified variant is shown.
+Use available or permitted frames to judge resting poses, difficult transitions and fallback views. Identify any visual conclusions that remain unverified. For configurator behavior and fallback accuracy, follow [Selection and recovery](3d.md#selection-and-recovery).

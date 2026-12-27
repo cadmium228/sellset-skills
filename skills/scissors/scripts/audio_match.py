@@ -150,11 +150,11 @@ def compare(decoded, stem, placements, fps):
     return rows
 
 
-def check_stem(source, ref, placements, fps):
+def check_stem(source, ref, placements, fps, track=0):
     with tempfile.TemporaryDirectory() as folder:
         audio = Path(folder) / 'audio.wav'
         # Preserve timestamp offsets, including silence before the first audio packet.
-        subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-i', str(source), '-map', '0:a:0',
+        subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-xerror', '-i', str(source), '-map', f'0:a:{track}',
                         '-af', 'aresample=48000:first_pts=0', '-ac', '2', '-c:a', 'pcm_f32le',
                         '-rf64', 'auto', str(audio)], check=True)
         with sf.SoundFile(audio) as decoded, sf.SoundFile(ref) as stem:

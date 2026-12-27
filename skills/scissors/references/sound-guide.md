@@ -77,7 +77,7 @@ import {staticFile} from 'remotion';
 <Audio src={staticFile('sound-01/sfx.wav')} />
 ```
 
-For an existing video and loudness checks, see `references/mix.md`. You can verify actual accent placement against the first audio track of the export. The example below assumes a project with `src/timing.json` and effects built separately. If you built the track with `sync.py`, use the paths from `src/sound-studio.json` as described in `references/sync.md`.
+For an existing video and loudness checks, see `references/mix.md`. You can verify actual accent placement against a selected audio track of the export (`--track N`, zero-based, default 0). The example below assumes a project with `src/timing.json` and effects built separately. If you built the track with `sync.py`, use the paths from `src/sound-studio.json` as described in `references/sync.md`.
 
 ```bash
 python -I -X utf8 "$HOME/.agents/skills/scissors/scripts/review.py" out/final.mp4 --expect src/timing.json --placements public/sound-01/placements.json --stem public/sound-01/sfx.wav

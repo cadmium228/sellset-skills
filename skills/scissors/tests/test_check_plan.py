@@ -128,6 +128,18 @@ class CheckPlanTests(unittest.TestCase):
         code, output = self.run_script('--strict')
         self.assertEqual(code, 0, output)
 
+    def test_final_beat_can_resolve_the_story_but_cannot_precede_it(self):
+        self.write('hook-plan.md', filled_plan())
+        timing = {**TIMING, 'markers': {**TIMING['markers'], 'end': 520}}
+        self.write('timing.json', timing)
+        code, output = self.run_script('--strict')
+        self.assertEqual(code, 0, output)
+        timing['markers']['end'] = 519
+        self.write('timing.json', timing)
+        code, output = self.run_script('--strict')
+        self.assertEqual(code, 1, output)
+        self.assertIn('cannot come after end', output)
+
     def test_strict_promotes_warnings(self):
         self.write('hook-plan.md', filled_plan())
         self.write('timing.json', {

@@ -1,4 +1,4 @@
-> **apple-modern-ui** skill · `references/layout-glass.md` · holds §6–§7. Section numbering (§) is canonical across the package; the file map in `SKILL.md` resolves cross-references.
+# Responsive layout and surfaces
 
 ## 6. Grid, spacing, rhythm, responsive
 
@@ -142,51 +142,71 @@ Air → tone change (`--bg-2`) → surface (`--surface` + radius) → floating l
 
 - At most **two glass roles** per viewport. Example: header + hero command field.
 - **Regular** (header, menus; lots of text): fill 72–80 %, `blur(20–30px)`, `saturate(1.4–1.6)`.
-- **Clear** (over media): white fill 12–20 %, `blur(8–16px)`; only over sufficiently dark media or with a ~35 % dimming layer.
+- **Clear** (over media): white fill 12–20 %, `blur(8–16px)`. Check the brightest crop underneath after compositing. A fixed dimming percentage cannot guarantee contrast. Keep the opaque version if the backdrop varies too much.
 - Labels on glass are monochrome and only in the primary color (`--ink` or `--on-media`). `--ink-2` on light glass fails contrast.
 - Color highlights the background of the main action, not the text. At most 1–2 tinted glass buttons per screen, never adjacent.
 
 ### 7.5 Glass: recipes and fallbacks
 
+Use this block for plain CSS and Tailwind v4 (see `tokens.md`). Begin with opaque surfaces. Enable translucency only after checking the backdrop, controls and fallback. The nested conditions belong to their own class. Older engines without CSS nesting keep the solid base.
+
 ```css
 /* Regular: header, menus, toolbar */
 .glass {
-  background-color: color-mix(in srgb, var(--bg) 72%, transparent);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  backdrop-filter: blur(24px) saturate(1.5);
+  color: var(--ink);
+  background-color: var(--surface);
+  @supports (background-color: color-mix(in srgb, white 72%, transparent)) and
+            ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: color-mix(in srgb, var(--bg) 72%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(1.5);
+    backdrop-filter: blur(24px) saturate(1.5);
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--surface);
+    border-color: currentColor;
+  }
+  @media (forced-colors: active) {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
 }
 .glass--panel {                       /* standalone floating panel */
   border: 1px solid var(--glass-border);
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-float);
+  @media (prefers-contrast: more), (forced-colors: active) {
+    border-color: currentColor;
+    box-shadow: none;
+  }
 }
 
 /* Clear: controls and command field over media */
 .glass-media {
   color: var(--on-media);
-  background-color: var(--glass-media-fill);           /* rgb(255 255 255 / .14) */
-  border: 1px solid var(--glass-media-border);         /* rgb(255 255 255 / .18) */
-  -webkit-backdrop-filter: blur(12px) saturate(1.4);
-  backdrop-filter: blur(12px) saturate(1.4);
-}
-
-/* Fallbacks: mandatory */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass { background-color: var(--surface); }
-  .glass-media { background-color: var(--media-solid); }      /* #1d1d1f */
-}
-@media (prefers-reduced-transparency: reduce) {
-  .glass, .glass-media { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .glass { background-color: var(--surface); }
-  .glass-media { background-color: var(--media-solid); }
-}
-@media (prefers-contrast: more) {
-  .glass { background-color: var(--surface); border-color: var(--ink-3); }
-  .glass-media { background-color: var(--media-solid); border-color: rgb(255 255 255 / .6); }
-}
-@media (forced-colors: active) {
-  .glass, .glass-media { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  background-color: var(--media-solid);
+  border: 1px solid var(--glass-media-border);
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background-color: var(--glass-media-fill);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    backdrop-filter: blur(12px) saturate(1.4);
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--media-solid);
+    border-color: currentColor;
+  }
+  @media (forced-colors: active) {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
 }
 ```
+
+Pair `.glass--panel` with `.glass`. Keep opaque color tokens available on the oldest target (see Support baseline and fallback in `tokens.md`). Preserve existing focus outlines on interactive surfaces.
 
 **Legibility thresholds (computed):**
 
@@ -210,7 +230,9 @@ Instead of a permanent border, a soft edge appears under the header only when co
   pointer-events: none;
   background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 55%, transparent), transparent);
   opacity: 0;
-  transition: opacity var(--dur-ui) var(--ease-out);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-header::after { transition: opacity var(--dur-hover) var(--ease-out); }
 }
 .site-header[data-scrolled="true"]::after { opacity: 1; }
 ```
