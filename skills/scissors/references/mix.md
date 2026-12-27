@@ -1,34 +1,34 @@
-# Сведение с готовым видео
+# Mixing sound into an existing video
 
-Сначала проверь дорожки, порядок каналов, длительность и временные метки. Уточни, на какой дорожке находится основной микс, если их несколько. Не складывай разные языковые версии речи.
+Check tracks, channel order, duration, and timestamps first. If there are several audio tracks, identify the main mix. Keep speech in different languages on separate tracks.
 
 ```bash
 ffprobe -v error -show_entries stream=index,codec_type,codec_name,channels,sample_rate,r_frame_rate,avg_frame_rate,start_time,duration:format=duration -of json original.mp4
 ```
 
-Ниже примеры для одного основного видео в MP4 без дополнительных дорожек, с общим началом в нуле. При других условиях адаптируй маппинг, контейнер и задержки к исходнику. `sfx.wav` должен соответствовать полному таймлайну. Для файлов с несколькими аудиодорожками, субтитрами и главами сохрани нужные потоки и метаданные. Не обрезай картинку при коротком звуке. `-n` защищает предыдущий экспорт от перезаписи.
+The examples below assume an MP4 with one main video, no extra tracks, and a shared start time of zero. Adapt stream mapping, container, and delays to the source as needed. `sfx.wav` must span the full timeline. Preserve the required streams and metadata in files with multiple audio tracks, subtitles, or chapters. Keep the full video even if the audio ends early. `-n` prevents overwriting a previous export.
 
-### Видео с речью или исходной музыкой
+### Video with speech or existing music
 
 ```bash
 ffmpeg -n -i original.mp4 -i public/sound-01/sfx.wav -filter_complex '[0:a:0]aresample=48000[base];[1:a:0]volume=-3dB[fx];[base][fx]amix=inputs=2:duration=longest:normalize=0[mix]' -map 0:v:0 -map '[mix]' -c:v copy -c:a aac -ar 48000 -b:a 256k -movflags +faststart out/review.mp4
 ```
 
-`-3dB` — пример дополнительного ослабления всей шины. Подстрой по материалу. Если уже есть отдельные голос и музыка, своди их раздельно. Сохрани разборчивость согласных, опусти или убери конкурирующий эффект на слове. При необходимости приглушай музыку под речь. Убедись, что исходный звук не задублирован. Для 5.1 и других раскладок явно согласуй каналы.
+`-3dB` is an example of additional attenuation across the entire effects bus. Adjust it to the material. If voice and music are already separate, mix them independently. Keep consonants clear by lowering or removing any effect competing with a word. Duck music under speech as needed. Make sure the original audio plays only once. Map channels explicitly for 5.1 and other layouts.
 
-### Немое видео
+### Silent video
 
 ```bash
 ffmpeg -n -i original.mp4 -i public/sound-01/sfx.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -ar 48000 -b:a 256k -movflags +faststart out/review.mp4
 ```
 
-### Разборчивость до нормализации
+### Check clarity before normalization
 
-- На самом плотном отрезке сверь **весь** звук: оригинал, речь, музыку, SFX, дополнительные слои сборочного скрипта, повторы и хвосты. Сверка отдельного WAV не видит лишнего эффекта поверх него. Не накладывай второй набор акцентов после проверки `cues.json`. Если нужна новая атака — внеси её в монтажный план звука и перепроверь финал.
-- В каждый момент должен читаться один главный жест. Если два щелчка слились, убери второстепенный, укороти хвост с плавным выходом или оставь один общий контакт. Не двигай синхрон мимо видимого события. Поддерживающий слой допустим, только если на слух вместе получается один убедительный звук. При конфликте с голосом убери или приглуши эффект, а не усиливай весь микс.
-- Сравни финальный микс и вариант без спорных эффектов на близкой громкости. Прослушай в стерео и моно, тихо и на 1×: что именно произошло, не возникает ли ложного второго удара, остались ли паузы? Если непонятно — упрости и сравни снова. Без возможности слушать не усложняй исходный вариант и отметь ограничение.
+- Review **all** audio in the busiest section, including the original track, speech, music, SFX, extra layers from the build script, repeats, and tails. Checking a WAV in isolation misses effects added on top. Avoid layering a second set of accents after checking `cues.json`. If a new attack is needed, add it to the sound plan and recheck the final mix.
+- Keep one main action audible at a time. If two clicks blur together, remove the secondary one, shorten its tail with a fade, or use one shared contact sound. Keep the sound aligned with the visible event. Add a supporting layer only if the two combine into one convincing sound. When an effect competes with the voice, remove it or turn it down. Raising the whole mix will leave the conflict in place.
+- Compare the final mix with a version that omits the questionable effects at similar loudness. Listen in stereo and mono, at low volume and normal speed. Is the action clear? Is there a false second hit? Are the pauses intact? If in doubt, simplify and compare again. If you cannot listen, keep the original version simple and disclose that limitation.
 
-### Проверка
+### Verification
 
 ```bash
 ffprobe -v error -show_entries stream=codec_type,codec_name,duration,sample_rate,channels:format=duration -of json out/review.mp4
@@ -36,4 +36,4 @@ ffmpeg -hide_banner -nostats -i out/review.mp4 -map 0:a:0 -af ebur128=peak=true 
 ffmpeg -hide_banner -nostats -i out/review.mp4 -map 0:a:0 -af 'aformat=channel_layouts=mono,ebur128=peak=true' -f null -
 ```
 
-Смотри итоговый `Summary` на готовом файле, включая перекодирование. Ориентиры для полноценного интернет-микса с речью — около −16 LUFS, для более плотного ролика около −14 LUFS, с истинными пиками до −1 dBTP. Требования площадки и заказчика важнее. Для редких акцентов в тишине не поднимай громкость до этих значений. При перегрузе ослабь спорные события и пересобери из исходников. Сверь длительность, исходный голос, синхрон у начала и конца, один резкий контакт и один протяжённый звук. Укажи, какие проверки сделаны измерениями и какие на слух.
+Read the final `Summary` for the finished file after encoding. Aim for about −16 LUFS for a full online mix with speech, or around −14 LUFS for a denser video, with true peaks no higher than −1 dBTP. Platform and client requirements take priority. Avoid boosting sparse accents in silence to these targets. If the mix clips, lower the offending cues and rebuild from the sources. Verify the duration, original voice, sync near both ends, one sharp contact, and one sustained sound. Distinguish measurements from listening checks in your report.

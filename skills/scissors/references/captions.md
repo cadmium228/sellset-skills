@@ -1,46 +1,47 @@
-# Субтитры речи и экранные акценты
+# Speech captions and on-screen emphasis
 
-Сначала различи задачу: **субтитры** передают содержание речи, **акцент** выделяет отдельные слова, **лирика** относится к песне (`beat-sync.md` §5). Несколько крупных слов не заменяют полноценные субтитры. Если нужен только SRT/VTT, не создавай видеопроект и не перекодируй видео.
+Identify the task first. **Captions** convey the spoken content, **emphasis** highlights selected words and **lyrics** belong to a song (`beat-sync.md` §5). A handful of large words cannot replace full captions. If the request is for SRT/VTT alone, skip project creation and video re-encoding.
 
-## 1. Привязать к финальной речи
+## 1. Sync to the final speech
 
-Выбери дорожку с речью по содержанию. Лучше всего подходит чистая смонтированная речь с тишиной от нуля композиции. Если её нет, возьми черновой экспорт с окончательными склейками. Для ИИ-озвучки сверь слова с утверждённым сценарием, а время бери из записи. Готовую вычитанную дорожку той же версии сохрани. Если меняется только картинка, повторно распознавать речь не нужно.
+Listen to identify the speech track. Ideally, use a clean, edited dialogue stem with any leading silence preserved from composition time zero. Otherwise use a rough export with the cuts locked. For AI narration, check the words against the approved script and derive timing from the recording. Keep any proofread caption track for the same version. A picture-only change requires no new transcription.
 
-### Русская речь → GigaAM
+### Russian speech with GigaAM
 
-Запусти из монтажного проекта (`S` задан в `SKILL.md`). Подставь реальный вход и свободное имя выхода. Для WebVTT укажи расширение `.vtt`. При нескольких дорожках выбери нужную через `--track 1` для второй, по умолчанию используется первая.
+Run from the editing project (see `SKILL.md` for `S`). Substitute the actual input and an unused output filename. Use the `.vtt` extension for WebVTT. When the file contains multiple audio tracks, choose the right one. For example, `--track 1` selects the second track. The first is the default.
 
 ```bash
 python -I -X utf8 "$S/scripts/gigaam_captions.py" "out/rough.mp4" "src/speech.srt"
 ```
 
-- Первый запуск распознавания загружает [GigaAM v4 CTC](https://github.com/salute-developers/GigaAM) (~472 МБ), сверяет SHA-256 и сохраняет веса в `~/.cache/gigaam/v4_ctc.ckpt`. Там же хранится код с закреплённой версией и отдельными зависимостями. В новом чате используй ту же команду и тот же Python. Кеш определяется по файлам, его не нужно копировать в проект. Для работы без сети добавь `--offline`. Аудио обрабатывается локально.
-- Нужны FFmpeg, Python 3.11+ с pip, совместимые torch и torchaudio, numpy, sentencepiece, tqdm, soundfile. Используй имеющееся окружение. При нехватке видеопамяти добавь `--device cpu`. При ошибке загрузки или несовпадении контрольной суммы не запускай непроверенные веса. Сообщи причину, если субтитры не удалось получить.
-- Скрипт разбивает длинную запись на фрагменты до 20 с возле пауз, получает времена слов и формирует одну-две строки. Проверь непрерывную речь вблизи границ фрагментов, где возможен разрыв слова. Вычитай результат до встраивания.
+- The first transcription downloads [GigaAM v4 CTC](https://github.com/salute-developers/GigaAM) (~472 MB), verifies SHA-256 and caches the weights at `~/.cache/gigaam/v4_ctc.ckpt`. The pinned code and isolated dependencies are stored alongside them. In a new chat, use the same command and Python interpreter. The script detects the cache on disk. There is no need to copy it into the project. Add `--offline` to work without a network connection. Audio processing stays local.
+- Requirements include FFmpeg, Python 3.11+ with pip, compatible torch and torchaudio versions, numpy, sentencepiece, tqdm and soundfile. Use the existing environment. If GPU memory runs low, add `--device cpu`. If the download fails or the checksum differs, never run unverified weights. Report the reason if caption generation fails.
+- The script splits long recordings near pauses into chunks of up to 20 s, derives word timings and groups the text into one or two lines. Check continuous speech near chunk boundaries for split words. Proofread the captions before embedding them.
 
-Для других языков используй соответствующее локальное распознавание или синхронную расшифровку. В смешанной речи отдельно сверь иностранные фрагменты. Не отправляй запись в облако без согласия. Без аудио или надёжной разметки дай редактуру текста или пример разбивки и обозначь, что синхрон неизвестен.
-- Привязывай текст к фактически звучащей реплике, в том числе на J/L-склейках. После вырезок, перестановок, сдвига или ускорения пересчитай интервалы по монтажу либо распознай итоговую речь заново. Для постоянной скорости: `t_выхода = начало_клипа_в_монтаже + (t_исходника − in) / speed`. Используй время аудиоклипа; для переменной скорости — карту времени.
-- Сверь на слух отрицания, числа, единицы, имена, термины и смены говорящего. Если часть неразборчива, отметь её, не достраивай смысл. Для доступности обозначай неочевидного говорящего и значимые звуки, например `[щелчок замка]`, без описания каждого фонового шума. [W3C WAI](https://www.w3.org/WAI/media/av/captions/) рассматривает автоматическую расшифровку как черновик до проверки точности.
+For other languages, use an appropriate local speech recognizer or a time-aligned transcript. In multilingual speech, check foreign-language passages separately. Never upload a recording to a cloud service without consent. Without audio or reliable timings, offer copy edits or sample line breaks and state that sync is unknown.
 
-## 2. Сделать читаемым
+- Match captions to the actual spoken line, including across J-cuts and L-cuts. After cuts, rearrangements, shifts or speed changes, remap the intervals to the edit or transcribe the final speech again. At constant speed use `t_output = clip_start_on_timeline + (t_source − in) / speed`. Use the audio clip's timing. For variable speed, use the time map.
+- Listen for negatives, numbers, units, names, technical terms and speaker changes. Mark unclear passages without guessing. For accessibility, identify speakers when ambiguous and include significant sounds such as `[lock clicks]`. Skip incidental background noise. [W3C WAI](https://www.w3.org/WAI/media/av/captions/) treats automatic transcription as a draft until checked for accuracy.
 
-При монтаже добавь вычитанную дорожку как видимый слой проекта. Для FFmpeg включи фильтр `subtitles=src/speech.srt:fontsdir=fonts` после кадрирования и масштабирования в финальную цепочку, указав реальную папку шрифта. Для Remotion загрузи те же интервалы в компонент титров и показывай реплику при `start_ms ≤ frame × 1000 / fps < end_ms`. Передай SRT из тех же данных. Если нужны только файл субтитров или отключаемая дорожка, не вшивай текст.
+## 2. Make captions readable
 
-Группируй по смыслу и синтаксису. Для мобильного экрана начни с одной-двух строк. Не разрывай предлог с существительным, отрицание с глаголом, число с единицей. Не показывай ответ раньше, чем он прозвучит. Если не успеваешь прочитать на 1×, сначала измени разбивку и доступную выдержку; не выкидывай условие и не уменьшай кегль до нечитаемого. Нормы длины и скорости конкретной площадки приоритетны.
+During editing, add the proofread track as a visible project layer. With FFmpeg, insert `subtitles=src/speech.srt:fontsdir=fonts` in the final filter chain after cropping and scaling, using the actual font directory. With Remotion, load the same intervals into the caption component and display each line while `start_ms ≤ frame × 1000 / fps < end_ms`. Deliver an SRT from the same data. For requests limited to a caption file or a selectable track, avoid burning in text.
 
-Проверь шрифт, контраст на светлом и тёмном кадрах, переносы и самую длинную строку при целевом размере. Не перекрывай рот, жест, кнопку, данные и зону интерфейса приложения. Шаблон рекламы или процент высоты — не гарантия для органической публикации. Нет предпросмотра на устройстве — отметь это.
+Group words by meaning and syntax. Start with one or two lines on mobile. Keep prepositions with nouns, negatives with verbs and numbers with units. Never reveal an answer before it is spoken. If the text is too fast to read at 1×, adjust the breaks and available hold time first. Preserve qualifications and keep type legible. Follow the target platform's line length and reading speed rules.
 
-## 3. Сдать и проверить
+Check the font, contrast over bright and dark frames, line breaks and the longest line at the intended display size. Keep mouths, gestures, buttons, data and app controls clear. Ad templates and fixed height percentages cannot guarantee placement in organic posts. Disclose when a device preview was unavailable.
 
-Для редактируемой дорожки — UTF-8. SRT: нумерация с 1, `00:00:01,200 --> 00:00:03,000`; WebVTT: заголовок `WEBVTT`, пустая строка, точка вместо запятой. Разделяй блоки пустой строкой. Время примера не относится к реальному файлу.
+## 3. Deliver and verify
 
-Проверь готовый файл локально. Подставь фактическую длительность финального монтажа в секундах без округления до целых. Если она неизвестна, опусти `--duration` и отметь, что верхняя граница не проверена.
+Save the editable track as UTF-8. Number SRT cues from 1 and format timestamps like `00:00:01,200 --> 00:00:03,000`. For WebVTT, use a `WEBVTT` header followed by a blank line and a decimal point in timestamps. Separate cues with blank lines. The sample times are illustrative.
+
+Check the completed file locally. Supply the actual duration of the final edit in seconds, retaining fractional precision. If unknown, omit `--duration` and report that the upper bound remains unchecked.
 
 ```bash
-python -I -X utf8 "$S/scripts/check_captions.py" "out/речь.srt" --duration 29.967
+python -I -X utf8 "$S/scripts/check_captions.py" "src/speech.srt" --duration 29.967
 ```
 
-Код 1 означает ошибку чтения, структуры или времени. Исправь указанную строку в источнике субтитров. При запросе только на диагностику оставь файл как есть. Код 0 допускает предупреждения о нумерации и пересечениях. Два одновременных голоса могут быть намеренными. Если задан предел скорости чтения, добавь, например, `--max-cps 17`. Пик считается приблизительно, с пробелами и без обычных тегов. Это пример порога, не норма площадки.
+Exit code 1 indicates a read, structure or timing error. Fix the indicated line in the caption source. For diagnostics alone, leave the file unchanged. Exit code 0 can still include numbering or overlap warnings. Two speakers may overlap intentionally. For a specified reading speed limit, add a flag such as `--max-cps 17`. This approximate peak includes spaces and excludes common tags. The threshold is illustrative, and platform limits may differ.
 
-- Скрипт не оценивает синхрон с речью, оформление WebVTT и читаемость в кадре. Сверь первую и последнюю фразу, места правок, пик скорости и быстрый диалог с воспроизведением. Для нескольких голосов проверь, что реплики различимы.
-- Для вшитых субтитров рендери из тех же границ и проверь финальный ролик на телефоне без звука, затем синхрон на 1× со звуком. Не оставляй одновременно вшитую и видимую дублирующую дорожку. Передай запрошенный файл и назови, что проверено автоматически, визуально и на слух.
+- The script cannot judge speech sync, WebVTT styling or on-screen readability. Play back the first and last phrases, edits, peak reading speed and fast exchanges. With multiple voices, check that viewers can distinguish the speakers.
+- For burned-in captions, render from the same cue boundaries and review the final video on a phone with sound off. Then check sync at 1× with sound on. Avoid displaying a second copy of the burned-in captions. Deliver the requested file and distinguish automated checks from visual and listening checks.

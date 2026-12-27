@@ -1,78 +1,78 @@
-# Разбор существующего ролика
+# Reviewing an existing video
 
-Цель разбора — найти первое место, где зритель теряет предмет, причину или причину продолжать, и предложить минимальные правки. Не переделывай всё только ради нового стиля и не сохраняй слабую структуру только потому, что она уже смонтирована.
+Find the first point where viewers lose track of the subject, stop understanding why something happens, or lose their reason to keep watching. Recommend the smallest changes that address it. Do not redo everything for a new look or keep a weak structure just because it is already edited.
 
-## Что нужно на входе
+## What you need
 
-- **Файл или проект:** смотри реальные кадры, звук и дорожки. Если есть `src/timing.json`, `src/hook-plan.md` и `src/cues.json`, проверь их через `scripts/check_plan.py` и технические проверки картинки и звука из `scissors`.
-- **Ссылка или описание словами:** не изображай покадровый разбор и не выдумывай таймкоды. Дай структуру пересборки по описанному и отдельно перечисли, что нужно уточнить по реальному файлу: первый кадр, первая фраза, порядок доказательства, финал.
-- **Только сценарий или текст:** разбирай смысл и речь; визуальные утверждения помечай как требующие проверки на материале.
+- **File or project:** Inspect the actual frames, audio, and tracks. If `src/timing.json`, `src/hook-plan.md`, and `src/cues.json` are available, run `scripts/check_plan.py` and the technical picture and sound checks in `scissors`.
+- **Link or written description:** Do not pretend to have reviewed the video frame by frame or invent timecodes. Propose a new structure based on the description. Separately list what to confirm against the actual file: the first frame, opening line, order of the evidence, and ending.
+- **Script or text only:** Review the message and spoken lines. Flag any claims about the visuals for verification against the footage.
 
-## Если файла и кривой удержания нет
+## If you have neither the file nor a retention curve
 
-Не изображай измерение там, где есть только описание. Ранжируй гипотезы по структуре и одной фразой помечай, что это предположение:
+Do not present a description as measured data. Rank hypotheses based on the structure and state in one sentence that they are tentative.
 
-1. Если жалуются на ранний уход, мало просмотров или ролик начинается с приветствия, логотипа и анонса — первая гипотеза вход: первый кадр и первая реплика.
-2. Если в описании прямо указан провал в середине или перед финалом — работай с этим местом и порядком битов, а не переделывай вход.
-3. Если данных нет, дай не больше двух гипотез и перечисли, что проверить по реальному файлу и отчётам площадки. Точные секунды не выдумывай.
+1. If the user reports early drop-off or low views, or the video opens with a greeting, logo, and preview, look first at the opening: the first frame and opening line.
+2. If the description specifically identifies a dip in the middle or just before the ending, focus on that section and the order of the beats rather than reworking the opening.
+3. If there are no data, offer at most two hypotheses and list what to check in the actual file and the platform’s reports. Do not invent exact times.
 
-## Протокол просмотра
+## Viewing protocol
 
-Выполняй по порядку, фиксируй факты до выводов.
+Work in order. Record observations before drawing conclusions.
 
-1. **Первый просмотр целиком на нормальной скорости.** Не останавливай и не перематывай. Отметь момент, когда впервые стало скучно, непонятно или захотелось закрыть. Запиши, что именно происходило на экране и в речи в этот момент.
-2. **Нулевой кадр без контекста.** Поставь на паузу в самом начале, скрой звук и подписи. Что за предмет или ситуация? Что происходит или изменится? Почему смотреть дальше? Если кадр понятен только по названию канала или по звуку — это не визуальный хук.
-3. **Просмотр без звука.** Видно ли основное причинно-следственное действие? Если смысл держится только на речи или плашках, визуальная причина и следствие не построены.
-4. **Только звук.** Первая фраза конкретна или это приветствие и анонс? Есть ли повторы, долгие паузы, неразборчивость, эффекты поверх речи? Совпадает ли интонация с обещанием?
-5. **Расшифровка и карта битов.** Разбей ролик на смысловые биты и подпиши их функциями: хук, доказательство, развитие, расплата, финал. Отметь биты, которые ничего не доказывают, не показывают, не усложняют и не завершают. Это кандидаты на удаление или слияние.
-6. **Сверка обещания и расплаты.** Перескажи первое обещание и финальный ответ одним предложением каждое. Они об одном и том же? Доказательство подтверждает именно это обещание? Расплата наступает до CTA?
-7. **Техническая проверка.** Для проекта: `check_plan.py`, актуальность `sync.py --check`, читаемость подписей и безопасные поля, экспортированные кадры, разборчивость речи. Не заявляй прослушивание, если были только измерения.
-8. **Один диагноз и одно изменение.** Выбери первое место потери внимания и самое маленькое изменение, которое его исправляет. Остальное — в список следующих итераций, не в текущую правку.
+1. **Watch the whole video once at normal speed.** Do not pause or rewind. Note the first moment you felt bored, confused, or tempted to close the video. Record exactly what was on screen and what was being said at that moment.
+2. **Inspect frame zero without context.** Pause at the very start, mute the audio, and hide captions. What is the subject or situation? What is happening or about to change? Why keep watching? If the frame only makes sense with the channel name or audio, it is not a visual hook.
+3. **Watch without sound.** Can you see the main action and its consequences? If the meaning depends entirely on speech or text overlays, the visuals do not establish cause and effect.
+4. **Listen without watching.** Is the opening line specific, or is it a greeting and a preview? Listen for repetition, long pauses, unclear speech, or effects masking words. Does the delivery match the promise?
+5. **Transcribe the video and map the story beats.** Label each beat by purpose: hook, proof, development, payoff, or ending. Flag beats that prove nothing, show nothing, introduce no complication, and resolve nothing. Consider cutting or merging them.
+6. **Compare the promise and payoff.** Summarize the opening promise and the final answer in one sentence each. Are they about the same thing? Does the evidence support that exact promise? Does the payoff come before the call to action (CTA)?
+7. **Run technical checks.** For a project, run `check_plan.py` and use `sync.py --check` to check that the sound is up to date. Inspect caption legibility, safe margins, exported frames, and speech intelligibility. Do not claim to have listened if you only took measurements.
+8. **Choose one diagnosis and one change.** Identify the first point where attention slips and the smallest change that fixes it. Save everything else for later iterations, not the current edit.
 
-## Симптом → вероятная причина → минимальная правка
+## Symptom → likely cause → smallest fix
 
-| Симптом | Вероятная причина | Минимальная правка |
+| Symptom | Likely cause | Smallest fix |
 |---|---|---|
-| Зрители уходят в первые секунды | В первом кадре нет предмета или ставки; первый кадр, реплика и ожидание от обложки/источника перехода не совпадают | Заменить первый кадр и первую реплику как пару; начать с более позднего действия или результата |
-| Уходят после хука, до доказательства | Обещание есть, но доказательство запоздало или его заменяет утверждение | Перенести реальный опыт, результат или экран раньше; убрать разгон |
-| Провал в середине | Повтор тезиса, слабое развитие, декоративная склейка без нового состояния | Удалить или слить биты; добавить конкретный шаг, препятствие или сравнение |
-| Уходят перед расплатой | Ответ откладывают ради интриги или объяснение затянуто | Показать расплату раньше; сократить объяснение до нужного минимума |
-| Пик на графике удержания | Может быть повторным просмотром, а может — непонятным местом, которое пришлось пересмотреть | Посмотреть сам фрагмент и соседние биты, не считать пик успехом автоматически |
-| Досмотры есть, реакций мало | Ролик понятен, но в нём нет запоминающегося вывода, пользы или повода согласиться/поспорить | Усилить один вывод или практический шаг; не добавлять несколько CTA |
-| В комментариях спорят о факте или смысле | Неоднозначная формулировка, скрытое условие опыта или неподтверждённое обещание | Уточнить условие, показать источник или сузить утверждение |
-| Без звука непонятно | Причина и следствие существуют только в речи или подписях | Перестроить визуальное действие: показать изменение, результат и сравнение |
+| Viewers leave in the first few seconds | The first frame lacks a clear subject or stakes, or the first frame and opening line do not match the expectations set by the thumbnail or referral source | Replace the first frame and opening line as a pair. Start with an action or result from later in the video. |
+| Viewers leave after the hook but before the proof | The opening makes a promise, but proof comes too late or another claim takes its place | Show the actual experiment, result, or screen earlier. Cut the buildup. |
+| Retention dips in the middle | The point repeats, the story stalls, or a decorative cut changes nothing | Cut or merge beats. Add a specific step, obstacle, or comparison. |
+| Viewers leave just before the payoff | The answer is withheld for suspense or the explanation runs too long | Move the payoff earlier. Trim the explanation to the essentials. |
+| The retention graph spikes | Viewers may have chosen to replay the moment or had to replay it because it was unclear | Watch the segment and the beats around it. Do not automatically count a spike as a success. |
+| Viewers finish but rarely react | The video is clear but offers no memorable takeaway, practical benefit, or reason to agree or disagree | Strengthen one takeaway or practical step. Do not add multiple CTAs. |
+| Comments dispute a fact or its meaning | The wording is ambiguous, a condition of the experiment is missing, or a promise lacks evidence | Clarify the condition, show the source, or narrow the claim. |
+| The video makes no sense without sound | Only the speech or captions explain cause and effect | Rework the visual action to show the change, the result, and a comparison. |
 
-Это гипотезы для проверки, а не автоматический диагноз по одному графику.
+These are hypotheses to test. A single graph cannot establish a diagnosis.
 
-## Варианты хука
+## Hook variants
 
-Когда просят варианты, меняй первый кадр и первую реплику как единую пару, а расплату оставляй той же. Дай 3–5 вариантов, по возможности опирающихся на разные механизмы из `references/hook-craft.md`:
+When the user asks for alternatives, vary the first frame and opening line as a pair while keeping the payoff fixed. Offer 3–5 variants, using different mechanisms from `references/hook-craft.md` where possible:
 
-1. через результат в кадре;
-2. через ошибку или последствие;
-3. через вопрос или сравнение;
-4. через конкретное число или условие;
-5. через конфликт или выбор — если тема сюжетная.
+1. Show the result on screen.
+2. Show a mistake or its consequence.
+3. Ask a question or make a comparison.
+4. Lead with a specific number or condition.
+5. Present a conflict or choice if the topic lends itself to a story.
 
-Для каждого варианта укажи:
+For each variant, specify:
 
-- **Первый кадр:** что видно в нулевом кадре.
-- **Первая реплика:** одна произносимая фраза.
-- **Механизм:** почему это может удержать зрителя.
-- **Что меняется:** только вход; доказательство и расплата прежние.
-- **Что проверить:** какое наблюдение подтвердит или опровергнет гипотезу.
+- **First frame:** What is visible at frame zero.
+- **Opening line:** One sentence that sounds natural when spoken.
+- **Mechanism:** Why this might hold the viewer’s attention.
+- **Change:** Only the opening changes. The proof and payoff stay the same.
+- **What to check:** Which observation would support or disprove the hypothesis.
 
-Не называй один вариант «вирусным» и не обещай рост просмотров.
+Do not label a variant “viral” or promise more views.
 
-## Формат отчёта
+## Report format
 
-Отдай разбор коротко и по делу:
+Keep the review concise and specific:
 
-1. **Что уже работает** — конкретные фрагменты, доказательства, сцены, которые нужно сохранить.
-2. **Первое место потери внимания** — таймкод или бит и причина по протоколу.
-3. **Минимальные правки** — 1–3 действия, начиная с самого раннего.
-4. **Новая последовательность битов** — маркеры и что изменилось.
-5. **Гипотеза проверки** — что измерить и какое одно изменение сделать следующим.
-6. **Оговорки** — что не удалось проверить по описанию или отсутствующим исходникам.
+1. **What already works** — specific moments, evidence, and scenes to keep.
+2. **First point of attention loss** — the timecode or beat and the reason identified through the viewing protocol.
+3. **Smallest fixes** — 1–3 actions, starting with the earliest point in the video.
+4. **Revised story beats** — the markers and what changed.
+5. **Next iteration hypothesis** — what to measure and the one change to make next.
+6. **Caveats** — what you could not verify from the description or because source material was missing.
 
-Если в проекте есть файлы, после правки плана и маркеров запусти `scripts/check_plan.py --strict`, а затем проверки картинки и звука из `scissors` (`references/motion-guide.md`, `references/sound-guide.md`).
+If the project files are available, run `scripts/check_plan.py --strict` after editing the plan and markers. Then run the picture and sound checks in `scissors` (`references/motion-guide.md`, `references/sound-guide.md`).

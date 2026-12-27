@@ -34,7 +34,7 @@ def _cut(samples: np.ndarray) -> int:
 def chunks(source: Path, track: int = 0) -> Iterator[tuple[np.ndarray, int]]:
     """Yield writable mono float32 PCM and its start in ms, track indexed from 0."""
     if track < 0:
-        raise ValueError('Номер аудиодорожки должен быть неотрицательным')
+        raise ValueError('Audio track number must be nonnegative')
     # Shift the container timeline once, then fill delayed audio with silence.
     # Resetting each stream's PTS independently would erase the initial offset.
     command = [
@@ -50,7 +50,7 @@ def chunks(source: Path, track: int = 0) -> Iterator[tuple[np.ndarray, int]]:
             while True:
                 pending += process.stdout.read(capacity - len(pending))
                 if len(pending) < capacity and process.wait():
-                    raise RuntimeError(f'FFmpeg не смог прочитать дорожку a:{track} из {source}')
+                    raise RuntimeError(f'FFmpeg could not read track a:{track} from {source}')
                 if not pending:
                     break
                 samples = np.frombuffer(pending, dtype=_PCM)
@@ -59,7 +59,7 @@ def chunks(source: Path, track: int = 0) -> Iterator[tuple[np.ndarray, int]]:
                 position += end
                 pending = pending[end * _PCM.itemsize:]
             if not position:
-                raise ValueError(f'В дорожке a:{track} нет аудиоданных')
+                raise ValueError(f'Track a:{track} contains no audio data')
         finally:
             if process.poll() is None:
                 process.kill()

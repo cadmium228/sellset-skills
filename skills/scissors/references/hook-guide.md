@@ -1,105 +1,105 @@
-# Смысл, хук и удержание
+# Story, hooks, and retention
 
-Полный рабочий гид по смысловой части объединённого скилла `scissors`: контракт со зрителем, обещание, биты, маркеры, передача картинке и звуку.
+A complete working guide to the story side of the integrated `scissors` skill: the viewer contract, promise, beats, markers, and handoff to visuals and sound.
 
-Цель — точное совпадение обещания, показанной пользы и ожиданий зрителя. Первый кадр начинает содержание, середина развивает его, финал отдаёт обещанное. Алгоритмические приёмы не спасают пустой или недостоверный ролик: обманчивый хук даёт ранний клик и ранний уход.
+The goal is an exact match between what the video promises, the value it shows, and what the viewer expects. The first frame starts the story, the middle develops it, and the ending delivers on the promise. Algorithm tricks cannot save an empty or unreliable video: a misleading hook gets an early click and an early exit.
 
-Базовая конструкция по умолчанию: **конкретный результат или конфликт → раннее доказательство → развитие без повторов → полная расплата → короткий CTA при необходимости**. Это последовательность смысла, а не универсальный хронометраж и не гарантия просмотров. У истории, шутки и эксперимента порядок блоков может меняться, но функции остаются.
+Default structure: **specific result or conflict → early proof → development without repetition → full payoff → brief call to action (CTA) if needed**. This is a sequence of ideas, not a universal timeline or a guarantee of views. Stories, jokes, and experiments may put the parts in a different order, but each part still has a job to do.
 
-## Выбери глубину
+## Choose the level of detail
 
-Формат ответа и файлы — по `SKILL.md`. Для текстового плана используй разделы `assets/hook-plan.md` в ответе; времена пометь как ориентиры, роль звука — «речь», «естественный звук» или «нет». Не имитируй сделанные проверки. Для таймированных субтитров речи — `references/captions.md`, для аудита — `references/audit.md`.
+Follow `SKILL.md` for response format and files. For a text plan, use the sections from `assets/hook-plan.md` in your reply, mark times as estimates and describe the role of sound as “speech,” “natural sound” or “none.” Never claim to have completed checks you did not perform. See `references/captions.md` for timed speech captions and `references/audit.md` for a review.
 
-## 1. Собери вводные
+## 1. Gather the inputs
 
-- Открой `references/platforms.md`, если нужны конкретные метрики или утверждения о площадке. Не выдавай рекламный совет за правило органического ранжирования.
-- Если нужен сюжетный ход, выбери одну конструкцию по оглавлению `references/patterns.md` или выстрой собственную по материалу.
-- Проверь тему, исходники, сценарий, целевого зрителя, площадку, существующий монтаж и реальную аналитику. Сохрани права, удачные фрагменты и структуру проекта. Не выдумывай результаты, отзывы, цифры, функции интерфейса или данные аналитики.
-- Проверь ключевое фактическое утверждение по материалам пользователя или надёжному источнику до того, как строить на нём обещание. Авторская анимация показывает модель, но сама по себе не доказывает факт: подписывай её как схему, предлагай проверяемый опыт либо сужай утверждение. Если проверка в текущей задаче невозможна, прямо отметь это один раз, а не разбрасывай десятки оговорок по тексту. Если единственный источник — личный опыт автора, а деталей и пропорций нет, сузь обещание до видимого результата и не додумывай детали за автора.
-- Если тема не задана и её нельзя понять из материалов, задай один вопрос о содержании. Если тема ясна, выбери площадку и формат разумной гипотезой, назови её и продолжай без анкеты. Не останавливай работу только из-за отсутствия съёмки: создай допустимую графику или сценарий; спрашивай исходник, когда задача действительно зависит от него.
-- Для художественного или юмористического ролика вместо фактического доказательства используй саму сцену, показанное действие или понятный setup; не придумывай ненужные источники для вымышленного сюжета.
-- Если первая реплика не работает, открой соответствующий раздел `references/hook-craft.md`. Для разбора существующего ролика — `references/audit.md`, для образца — нужный жанр `references/examples.md`.
+- Consult `references/platforms.md` for specific metrics or platform claims. Do not present advertising advice as a rule for organic ranking.
+- If you need a story pattern, choose one from the contents of `references/patterns.md` or build your own around the material.
+- Check the topic, source material, script, target viewer, platform, existing edit, and actual analytics. Respect usage rights and preserve strong segments and the project structure. Do not invent results, testimonials, numbers, interface features, or analytics data.
+- Verify the central factual claim against the user's material or a reliable source before building the promise around it. An original animation illustrates a model but does not prove a fact on its own. Label it as a diagram, propose a test the viewer can verify, or narrow the claim. If verification is impossible in the current task, say so clearly once rather than scattering caveats throughout the text. If the creator's personal experience is the only source and details and proportions are missing, limit the promise to the visible result. Do not fill in the gaps for the creator.
+- If the topic is missing and you cannot infer it from the material, ask one question about the content. If the topic is clear, make a reasonable assumption about platform and format, state it, and continue without a questionnaire. Do not stop just because there is no footage: create suitable graphics you are allowed to use or write a script. Ask for source material when the task truly depends on it.
+- For fiction or comedy, use the scene itself, the action on screen, or a clear setup in place of factual proof. Do not invent unnecessary sources for a fictional story.
+- If the opening line falls flat, consult the relevant section of `references/hook-craft.md`. See `references/audit.md` to review an existing video or the relevant genre in `references/examples.md` for a worked example.
 
-## 2. Заключи контракт со зрителем
+## 2. Make a contract with the viewer
 
-Сформулируй до написания реплик:
+Define these points before writing the lines:
 
-1. **Зритель:** кто сейчас смотрит и что он уже знает. «Все» не подходит.
-2. **Один вывод:** что человек сможет объяснить, повторить, распознать или выбрать после просмотра.
-3. **Обещание:** какую конкретную пользу или развязку даёт ролик. Используй схему: «Для [зритель] покажу [наблюдаемый результат] и подтвержу его [доказательство]».
-4. **Первый кадр:** знакомый предмет, результат, ошибка или действие уже в движении. Не начинай с логотипа, приветствия, представления автора или длинной установки контекста.
-5. **Ранняя проверка:** покажи опыт, сравнение, реальный экран, исходник или другое доказательство до того, как просить доверия и совершать действие.
-6. **Главный вопрос:** при необходимости оставь один вопрос, на который ролик действительно ответит. Не штампуй интригу там, где польза понятна сразу.
-7. **Расплата:** точный результат или ответ, совпадающий с первым обещанием. Если обещание нельзя выполнить имеющимся материалом, сузь его или смени формат подачи.
+1. **Viewer:** Who is watching right now, and what do they already know? “Everyone” is not an answer.
+2. **One takeaway:** What will the viewer be able to explain, repeat, recognize, or choose after watching?
+3. **Promise:** What specific benefit or resolution does the video offer? Use this structure: “For [viewer], I'll show [observable result] and back it up with [evidence].”
+4. **First frame:** Show a familiar object, a result, a mistake, or an action already underway. Do not open with a logo, a greeting, an introduction to the creator, or a long setup.
+5. **Early verification:** Show a test, comparison, real screen, source material, or other evidence before asking the viewer to trust you or take action.
+6. **Main question:** If useful, leave one question open that the video will actually answer. Do not manufacture suspense when the value is immediately clear.
+7. **Payoff:** Give the exact result or answer the opening promised. If the available material cannot deliver on the promise, narrow it or change the presentation format.
 
-Первая реплика должна добавлять информацию к изображению, а не повторять видимое ради заполнения звуковой дорожки. Убери «всем привет», «сегодня я расскажу», «досмотри до конца» и «ты не поверишь», если вместо них можно сразу назвать предмет, ставку или результат.
+The opening line should add information to the image, not repeat what viewers can see just to fill the soundtrack. Cut “Hi, everyone,” “Today I'll tell you,” “Watch till the end,” and “You won't believe this” whenever you can name the subject, stakes, or result instead.
 
-Для нового монтажного проекта скопируй `assets/hook-plan.md` в `src/hook-plan.md` и заполни без заглушек. Для текстовой консультации используй те же разделы прямо в ответе, не оставляя файлы. Не требуй от пользователя заполнять шаблон самостоятельно.
+For a new editing project, copy `assets/hook-plan.md` to `src/hook-plan.md` and fill it out without leaving placeholders. For text-only advice, use the same sections directly in the reply without creating files. Do not ask the user to fill in the template themselves.
 
-## 3. Построй развитие, а не череду стимулов
+## 3. Build a progression, not a string of distractions
 
-Используй этапы ниже как проверку функции каждого фрагмента. Длительность определяется временем на доказательство и естественной речью; не растягивай и не ускоряй материал ради мифической идеальной длины.
+Use the stages below to check what each segment contributes. Let the time needed to show the proof and the natural pace of speech determine the length. Do not stretch or rush the material to hit a mythical ideal runtime.
 
-| Этап | Что должен получить зритель | Что убрать |
+| Stage | What the viewer should get | What to cut |
 |---|---|---|
-| Хук | Предмет, конкретную ставку и причину посмотреть следующее действие | Приветствие, общие слова, логотип, необоснованный тизер |
-| Доказательство | Основание поверить: результат, опыт, сравнение или источник | Голословное «это работает», чужой непроверенный результат |
-| Развитие | Новый шаг, механизм, препятствие или сравнение в каждом бите | Повтор тезиса другими словами, декоративные склейки |
-| Расплата | Полный ответ на обещание, видимый результат и нужное ограничение | Новый главный вопрос, утаённый вывод, внезапная реклама |
-| Финал | Короткое завершение и при необходимости один релевантный следующий шаг | Несколько CTA, повтор всего ролика, искусственная петля |
+| Hook | The subject, specific stakes, and a reason to watch the next action | Greeting, generalities, logo, unsupported teaser |
+| Proof | A reason to believe: a result, test, comparison, or source | An unsupported “it works,” someone else's unverified result |
+| Development | A new step, mechanism, obstacle, or comparison in every beat | The same point rephrased, decorative cuts |
+| Payoff | A full answer to the promise, a visible result, and any necessary qualification | A new main question, a withheld conclusion, a sudden ad |
+| Ending | A short close and, if helpful, one relevant next step | Multiple CTAs, a recap of the entire video, a forced loop |
 
-- Делай следующий бит только если он **доказывает, показывает, усложняет или завершает** обещание. Если удаление фрагмента ничего не меняет, удали его.
-- Меняй кадр, масштаб, ракурс, подпись или звук тогда, когда изменился смысл либо зрителю нужна новая деталь. Не задавай одинаковую частоту склеек всем темам.
-- Не приберегай все доказательства до финала. Ранний результат и последующее объяснение обычно понятнее, чем неподтверждённое «сейчас будет круто».
-- Держи одну линию внимания. Дополнительный вопрос вводи только если он помогает ответить на главный и закрывается вовремя.
-- Подписи помогают следить за речью и замечать ключевое различие. Не превращай их в вторую, несинхронную версию сценария; компоновку и безопасные поля проверяй в разделе картинки (`references/motion-guide.md`).
-- Петлю используй только когда последнее действие естественно возвращает к первому кадру без обмана и потери расплаты. Не обрезай ответ ради формального повтора.
-- Если реплика не помещается в бит, сокращай слова, а не ускоряй речь. Ориентиры по темпу речи и чтению — в `references/hook-craft.md`.
+- Add the next beat only if it **proves, illustrates, complicates, or fulfills** the promise. If removing a segment changes nothing, cut it.
+- Change the shot, scale, angle, caption, or sound when the point changes or the viewer needs a new detail. Do not prescribe the same cutting frequency for every topic.
+- Do not save all the proof for the ending. An early result followed by an explanation is usually clearer than an unsupported “This is going to be amazing.”
+- Keep the viewer focused on one thread. Introduce a secondary question only if it helps answer the main one and gets resolved in time.
+- Captions help viewers follow the speech and notice the key difference. Do not turn them into a second, out-of-sync script. Check layout and safe margins using the visuals guide (`references/motion-guide.md`).
+- Use a loop only when the last action naturally returns to the first frame without misleading the viewer or sacrificing the payoff. Do not cut the answer short just to make the video repeat.
+- If a line does not fit the beat, cut words rather than speeding up the speech. See `references/hook-craft.md` for speaking and reading pace guidelines.
 
-## 4. Передай единый план монтажу и звуку
+## 4. Give editing and sound a shared plan
 
-Для сценария без файлов предложи маркеры в ответе и не имитируй синхронизацию. В новом проекте `src/hook-plan.md` хранит смысл, `src/timing.json` — кадры. `src/cues.json` нужен только для отдельных эффектов, не для самой речи.
+For a script without files, suggest markers in your reply and never pretend to have synced them. In a new project, `src/hook-plan.md` records the story and `src/timing.json` stores frame numbers. Use `src/cues.json` only for separate effects. Speech itself does not require it.
 
-1. Для графики см. `references/motion-guide.md`, для съёмки — `references/editing.md`. Вертикаль компонуй как самостоятельный кадр. Сохрани параметры существующего монтажа.
-2. Перенеси наблюдаемые события в глобальные кадры по примеру `SKILL.md`. В строгом режиме: `0 = hook ≤ proof ≤ development < payoff < end < frames`. `proof` и `development` добавляй по содержанию. Каждому дополнительному действию дай своё имя (`step`, `change`, `check`, `turn`), не повторяй `development`. В плане и сценах ссылайся на имена, не копируй числа.
-3. Проверь заполнение, диапазоны маркеров и ссылки cues командой `python -I -X utf8 "$S/scripts/check_plan.py" . --strict`. Оцени сам смысл и соответствие кадрам отдельно.
+1. See `references/motion-guide.md` for graphics and `references/editing.md` for recorded footage. Compose a vertical shot in its own right. Preserve the settings of an existing edit.
+2. Map observable events to global frame numbers as shown in `SKILL.md`. Strict mode requires `0 = hook ≤ proof ≤ development < payoff < end < frames`. Include `proof` and `development` as the content warrants. Give each additional action its own name (`step`, `change`, `check`, `turn`) instead of repeating `development`. Refer to names in the plan and scenes to avoid duplicating numbers.
+3. Check completeness, marker ranges and cue references with `python -I -X utf8 "$S/scripts/check_plan.py" . --strict`. Separately assess the meaning and whether it matches the footage.
 
-4. Нужны синхронные эффекты — `references/sound-guide.md`. В `src/cues.json` привязывай акценты к контактам, не к каждому биту. Укажи настоящие интервалы `speech` для приглушения; голос остаётся на своей дорожке.
-5. Используй реальную запись или доступный инструмент озвучки: SFX не создают дикторский голос. Оставь первую фразу разборчивой, сохрани паузы, не озвучивай автоматически каждый титр. Музыка и тишина подчиняются материалу.
-6. Если есть `SoundLayer`, пересобери его после изменения исходников, cues, задействованных маркеров, частоты или длины (`references/sync.md`). Правка только цвета или текста не требует пересборки эффектов.
+4. See `references/sound-guide.md` for synchronized effects. In `src/cues.json`, anchor accents to contact points instead of every beat. Specify actual `speech` intervals for ducking. Keep the voice on its own track.
+5. Use an actual recording or an available voiceover tool. SFX cannot generate narration. Keep the opening line clear, preserve pauses and avoid automatically reading every title aloud. Let the material guide the use of music and silence.
+6. If using `SoundLayer`, rebuild it after changes to source files, cues, referenced markers, frame rate or duration (`references/sync.md`). Color or text changes alone do not require rebuilding the effects.
 
-## 5. Проверь ролик до экспорта
+## 5. Check the video before exporting
 
-Сначала проверь короткую пробу начала и самого сложного доказательства, затем весь ролик на нормальной скорости. Доступный просмотр и прослушивание не заменяй рассуждением о сценарии.
+First review a short preview of the opening and the hardest part of the proof, then watch the entire video at normal speed. When you can watch and listen, do not substitute reasoning about the script for actual playback.
 
-| Проверка | Если провалено |
+| Check | If it fails |
 |---|---|
-| В первом кадре без контекста канала узнаваем предмет и видна ставка | Поменяй изображение или начни с более позднего действия; не спасай кадр крупной плашкой |
-| Первая фраза конкретна и естественно произносится | Убери вступление и сократи до одной мысли |
-| Без звука и подписей различимо основное действие | Перестрой визуальную причину и следствие в разделе картинки (`references/motion-guide.md`) |
-| Доказательство подтверждает именно обещание | Покажи реальный опыт или сузь формулировку |
-| Каждый средний бит добавляет новое состояние | Удали повторы и декоративные переходы |
-| Изменения кадра и звука имеют причину | Убери метрономные склейки и беспричинные акценты |
-| Расплата наступает до CTA и закрывает обещание | Верни ответ в ролик, убери вторую интригу и лишние призывы |
-| Самая длинная подпись читается и не перекрывает действие | Сократи текст или перекомпонуй кадр |
-| Речь разборчива под эффектами и музыкой, нет провалов и щелчков | Ослабь или убери эффект, поправь стык и паузу |
-| `check_plan.py --strict` проходит, `sync.py --check` актуален, экспортированные кадры и дорожки соответствуют плану | Исправь маркеры или звук и пересобери, не подгоняй отчёт |
+| The first frame makes the subject recognizable and the stakes clear without any channel context | Change the image or start with a later action. Do not try to rescue the frame with a large text overlay |
+| The opening line is specific and natural to say | Cut the introduction and reduce the line to one idea |
+| The main action is clear without sound or captions | Rework visual cause and effect using the visuals guide (`references/motion-guide.md`) |
+| The proof supports the exact promise | Show a real test or narrow the wording |
+| Each middle beat shows a new state | Remove repetition and decorative transitions |
+| Changes in the picture and sound have a reason | Cut metronomic edits and unmotivated accents |
+| The payoff comes before the CTA and fulfills the promise | Put the answer back in the video. Remove the second teaser and extra calls to action |
+| The longest caption is readable and does not cover the action | Shorten the text or recompose the shot |
+| Speech is clear over effects and music, with no dropouts or clicks | Lower or remove the effect and fix the edit point and pause |
+| `check_plan.py --strict` passes, `sync.py --check` confirms the sync is current, and exported frames and tracks match the plan | Fix the markers or sound and rebuild. Do not doctor the report |
 
-Для существующего ролика найди первое место, где зритель теряет предмет, причину или причину продолжать; действуй по `references/audit.md`. Сохрани сильные доказательства и рабочие сцены; не переделывай всё только ради нового стиля. Если просят варианты хука, меняй первый кадр и первую реплику как единую пару, оставляя расплату той же. Когда ролик только описан словами и файла нет, не изображай покадровый разбор: дай структуру пересборки по описанному и явно отметь места, которые нужно уточнить по реальному материалу.
+For an existing video, find the first moment the viewer loses track of the subject, why something happens, or why they should keep watching. Follow `references/audit.md`. Preserve strong evidence and scenes that work. Do not redo everything just for a new style. If asked for hook variations, change the first frame and opening line as a pair while keeping the payoff the same. If you have only a description and no video file, do not pretend to give a frame-by-frame review. Propose a new structure based on the description and flag what needs checking against the actual material.
 
-Перед сдачей выполни применимые проверки из `references/delivery.md`. Без воспроизведения отчитайся только об измерениях и просмотренных кадрах.
+Before delivery, perform the applicable checks in `references/delivery.md`. Without playback, report only the measurements and frames you actually reviewed.
 
-## 6. Итерируй по реальным данным
+## 6. Iterate using real data
 
-До публикации записывай гипотезу, а не прогноз просмотров: какой фрагмент может потерять внимание, какую доступную метрику проверишь и какое **одно** изменение сделаешь следующим. Не придумывай данные, если публикацией и аналитикой распоряжается пользователь.
+Before publishing, write down a hypothesis, not a view forecast: which segment might lose attention, which available metric you will check, and what **one** change you will make next. Do not invent data when the user controls publishing and analytics.
 
-- Используй определения и доступность метрик из `references/platforms.md`. Просмотры, удержание, завершения, возвраты и реакции отвечают на разные вопросы; не своди всё к одному проценту.
-- Ранний уход сначала проверяй через несовпадение первого кадра, реплики и ожидания от источника перехода. Просадку в середине — через повторы, слабое развитие и запоздалое доказательство. Это гипотезы, не автоматический диагноз.
-- Сравнивай версии осторожно: тема, аудитория, источник трафика и время публикации тоже различаются. Не объявляй причинность по одному ролику.
-- Меняй за итерацию одну переменную: первый кадр вместе с репликой, порядок доказательства, сокращение середины или финал. Не меняй всё сразу и не делай вывод, что шаблон гарантировал результат.
+- Use the metric definitions and availability notes in `references/platforms.md`. Views, retention, completions, return visits, and reactions answer different questions. Do not reduce them all to one percentage.
+- For early exits, first check for a mismatch between the first frame, opening line, and expectations set by the traffic source. For a mid-video dip, check for repetition, weak development, or late proof. These are hypotheses, not automatic diagnoses.
+- Compare versions carefully: the topic, audience, traffic source, and publication time may also differ. Do not claim causation based on one video.
+- Change one variable per iteration: the first frame and opening line as a pair, the order of the proof, a shorter middle, or the ending. Do not change everything at once and conclude that the template guaranteed the result.
 
-## 7. Отдай результат
+## 7. Deliver the result
 
-Используй формат из `SKILL.md`. Для видео следуй `references/delivery.md`. Оговори неподтверждённые факты и ограничения; не обещай виральность.
-- `assets/hook-plan.md` — шаблон плана для `src/hook-plan.md`.
-- `scripts/check_plan.py` — проверка плана, маркеров и звуковых подсказок.
+Follow the format in `SKILL.md`. For video, follow `references/delivery.md`. Identify unverified facts and limitations. Never promise virality.
+- `assets/hook-plan.md` — plan template for `src/hook-plan.md`.
+- `scripts/check_plan.py` — validation of the plan, markers, and sound cues.

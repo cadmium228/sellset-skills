@@ -14,7 +14,7 @@ Five agent skills for editing short videos, generating voiceovers, building web 
 
 ### [Scissors](skills/scissors/)
 
-Plans and edits short videos for Reels, Shorts, TikTok and similar feeds. Cuts, captions and sound effects follow named markers on one timeline. When editing spoken video, Scissors adds visible captions and saves an editable SRT by default. It can [transcribe Russian speech locally with GigaAM](skills/scissors/references/captions.md).
+Plans and edits short videos for Reels, Shorts, TikTok and similar feeds. Cuts, captions and sound effects follow named markers on one timeline. Scissors keeps titles free of decorative category headings. When editing spoken video, it adds visible captions and saves an editable SRT by default. It can [transcribe Russian speech locally with GigaAM](skills/scissors/references/captions.md).
 
 > Turn `demo.mp4` into a 20-second vertical tutorial. Show the result first, caption the steps and check the exported file against the timeline.
 
@@ -22,7 +22,7 @@ For rendering, see [Windows setup](skills/scissors/references/render.md). The wo
 
 ### [Fish Audio](skills/fish-audio/)
 
-Finds voices and generates narration, multi-speaker dialogue or separate clips for each line. It can export timing data as JSON, SRT or WebVTT. Use Scissors to transcribe an existing recording.
+Finds voices and generates narration, multi-speaker dialogue or separate clips for each line. When you leave casting to the agent, it ranks voices by usage in the target language and compares available previews for clarity, natural delivery and fit. It can export timing data as JSON, SRT or WebVTT. Use Scissors to transcribe an existing recording.
 
 > Choose a warm Russian voice for `narration.txt`. Generate a WAV file and an SRT track for the video editor.
 

@@ -1,6 +1,6 @@
 ---
 name: apple-modern-ui
-description: "Design, implement or review Apple-inspired web pages, apps and components («в стиле Apple», «убери шаблонность», «другой вариант»). Also use for live web 3D, WebGL, Three.js, R3F, GLB/glTF viewers, configurators and scroll scenes («покажи товар в 3D», «другой ракурс»). Excludes native apps, print, email and standalone illustration."
+description: "Design, implement or review Apple-inspired web pages, apps and components. Use for requests to make an interface feel more premium, remove a generic look or explore a different design. Also use for interactive web 3D, WebGL, Three.js, R3F, GLB/glTF viewers, configurators, scroll scenes and alternate product views. Excludes native apps, print, email and standalone illustration."
 ---
 
 # Apple-Modern UI and Web 3D
@@ -61,10 +61,10 @@ Use file names and headings for citations. The older § labels map to conflicts 
 
 Before styling, identify what the visitor needs to recognize, decide or change, the detail that makes it possible and what must stay together on a phone. Use this internally. Give a short rationale in the user's language when useful.
 
-- **«Сделай дороже»**. Identify what competes for attention. Try removing redundant labels, aligning type with a visible product edge or making the material legible through a better crop. Preserve useful density on working screens.
-- **«Убери шаблонность»**. Imagine replacing the product name. If the page still fits any business, bring a real difference or working operation into the first useful view. Without imagery, let the actual text, data or interaction carry it.
-- **«Другой вариант»**. Compare against the available previous design. Change the first focus and how the visitor reaches the decision. Keep the facts, brand and familiar controls stable. A palette swap or mirrored columns alone rarely change the experience.
-- **«Адаптируй под телефон»**. Preserve relationships when columns collapse. For instance, keep the selected option beside its visible result before secondary specifications. Maintain meaningful reading and focus order at intermediate widths.
+- **“Make it feel more premium”**. Identify what competes for attention. Try removing redundant labels, aligning type with a visible product edge or making the material legible through a better crop. Preserve useful density on working screens.
+- **“Make it feel less generic”**. Imagine replacing the product name. If the page still fits any business, bring a real difference or working operation into the first useful view. Without imagery, let the actual text, data or interaction carry it.
+- **“Show me another option”**. Compare against the available previous design. Change the first focus and how the visitor reaches the decision. Keep the facts, brand and familiar controls stable. A palette swap or mirrored columns alone rarely change the experience.
+- **“Adapt it for mobile”**. Preserve relationships when columns collapse. For instance, keep the selected option beside its visible result before secondary specifications. Maintain meaningful reading and focus order at intermediate widths.
 
 ### Build the hierarchy
 

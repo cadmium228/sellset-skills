@@ -1,24 +1,24 @@
-# Предметная 3D-съёмка: свет и маркировка
+# 3D product photography, lighting, and markings
 
-До всей последовательности собери **один сильный кадр с настоящим материалом и надписью**. Утверди его по изображению, не по числу ламп и полигонов. Затем проверь самый неудобный ракурс, крупный план и короткий проход между ними. Для непрерывного облёта особенно важен момент, когда блик пересекает надпись.
+Before building the sequence, compose **one strong frame with the actual material and lettering**. Judge the image on its own merits, regardless of light or polygon counts. Then check the most challenging angle, a close-up, and a short move between them. For a continuous orbit, pay particular attention to the moment a highlight crosses the lettering.
 
-## 1. Поставь свет на предмет, а не на фон
+## 1. Light the product first
 
-1. Выбери ракурс, по которому узнаются форма и материал. Временно убери постэффекты, лишние лампы и яркое окружение. Начни с одного большого прямоугольного источника сбоку и сверху; поверни его так, чтобы по форме прошёл **градиент от света к тени**. На гранях оставь видимую фаску. Посмотри на объект без титров и в градациях серого.
-2. Оцени тёмную сторону. Если детали исчезли, верни немного света отражателем или слабым заполнением. Если всё одинаково яркое, убери заполнение или поставь чёрный флаг для тёмной полосы в отражении. Узкий контровой нужен только на границе, которая сливается с фоном. Не обводи предмет свечением. Сохраняй читаемую тень между деталями; у стоящего предмета нужна контактная тень именно под опорой.
-3. **Для металла** настрой отражение вытянутой светлой панели рядом с тёмной: оно должно описывать кривизну и фаску. **Для стекла** оставь просвет и разнеси отражения кромок; не прячь линзу под белым пятном или нарисованными концентрическими полосами. **Для матового пластика** смягчи источник и сохрани фактуру. Отличие материалов должно читаться при одном освещении, а не только за счёт разного цвета.
-4. Сравни две пробы с той же камерой и экспозицией: основной свет отдельно и с коррекцией. Оставь добавку, только если силуэт, материал или надпись стали понятнее. На повороте следи за тем, чтобы блик не выжигал гравировку и не мигал. Сначала меняй позицию, угол и размер источника, потом мощность и экспозицию. Если эффект только в красивом фоне, свет на объекте ещё не поставлен.
+1. Pick an angle that reveals the shape and material. Temporarily disable post-processing, extra lights, and bright surroundings. Start with one large rectangular light above and to the side. Rotate it until a **gradient from light to shadow** runs across the form. Keep a visible bevel on the edges. Inspect the object without titles and in grayscale.
+2. Assess the shadow side. If details disappear, bounce back some light with a reflector or add a weak fill. If everything looks equally bright, remove the fill or place a black flag to create a dark stripe in the reflection. Use a narrow rim light only along edges that blend into the background. Avoid outlining the object with a glow. Keep a distinct shadow between parts. A standing product needs a contact shadow directly under its support.
+3. **For metal**, position a long bright panel beside a dark panel so the reflection traces the curvature and bevel. **For glass**, leave a clear area to see through and separate the edge reflections. Keep white glare and artificial concentric stripes off the lens. **For matte plastic**, soften the light source and preserve the texture. The materials should remain distinguishable under the same lighting, even without color differences.
+4. Compare two previews at the same camera position and exposure, one with just the key light and one with the adjustment. Keep the adjustment only if it clarifies the silhouette, material, or lettering. During rotation, check for flicker and highlights that wash out the engraving. Adjust light position, angle, and size before power and exposure. If only the background looks better, the product still needs lighting work.
 
-## 2. Надпись должна принадлежать модели
+## 2. Make the lettering part of the model
 
-- Сохрани реальную фирменную маркировку. Для авторской модели начни с **Onest Medium/SemiBold (500–600)** или другого проверенного гротеска, например Manrope. Одна семья, один-два веса. Название крупнее, функциональные метки спокойнее. Не добавляй случайные серийники, повторяющиеся шкалы или вымышленные характеристики ради детализации.
-- Набирай цельные строки с кернингом, не раздвигай буквы пробелами. На кольце используй текст по кривой, UV-декаль или раскладку по **реальным ширинам глифов и парным интервалам** вдоль дуги. Проверь направление чтения на нижней дуге, оптическую центровку, интервалы рядом с цифрами, десятичной запятой и единицей. Одинаковый угловой шаг для `I`, `W` и пробела ломает набор.
-- Для печати используй маску в материале или декаль, для гравировки — рельеф, нормали или геометрию по масштабу крупного плана. Привяжи знак к **движущейся детали**: он следует кривизне, перекрывается соседними деталями и реагирует на свет. Исключи мерцание совпадающих поверхностей, парящие буквы, зеркальность, растяжение UV и подсветку обычной краски. Экранная плашка не исправляет плохую гравировку.
-- Проверь крупный фрагмент в полном разрешении и весь кадр в размере телефона. Главную надпись должно быть можно прочитать за отведённую паузу. Если нельзя — убери второстепенные строки, поправь ракурс, свет, кегль или толщину. Для мелких делений проверь отсутствие муара, в том числе после кодирования.
+- Preserve actual brand markings. For an original model, start with **Onest Medium/SemiBold (500–600)** or another proven sans serif such as Manrope. Use one family and one or two weights. Give the name more prominence than functional labels. Avoid random serial numbers, repeated scales, and invented specifications used as filler.
+- Typeset complete lines with kerning. Never insert spaces to spread letters apart. For a ring, use text on a curve, a UV decal, or place letters along the arc using **actual glyph widths and pair spacing**. Check the reading direction on the lower arc, optical centering, and spacing around numerals, the decimal comma, and units. Equal angular steps for `I`, `W`, and a space ruin the spacing.
+- Use a material mask or decal for printing. For engraving, choose bump mapping, normals, or geometry to suit the close-up scale. Attach the mark to the **moving part** so that it follows the curvature, passes behind neighboring parts, and responds to light. Eliminate z-fighting, floating letters, mirrored text, stretched UVs, and emission from ordinary paint. An on-screen label cannot fix poor engraving.
+- Check a close-up crop at full resolution and the entire frame at phone size. The main label must be readable during the hold. Otherwise, remove secondary lines or adjust the angle, light, type size, or weight. Check fine scale marks for moiré, including after encoding.
 
-## 3. Blender: подставь реальный шрифт
+## 3. Load the actual font in Blender
 
-Веб-шрифт Remotion не меняет Blender Text. Не оставляй `Bfont` и не полагайся на начертание по умолчанию у вариативного файла. Если есть подходящий статический TTF/OTF, используй его. Иначе пример для Git Bash в монтажном корне: передай **все фактические символы маркировки** вместо примера. Нужны FontTools и переменный шрифт. Команда ищет пользовательский Onest на Windows, затем комплектный Manrope, не меняет оригинал и не скачивает файлы.
+A Remotion web font has no effect on Blender Text. Replace `Bfont` and avoid relying on a variable font’s default weight. Use a suitable static TTF/OTF if available. Otherwise, run the following example in Git Bash from the edit root, substituting **every character in the actual markings** for the sample string. This requires FontTools and a variable font. The command looks for a user-installed copy of Onest on Windows, then the bundled Manrope. It leaves the original intact and downloads nothing.
 
 ```bash
 python -I -X utf8 - "$S" 'ОПТИКА 50 мм 1:1,4 Ø' <<'PY'
@@ -36,7 +36,7 @@ for path in sources:
     with TTFont(path) as font:
         missing = set(sys.argv[2]) - set(map(chr, font.getBestCmap()))
         if missing:
-            print(path.name, 'нет знаков:', ''.join(sorted(missing)))
+            print(path.name, 'missing glyphs:', ''.join(sorted(missing)))
             continue
         face = instantiateVariableFont(font, {'wght': 600}, updateFontNames=True)
         dest = Path('assets/fonts') / (face['name'].getDebugName(6) + '.ttf')
@@ -46,11 +46,11 @@ for path in sources:
         print(dest.resolve())
         break
 else:
-    raise SystemExit('Подбери другой шрифт с полным набором знаков.')
+    raise SystemExit('Choose a different font that covers all required characters.')
 PY
 ```
 
-Если заказан строго конкретный шрифт, не применяй автоматическую замену. Проверь кириллицу, `Ё`, `Ø`, `°`, `∞` и другие **использованные** знаки: наличие кириллицы не гарантирует все символы шкалы. В `bpy` для объекта Text `label` и выбранного абсолютного пути `font_path`:
+If the user requires a specific font, disable automatic substitution. Check Cyrillic, `Ё`, `Ø`, `°`, `∞`, and any other characters **actually used**. Cyrillic coverage alone does not guarantee every scale symbol. In `bpy`, apply the selected absolute `font_path` to the Text object `label` as follows.
 
 ```python
 face = bpy.data.fonts.load(str(font_path), check_existing=True)
@@ -59,4 +59,4 @@ if not face.packed_file:
     face.pack()
 ```
 
-Встраивай только при разрешённой лицензии. Сохрани сведения об авторе и лицензию именно выбранного шрифта, не прикладывай лицензию Manrope к Onest. Перепроверь назначение при повторном открытии `.blend`. Для передачи декали проверь также её упаковку.
+Embed a font only if its license allows it. Keep attribution and the license for the exact font selected. Do not ship Manrope’s license with Onest. Reopen the `.blend` file and verify the font assignment. If handing off a decal, check that it is packed as well.

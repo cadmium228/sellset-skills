@@ -70,7 +70,7 @@ class Pair(unittest.TestCase):
         data = read(self.timing)
         data['markers']['glass'] += 6
         write(self.timing, data)
-        self.assertIn('устарела', run(*self.cmd, '--check', fails=True))
+        self.assertIn('out of date', run(*self.cmd, '--check', fails=True))
         run(*self.cmd)
         run(*self.cmd, '--check')
         v2 = read(self.track)
@@ -81,7 +81,7 @@ class Pair(unittest.TestCase):
         self.assertEqual([b['hit_sample']-a['hit_sample'] for a,b in zip(first, second)], [0,0,4800,0])
         data['markers'].pop('metal')
         write(self.timing, data)
-        self.assertIn('Неизвестный маркер', run(*self.cmd, fails=True))
+        self.assertIn('Unknown marker', run(*self.cmd, fails=True))
         self.assertEqual(read(self.track), v2)
 
     def test_speech_and_takes(self):
@@ -132,7 +132,7 @@ class Pair(unittest.TestCase):
         data = read(out / 'placements.json')['cues']
         self.assertGreater(data[0]['trim_front'], 0)
         self.assertGreater(data[1]['trim_tail'], 0)
-        self.assertIn('уже существует', run(SOUND, 'render', self.plan, '--out', out, fails=True))
+        self.assertIn('already exists', run(SOUND, 'render', self.plan, '--out', out, fails=True))
         for update in [{'marker':'wood'}, {'frame':12}, {'frame':True}, {'offset_frames':1}]:
             write(self.plan, dict(p, cues=[dict(p['cues'][0], **update)]))
             run(SOUND, 'render', self.plan, '--out', self.root / 'error', fails=True)

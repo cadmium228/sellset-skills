@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>tilt-shift text — демо</title>
+<title>Tilt-shift text demo</title>
 <!-- Optional text effect: cadmium228/tilt-shift-text (MIT). The repository is alive — refresh the effect files
      and read its README and presets before use:  python <skill-dir>/scripts/tst.py --dest assets/tilt-shift
-     Live demos of the three repo presets: «Мягкий» (the default for product cards), «Референс», «Плёнка»,
-     and a sub-headline on «Мягкий». -->
+     Live demos of the three repo presets: Soft (the default for product cards), Reference, Film,
+     and a sub-headline on Soft. -->
 <link data-embed href="https://fonts.googleapis.com/css2?family=Onest:wght@400;700;800;900&display=swap">
 <link data-embed href="tilt-shift-text.css">
 <style>
@@ -58,36 +58,36 @@
 <div class="card">
   <header class="hdr">
     <div>
-      <span class="kicker">ozon-graphic · опционально</span>
+      <span class="kicker">ozon-graphic · optional</span>
       <h2>TILT-SHIFT TEXT</h2>
     </div>
-    <p>Полоса слова остаётся резкой,<br>края уходят в размытие с ореолом</p>
+    <p>One band stays sharp.<br>The edges blur into a halo.</p>
   </header>
 
-  <!-- «Мягкий» preset — angle 11, focus 51, width 0.14, falloff 0.70, blur 0.042, stretch 1.35 (+ layers 8) -->
-  <h1 class="t1" data-tst data-tst-angle="11" data-tst-focus="51" data-tst-width="0.14" data-tst-falloff="0.7" data-tst-blur="0.042" data-tst-stretch="1.35" data-tst-layers="8" data-tst-halo="#d4ff3a">МОЩНЫЙ</h1>
+  <!-- Soft preset — angle 11, focus 51, width 0.14, falloff 0.70, blur 0.042, stretch 1.35 (+ layers 8) -->
+  <h1 class="t1" lang="ru" data-tst data-tst-angle="11" data-tst-focus="51" data-tst-width="0.14" data-tst-falloff="0.7" data-tst-blur="0.042" data-tst-stretch="1.35" data-tst-layers="8" data-tst-halo="#d4ff3a">МОЩНЫЙ</h1>
 
-  <!-- «Референс» preset — angle 15.5, focus 57, width 0.10, falloff 0.50, blur 0.062, stretch 1.25 -->
-  <div class="t2" data-tst data-tst-angle="15.5" data-tst-focus="57" data-tst-width="0.1" data-tst-falloff="0.5" data-tst-blur="0.062" data-tst-stretch="1.25" data-tst-layers="8" data-tst-halo="#8e7bff">СКОРОСТЬ</div>
+  <!-- Reference preset — angle 15.5, focus 57, width 0.10, falloff 0.50, blur 0.062, stretch 1.25 -->
+  <div class="t2" lang="ru" data-tst data-tst-angle="15.5" data-tst-focus="57" data-tst-width="0.1" data-tst-falloff="0.5" data-tst-blur="0.062" data-tst-stretch="1.25" data-tst-layers="8" data-tst-halo="#8e7bff">СКОРОСТЬ</div>
 
-  <!-- «Плёнка» preset — angle 22, focus 58, width 0.07, falloff 0.46, blur 0.078, stretch 1.45 -->
-  <div class="t3" data-tst data-tst-angle="22" data-tst-focus="58" data-tst-width="0.07" data-tst-falloff="0.46" data-tst-blur="0.078" data-tst-stretch="1.45" data-tst-layers="8" data-tst-halo="#ff7a45">ПЛЁНКА</div>
+  <!-- Film preset — angle 22, focus 58, width 0.07, falloff 0.46, blur 0.078, stretch 1.45 -->
+  <div class="t3" lang="ru" data-tst data-tst-angle="22" data-tst-focus="58" data-tst-width="0.07" data-tst-falloff="0.46" data-tst-blur="0.078" data-tst-stretch="1.45" data-tst-layers="8" data-tst-halo="#ff7a45">ПЛЁНКА</div>
 
-  <!-- sub-headline on «Мягкий» -->
-  <div class="sub" data-tst data-tst-angle="11" data-tst-focus="51" data-tst-width="0.14" data-tst-falloff="0.7" data-tst-blur="0.042" data-tst-stretch="1.35" data-tst-layers="8" data-tst-halo="#d4ff3a">3 режима · 12 скоростей</div>
+  <!-- sub-headline on Soft -->
+  <div class="sub" lang="ru" data-tst data-tst-angle="11" data-tst-focus="51" data-tst-width="0.14" data-tst-falloff="0.7" data-tst-blur="0.042" data-tst-stretch="1.35" data-tst-layers="8" data-tst-halo="#d4ff3a">3 режима · 12 скоростей</div>
 
   <div class="recipe">
-    <h3>Как ставить</h3>
+    <h3>How to apply the effect</h3>
     <ul>
-      <li><b>Пресеты из репы:</b> «Мягкий» (по умолчанию для карточек), «Референс», «Плёнка» — значения в <code>index.html</code>, <code>tst.py</code> печатает их.</li>
-      <li><b>Бокс по слову:</b> <code>width: max-content</code> — полоса фокуса идёт от центра бокса.</li>
-      <li><b>Только сплошной color:</b> с градиентом через <code>background-clip: text</code> не работает.</li>
-      <li><b>Свечение и запас:</b> ореол выходит за буквы на ~falloff + blur em; добавь <code>drop-shadow</code> для свечения шрифта.</li>
+      <li><b>Presets.</b> Use Soft by default for cards, or try Reference or Film. <code>tst.py</code> prints the values from <code>index.html</code>.</li>
+      <li><b>Fit the box to the word.</b> Set <code>width: max-content</code>. The focus band starts at the center of the box.</li>
+      <li><b>Use a solid color.</b> Gradients with <code>background-clip: text</code> break the effect.</li>
+      <li><b>Allow for the halo.</b> Leave about (falloff + blur) em beyond the letters. Add <code>drop-shadow</code> for a glow.</li>
     </ul>
   </div>
 
   <div class="foot">
-    <span><code>python scripts/tst.py --dest cards/&lt;slug&gt;</code> — свежий репозиторий, README и пресеты</span>
+    <span><code>python scripts/tst.py --dest cards/&lt;slug&gt;</code><br>Get the latest files, README and presets.</span>
     <span>cadmium228/tilt-shift-text · MIT</span>
   </div>
 </div>

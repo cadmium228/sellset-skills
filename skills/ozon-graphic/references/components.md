@@ -157,7 +157,7 @@ A headline can take a gradient, a brushed texture and a gloss streak through `ba
 
 Attributes (defaults; the fetched README wins): `data-tst` turns the effect on; `angle` 15° (positive — down to the right), `focus` 56 % (where the sharp band sits along the blur axis, 50 = centre), `width` 0.1 em (half-thickness of the sharp band), `falloff` 0.5 em (sharp edge → full blur), `blur` 0.062 em (max blur sigma), `stretch` 1.25 (smear along the axis), `curve` 1.1, `layers` 12, `halo` (colour the blur drifts to), `ink` (sharp text colour, default = `color`). JS: `TiltShiftText.get(el).update({…})`, `.setText()`, `.refresh()`, `.destroy()`.
 
-**Presets** (they live in the repo's demo page `index.html`: `tst.py` prints them and caches the page): «Мягкий» — `angle 11, focus 51, width 0.14, falloff 0.70, blur 0.042, stretch 1.35`; «Референс» — `15.5 / 57 / 0.10 / 0.50 / 0.062 / 1.25`; «Плёнка» — `22 / 58 / 0.07 / 0.46 / 0.078 / 1.45`. They are starting points: for a card, tune the band so the word keeps a crisp core and blurs only at the edges (`assets/examples/banana` uses `9 / 50 / 0.18 / 0.34 / 0.055 / 1.32`). Add `data-tst-layers="8"` for build speed.
+**Presets** (they live in the repo's demo page `index.html`: `tst.py` prints them and caches the page): Soft («Мягкий») — `angle 11, focus 51, width 0.14, falloff 0.70, blur 0.042, stretch 1.35`; Reference («Референс») — `15.5 / 57 / 0.10 / 0.50 / 0.062 / 1.25`; Film («Плёнка») — `22 / 58 / 0.07 / 0.46 / 0.078 / 1.45`. They are starting points: for a card, tune the band so the word keeps a crisp core and blurs only at the edges (`assets/examples/banana` uses `9 / 50 / 0.18 / 0.34 / 0.055 / 1.32`). Add `data-tst-layers="8"` for build speed.
 
 Marketplace-safe recipe (`assets/tilt-shift/card.png`, `assets/examples/banana`):
 - **Box hugs the word**: `width: max-content` or `display: inline-block`. The band is measured from the box centre; in a full-width block the focus slides right off the text.
@@ -197,7 +197,7 @@ Marketplace-safe recipe (`assets/tilt-shift/card.png`, `assets/examples/banana`)
 
 - The element needs a real box (width + line-height): the effect paints the text on a canvas inside it; the DOM text stays with transparent colour for screen readers. `text-align`, line breaks and `letter-spacing` are reproduced; nested markup with its own font or colour is not — use tilt shift for that.
 - Parameters (defaults; README wins): `density` 0.84 (core solidity — lower dissolves more), `grain` 1.3 px (grain cell), `scatter` 0.125 em (dust cloud radius), `dust` 0.62, `drift` 0.055 em (wind-blown shift), `wind` 22° (0 — right, 90 — down), `clump` 0.58 (lumps), `seed` 7 (deterministic), `ink` (grain colour, default `color`).
-- Presets (same demo page): «Референс» — `density 0.84, grain 1.3, scatter 0.125, dust 0.62, drift 0.055, wind 22, clump 0.58`; «Пыль» — `0.64 / 1.2 / 0.16 / 0.78 / 0.07 / 12 / 0.55`; «Распад» — `0.56 / 1.45 / 0.10 / 0.55 / 0.045 / 32 / 0.72`.
+- Presets (same demo page): Reference («Референс») — `density 0.84, grain 1.3, scatter 0.125, dust 0.62, drift 0.055, wind 22, clump 0.58`; Dust («Пыль») — `0.64 / 1.2 / 0.16 / 0.78 / 0.07 / 12 / 0.55`; Disintegration («Распад») — `0.56 / 1.45 / 0.10 / 0.55 / 0.045 / 32 / 0.72`.
 - Marketplace-safe: one decorative word at most (a poster headline or a sticker word), never facts, prices or the only carrier of the product name. The DOM text is transparent, so the audit counts those lines as unverified contrast, and the dust is pixels, not text: judge legibility on `card.png` and `card.thumb.png` by eye. The dust is clipped by the element box — add line-height or padding when it has to breathe. With JS off the heading stays plain text.
 - JS: `SandText.get(el).update({…})`, `.shake()` (new seed), `.destroy()`.
 
@@ -225,11 +225,11 @@ Marketplace-safe recipe (`assets/tilt-shift/card.png`, `assets/examples/banana`)
        padding: 32px 40px; border-radius: 40px; background: var(--accent); color: var(--accent-ink); font: 700 46px/1.2 var(--font-text); }
 ```
 
-A chip holds one fact. A big number reads as `120` + `шт`, the unit smaller and lighter. Three chips fit in a row at 54 px; the fourth fact becomes a plaque or a bullet. A category pill in the top corner («ФРУКТЫ · ПЕРЕКУС») is decoration, not information — skip it; the card opens with the sub-headline smear or the headline, and a pill earns its place only with a real badge fact (age, size, model).
+A chip holds one fact. A big number reads as `120` + `шт`, the unit smaller and lighter. Three chips fit in a row at 54 px; the fourth fact becomes a plaque or a bullet. A category pill in the top corner (“FRUIT · SNACK”) is decoration, not information — skip it; the card opens with the sub-headline smear or the headline, and a pill earns its place only with a real badge fact (age, size, model).
 
 A plaque with a 36–40 px label and a caption is often 170–280 px tall. Start beside the product and check the full column, including gaps, against the bottom band at y ≈ 1290. Drop a secondary point or move it to another slide before squeezing the text.
 
-Inside plaques, chips, feature lists and benefit rows the text is one colour. An accent first word («Деревянные **чашки**» with a coloured adjective) reads as a mistake — colour belongs to the headline (optional accent word — a whole word, never one letter), icons, badges and one solid accent plaque.
+Inside plaques, chips, feature lists and benefit rows the text is one colour. An accent first word (“Wooden **cups**” with a coloured adjective) reads as a mistake — colour belongs to the headline (optional accent word — a whole word, never one letter), icons, badges and one solid accent plaque.
 
 ### Plaque kit: 23 shapes beyond "icon → title → description"
 
@@ -252,7 +252,7 @@ Three identical cards read as a template. The kit is built and audited in `asset
             mask-composite: intersect; -webkit-mask-composite: source-in; }
   ```
   A mask clips outer shadows: keep the rim as an `inset` box-shadow.
-- **Tag with pointer** — a pill or rounded tag plus a 20 px square rotated 45° as `::after`, sticking out 7 px on the side facing the product; accent fill, 800 30 px text (the «Быстрая зарядка» look).
+- **Tag with pointer** — a pill or rounded tag plus a 20 px square rotated 45° as `::after`, sticking out 7 px on the side facing the product; accent fill, 800 30 px text (the “Fast charging” look).
 - **Pills and chips row** — a solid accent pill, an outline pill with an arrow, a dot status chip (14 px glowing dot + 28 px text); 1–3 per card.
 - **Sticker / starburst** — scalloped `clip-path: polygon(...)` (24–36 points) or a blob (`border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%`) in the accent, 2–3 words or a number; one per card, slightly tilted.
 - **Callout with leader** — a dot on the product detail, a 4.5 px line, a two-line glass label 28–32 px caps. The dot must read on both light and dark fabric: dark core `#0c0e14` with a 4.5 px white ring (or the reverse); put the dot on the detail itself, not beside it (`assets/examples/sweatshirt`).
@@ -269,7 +269,7 @@ Three identical cards read as a template. The kit is built and audited in `asset
 - **Toggle switches** — 92×48 px track, radius 999, 38 px white knob; `on` = accent track + knob right, `off` = translucent track + knob left; 28 px labels.
 - **Segmented level bar** — three bars in a row, each track 12 px with an accent fill of `--w` (25 / 50 / 100 %), 800 28 px labels under them.
 - **Thermometer scale** — a 44×150 px capsule tube with ticks (`repeating-linear-gradient`) and a bottom-up fill (white → accent), value 900 50 px + 28 px caption.
-- **Slider** — 12 px track with an accent fill and a 32 px white knob at `left: 62%` (with an accent halo), value 900 46 px above, «мин / макс» 28 px below.
+- **Slider** — 12 px track with an accent fill and a 32 px white knob at `left: 62%` (with an accent halo), value 900 46 px above, “min / max” 28 px below.
 - **Barcode tag** — a row of `rect` bars in an inline SVG (`preserveAspectRatio="none"`, `fill: rgba(255,255,255,.92)`), 28 px caption above and a 34 px bold label; reads as a garment or spec tag.
 - **Photo-insert card** — a 90–110 px image strip on top (a real photo or a painted gradient) with a 30 px 800 title and 28 px caption under it; glass or dark card.
 

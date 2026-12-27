@@ -17,7 +17,7 @@ def filled_plan() -> str:
 
     def replace(match):
         content = match.group(1).strip()
-        return match.group(0) if content.lower() == 'x' else 'заполнено'
+        return match.group(0) if content.lower() == 'x' else 'filled in'
 
     return re.sub(r'\[([^\]\n]+)\]', replace, text)
 
@@ -64,15 +64,15 @@ class CheckPlanTests(unittest.TestCase):
         self.write('cues.json', CUES)
         code, output = self.run_script('--strict')
         self.assertEqual(code, 0, output)
-        self.assertIn('План и тайминг согласованы', output)
+        self.assertIn('Plan and timing are consistent', output)
 
     def test_template_with_placeholders_fails(self):
         self.write('hook-plan.md', TEMPLATE)
         self.write('timing.json', TIMING)
         code, output = self.run_script()
         self.assertEqual(code, 1, output)
-        self.assertIn('не заполнена заглушка', output)
-        self.assertIn('не отмечен пункт проверки', output)
+        self.assertIn('unfilled placeholder', output)
+        self.assertIn('unchecked item', output)
 
     def test_bad_markers_fail(self):
         self.write('hook-plan.md', filled_plan())
@@ -82,10 +82,10 @@ class CheckPlanTests(unittest.TestCase):
         })
         code, output = self.run_script()
         self.assertEqual(code, 1, output)
-        self.assertIn('hook начинается с кадра 5', output)
-        self.assertIn('должен идти раньше payoff', output)
-        self.assertIn('вне таймлайна', output)
-        self.assertNotIn('отсутствует в timing.json', output)
+        self.assertIn('hook starts at frame 5', output)
+        self.assertIn('must precede payoff', output)
+        self.assertIn('outside the timeline', output)
+        self.assertNotIn('missing from timing.json', output)
 
     def test_bad_cues_fail(self):
         self.write('hook-plan.md', filled_plan())
@@ -100,9 +100,9 @@ class CheckPlanTests(unittest.TestCase):
         })
         code, output = self.run_script()
         self.assertEqual(code, 1, output)
-        self.assertIn('неизвестный маркер «nope»', output)
-        self.assertIn('кадр 700 вне таймлайна', output)
-        self.assertIn('нужно 0 ≤ начало < конец', output)
+        self.assertIn('unknown marker “nope”', output)
+        self.assertIn('frame 700 is outside the timeline', output)
+        self.assertIn('expected 0 ≤ start < end', output)
 
     def test_humor_without_optional_markers_passes(self):
         plan = filled_plan()
@@ -136,10 +136,10 @@ class CheckPlanTests(unittest.TestCase):
         })
         code, output = self.run_script()
         self.assertEqual(code, 0, output)
-        self.assertIn('Предупреждение:', output)
+        self.assertIn('Warning:', output)
         code, output = self.run_script('--strict')
         self.assertEqual(code, 1, output)
-        self.assertIn('Режим --strict', output)
+        self.assertIn('In --strict mode', output)
 
 
 if __name__ == '__main__':

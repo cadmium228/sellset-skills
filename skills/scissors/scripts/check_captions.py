@@ -1,4 +1,4 @@
-"""Проверка структуры и времени субтитров SRT/WebVTT без изменения файла."""
+"""Check SRT/WebVTT structure and timing without modifying the file."""
 from __future__ import annotations
 
 import argparse
@@ -11,7 +11,7 @@ from pathlib import Path
 def positive(value: str) -> float:
     number = float(value)
     if not math.isfinite(number) or number <= 0:
-        raise argparse.ArgumentTypeError('нужно конечное число больше нуля')
+        raise argparse.ArgumentTypeError('expected a finite number greater than zero')
     return number
 
 
@@ -44,9 +44,9 @@ def check(path: Path, duration: float | None, max_cps: float | None) -> int:
     vtt = suffix == '.vtt' or (suffix != '.srt' and bool(header))
     errors, warnings, cues = [], [], []
     if vtt and not header:
-        errors.append((1, 'нет заголовка WEBVTT'))
+        errors.append((1, 'missing WEBVTT header'))
     if vtt and header and (len(lines) < 2 or lines[1].strip()):
-        errors.append((2, 'после WEBVTT нужна пустая строка'))
+        errors.append((2, 'expected a blank line after WEBVTT'))
 
     count = 0
     for block in blocks(lines):
@@ -55,17 +55,17 @@ def check(path: Path, duration: float | None, max_cps: float | None) -> int:
                     or title in ('STYLE', 'REGION')):
             for line, text in block:
                 if '-->' in text:
-                    errors.append((line, 'стрелка в служебном блоке, проверь пустую строку'))
+                    errors.append((line, 'timestamp arrow in a metadata block. Check for a missing blank line'))
             continue
 
         count += 1
         offset = 0 if '-->' in title else 1
         if not vtt and offset and not re.fullmatch('[0-9]+', title):
-            errors.append((first, 'вместо номера SRT найден посторонний текст'))
+            errors.append((first, 'unexpected text in place of an SRT cue number'))
         elif not vtt and (not offset or title != str(count)):
-            warnings.append((first, f'ожидался номер SRT {count}'))
+            warnings.append((first, f'expected SRT cue number {count}'))
         if offset >= len(block):
-            errors.append((first, 'нет строки времени'))
+            errors.append((first, 'missing timing line'))
             continue
         line, timing = block[offset]
         parts = timing.split()
@@ -76,62 +76,62 @@ def check(path: Path, duration: float | None, max_cps: float | None) -> int:
                 raise ValueError
             start, end = (milliseconds(value, vtt) for value in (parts[0], parts[2]))
         except ValueError:
-            errors.append((line, 'неверный формат времени или разделитель -->'))
+            errors.append((line, 'invalid time format or --> separator'))
             continue
 
         body = []
         for number, text in block[offset + 1:]:
             if '-->' in text and (vtt or re.match(r'\d+:', text)):
-                errors.append((number, 'проверь пустую строку между репликами'))
+                errors.append((number, 'check for a missing blank line between cues'))
                 break
             body.append(text)
         plain = html.unescape(re.sub(r'<(?:/?[a-zA-Z][^>]*|\d+:[^>]*)>', '', ' '.join(body)))
         visible = ' '.join(plain.split())
         if not visible:
-            errors.append((line, 'пустая реплика'))
+            errors.append((line, 'empty cue'))
         if end <= start:
-            errors.append((line, 'конец должен быть позже начала'))
+            errors.append((line, 'end time must be later than start time'))
             continue
         if duration is not None and end / 1000 > duration:
-            errors.append((line, f'конец {end / 1000:.3f} с позже длительности {duration} с'))
+            errors.append((line, f'end time {end / 1000:.3f} s exceeds duration {duration} s'))
         if cues and start < cues[-1][0]:
-            errors.append((line, 'нарушен порядок начала реплик'))
+            errors.append((line, 'cue start times are out of order'))
         cps = len(visible) * 1000 / (end - start)
         if max_cps is not None and cps > max_cps:
-            warnings.append((line, f'{cps:.2f} зн/с выше порога {max_cps}'))
+            warnings.append((line, f'{cps:.2f} characters/s exceeds the threshold of {max_cps}'))
         cues.append((start, end, line, cps))
 
     if not count:
-        errors.append((1, 'нет реплик'))
+        errors.append((1, 'no cues'))
     # Keep the furthest end, including when several shorter cues fit inside one.
     last_end = last_line = 0
     for start, end, line, _ in sorted(cues, key=lambda cue: cue[0]):
         if start < last_end:
-            warnings.append((line, f'наложение на реплику из строки {last_line}'))
+            warnings.append((line, f'overlaps the cue on line {last_line}'))
         if end > last_end:
             last_end, last_line = end, line
-    for label, issues in [('Ошибка', errors), ('Предупреждение', warnings)]:
+    for label, issues in [('Error', errors), ('Warning', warnings)]:
         for line, detail in sorted(issues):
-            print(f'{label}, строка {line}: {detail}')
-    print(f'{path.name}: реплик с корректным интервалом {len(cues)} из {count}, '
-          f'ошибок {len(errors)}, предупреждений {len(warnings)}.')
+            print(f'{label}, line {line}: {detail}')
+    print(f'{path.name}: {len(cues)} of {count} cues have valid intervals, '
+          f'{len(errors)} errors, {len(warnings)} warnings.')
     if cues:
         _, _, line, peak = max(cues, key=lambda cue: cue[3])
-        print(f'Конец {last_end / 1000:.3f} с (строка {last_line}), '
-              f'пик {peak:.2f} зн/с (строка {line}).')
+        print(f'End time {last_end / 1000:.3f} s (line {last_line}), '
+              f'peak {peak:.2f} characters/s (line {line}).')
     return int(bool(errors))
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('file', type=Path, metavar='FILE', help='SRT или WebVTT в UTF-8')
-    parser.add_argument('--duration', type=positive, metavar='SECONDS', help='длина видео в секундах')
-    parser.add_argument('--max-cps', type=positive, metavar='N', help='предупреждать выше N знаков/с')
+    parser.add_argument('file', type=Path, metavar='FILE', help='UTF-8 SRT or WebVTT file')
+    parser.add_argument('--duration', type=positive, metavar='SECONDS', help='Video duration in seconds')
+    parser.add_argument('--max-cps', type=positive, metavar='N', help='Warn above N characters per second')
     args = parser.parse_args()
     try:
         return check(args.file, args.duration, args.max_cps)
     except (OSError, UnicodeError) as exc:
-        print(f'Ошибка чтения {args.file}: {exc}')
+        print(f'Error reading {args.file}: {exc}')
         return 1
 
 

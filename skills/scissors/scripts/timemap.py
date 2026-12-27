@@ -36,23 +36,23 @@ def build_map(spec, fps):
     """Return source time for every output frame (and the speed there)."""
     segments = spec.get("segments")
     if not isinstance(segments, list) or not segments:
-        raise ValueError("В ramps.json нужен непустой список segments")
+        raise ValueError("ramps.json must contain a nonempty segments list")
     t_src, out = float(spec.get("src_start", 0.0)), []
     if t_src < 0:
-        raise ValueError("src_start не может быть отрицательным")
+        raise ValueError("src_start cannot be negative")
     sub = 8  # integration sub-steps per frame
     for seg in segments:
         if not isinstance(seg, dict) or not isinstance(seg.get("speed"), list) or len(seg["speed"]) != 2:
-            raise ValueError("Сегмент должен содержать dur и speed: [начало, конец]")
+            raise ValueError("Each segment must contain dur and speed: [start, end]")
         dur = float(seg.get("dur", 0))
         if dur <= 0:
-            raise ValueError("dur сегмента должен быть положительным")
+            raise ValueError("Segment dur must be positive")
         s0, s1 = map(float, seg["speed"])
         if s0 < 0 or s1 < 0:
-            raise ValueError("Скорость не может быть отрицательной")
+            raise ValueError("Speed cannot be negative")
         name = seg.get("ease", "inout")
         if name not in EASE:
-            raise ValueError(f"Неизвестный ease {name!r}; доступны: {', '.join(EASE)}")
+            raise ValueError(f"Unknown ease {name!r}. Available options: {', '.join(EASE)}")
         ease = EASE[name]
         n = max(1, int(round(dur * fps)))
         for i in range(n):
@@ -68,10 +68,10 @@ def read_frames(src, w, h, fps_src):
                         f"fps={fps_src},scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}",
                         "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
     if not p or len(p) % (w * h * 3):
-        raise ValueError("ffmpeg не вернул целые кадры источника")
+        raise ValueError("ffmpeg returned incomplete source frames")
     frames = np.frombuffer(p, np.uint8).reshape(-1, h, w, 3)
     if not len(frames):
-        raise ValueError("В источнике нет кадров")
+        raise ValueError("The source contains no frames")
     return frames
 
 
@@ -86,17 +86,17 @@ def main():
     ap.add_argument("--blend", type=int, default=3)
     a = ap.parse_args()
     if not a.src.is_file():
-        ap.error(f"Источник не найден: {a.src}")
+        ap.error(f"Source not found: {a.src}")
     if not a.ramps.is_file():
-        ap.error(f"Файл рамп не найден: {a.ramps}")
+        ap.error(f"Ramp file not found: {a.ramps}")
     if a.fps <= 0 or a.src_fps <= 0 or a.blend < 1:
-        ap.error("fps и src-fps должны быть положительными, blend >= 1")
+        ap.error("fps and src-fps must be positive and blend must be >= 1")
     try:
         w, h = map(int, a.size.lower().split("x"))
         if w <= 0 or h <= 0:
             raise ValueError
     except ValueError:
-        ap.error("--size нужен в формате ШИРИНАxВЫСОТА, например 1080x1920")
+        ap.error("Use WIDTHxHEIGHT for --size, for example 1080x1920")
     spec = json.loads(a.ramps.read_text(encoding="utf-8-sig"))
     try:
         tmap = build_map(spec, a.fps)
@@ -128,7 +128,7 @@ def main():
     err = enc.stderr.read().decode("utf-8", "replace") if enc.stderr else ""
     code = enc.wait()
     if code:
-        raise SystemExit(f"ffmpeg завершился с ошибкой: {err.strip()[-400:]}")
+        raise SystemExit(f"ffmpeg failed: {err.strip()[-400:]}")
     print(f"{len(tmap)} frames ({len(tmap) / a.fps:.2f}s), source used {tmap[0][0]:.2f}-{tmap[-1][0]:.2f}s -> {a.out}")
 
 

@@ -18,9 +18,9 @@ Default for standard cards: **1200×1600 (3:4)**, PNG under 10 MB (`build.py --j
 
 ## Main image and infographics
 
-- **WB**: the official help says «Лучше, чтобы на главном фото было минимум инфографики, а плашки были нейтрального цвета»; acid colours, multi-coloured badges and text covering the product lower the card rating; the product must be fully visible on a clean neutral background, without packaging. *Guide claims (2026)*: infographics are tolerated but lower ranking, some guides write "infographics only from slide 2", some write "text on the cover is banned" — WB has not confirmed a ban, but every source agrees on the direction. **Safe build: slot 1 = clean cover.** Mark every text and plaque block with `data-layer="info"` and run `build.py --cover` — it writes `card.cover.png` (product + background only); the rich infographics go on slides 2+.
+- **WB**: the official help says (translated) “Keep infographics on the main photo to a minimum and use neutral colours for badges.” Acid colours, multi-coloured badges and text covering the product lower the card rating; the product must be fully visible on a clean neutral background, without packaging. *Guide claims (2026)*: infographics are tolerated but lower ranking, some guides write "infographics only from slide 2", some write "text on the cover is banned" — WB has not confirmed a ban, but every source agrees on the direction. **Safe build: slot 1 = clean cover.** Mark every text and plaque block with `data-layer="info"` and run `build.py --cover` — it writes `card.cover.png` (product + background only); the rich infographics go on slides 2+.
 - **Ozon**: the cited help allows infographics about characteristics, benefits or advantages on standard main and additional photos. These are content types, not three mandatory panels. Exceptions: **Ozon Fresh** (1:1, product in packaging, clean light background, no added text or infographics) and **Ozon Select** (main photo without infographics). Leave room for Ozon's badges and icons. For a restrained standard main, use the product, a short name and up to three confirmed facts. Save detailed explanations for slides 2+.
-- **Yandex Market**: the main photo shows the product at **≥ 2/3 of the frame** on a white or transparent background; infographics belong to additional images — «Можно использовать не просто фото, а инфографику, если она наглядна и раскрывает все особенности товара». People or animals are allowed only if they are on the item or using it; a brand logo is fine, a store or marketplace logo is not.
+- **Yandex Market**: the main photo shows the product at **≥ 2/3 of the frame** on a white or transparent background; infographics belong to additional images — (translated) “You can use an infographic in place of a simple photo if it is clear and shows all the product’s features.” People or animals are allowed only if they are on the item or using it; a brand logo is fine, a store or marketplace logo is not.
 
 If exactly **one main image** must work on all three standard marketplaces, choose a centered clean white shot with ample product coverage. If both roles are requested, build `card.png` for the standard Ozon main or a secondary slide and run `--cover` separately for `card.cover.png`. Check the clean composition independently: hiding text alone will not fix a dark stage, off-center crop, missing packaging or wrong aspect ratio. A Fresh main needs its own square, packaged shot. The `--market` flag changes audit zones, not the layout, size or category rules.
 
@@ -52,11 +52,13 @@ Mobile first: the cover is judged in a 200–250 px tile in 1–2 seconds. The 2
 
 Use this as a conservative manual checklist, not a prediction of automatic rejection. `build.py` catches common wording patterns (`banned-text`) in DOM text; it cannot verify product claims, logos, QR codes, graphics, or text inside photos. Keep `data-audit="text-ok"` limited to a genuine quoted span such as a book title.
 
+Check for these categories, including the Russian terms shown in parentheses.
+
 Prices and discounts (`₽`, `руб.`, «скидка», «распродажа», «акция», «цена», `−40%`), promo words and urgency («только сегодня», «успей», «последние штуки»), superlatives (хит, лучший, топ, идеальный, лидер продаж, №1, бестселлер, самый), «оригинал», «аналог / подобный / заменяющий», contacts, links, social media, QR codes, delivery and return terms, calls to action (купите, закажите, звоните, переходите, оставьте отзыв), rewards for reviews, watermarks, store or marketplace logos, imitation of marketplace interface elements, other sellers' photos, «sold out / coming soon» captions, competitor comparisons, obscene words and 18+ content (except a product that is itself 18+). A brand logo is fine on Yandex Market; on WB slot 1 leave even the brand logo out of the cover — wrap it in `data-layer="info"` too.
 
 ## Fines and moderation (2026)
 
-- **WB**: the official «Перечень штрафов по оферте» (effective 01.10.2026) has **no fine line for marketing text or infographics on a product photo**. The «25 000 ₽ за текст на фото» repeated by many 2026 guides is not in the official schedule — the 25 000 ₽ fines there are for other things (e.g. advertising third-party resources and links, prohibited goods). The real consequences of a noisy cover are ranking loss, moderation rejection and blocking; guides also mention an «оранжевая рамка» warning that asks to fix the photo.
+- **WB**: the official “Schedule of penalties under the offer agreement” (effective 01.10.2026) lists **no fine for marketing text or infographics on a product photo**. The “25,000 ₽ for text on a photo” repeated by many 2026 guides is not in the official schedule — the 25 000 ₽ fines there are for other things (e.g. advertising third-party resources and links, prohibited goods). The real consequences of a noisy cover are ranking loss, moderation rejection and blocking; guides also mention an “orange border” warning that asks to fix the photo.
 - **Ozon**: no monetary fine documented — moderation rejects the image; Ozon Fresh and Select have their own rules above.
 - **Yandex Market**: moderation rejection; the wording list is in the help.
 
@@ -67,7 +69,7 @@ The catalogue draws its own elements on top of the picture. Ozon's official 3:4 
 | Zone | Where | What lands there |
 |---|---|---|
 | heart | top right: x ≥ 77% of the width, y ≤ 16% of the height | favourites icon |
-| bottom band | full width, y ≥ 81% of the height (below y ≈ 1290 on a 1600 px card) | price and promo badges («Распродажа», «−40%»), discount badge, round cart button |
+| bottom band | full width, y ≥ 81% of the height (below y ≈ 1290 on a 1600 px card) | price and promo badges (“Sale”, «−40%»), discount badge, round cart button |
 | WB top strip | full width, top ~13% (eyeballed from the photo editor illustration) | promo marks during promotions |
 
 `build.py` warns when text sits in these zones. The headline, the hero number and the product's face never go there. **The bottom band stays free of text and infographics**: Ozon draws its promo badges across it and the cart button sits in the corner; the product photo, its shadow and the background may run into it — facts, chips, tags and bars never. `data-audit="overlay-ok"` exists only as an escape hatch for a deliberate decorative exception, not for facts.
@@ -88,17 +90,17 @@ Treat the polygon as an extra placement guide, not a measured platform requireme
 ## Sources
 
 Official, read 2026-12-20 / 2026-12-21:
-- WB, «Фото товаров: правила, рекомендации и частые ошибки» (A-124, updated 28.08.2026): https://seller.wildberries.ru/instructions/ru/ru/material/item-photo-rules-recommendations-and-common-mistakes
-- WB, «Как создать карточку товара» (updated 15.10.2026): https://seller.wildberries.ru/instructions/ru/ru/material/how-to-create-card
-- WB, «Перечень штрафов по оферте» (effective 01.10.2026): https://static-basket-02.wb.ru/vol20/portal/education/instruction/Perechen_shtrafov_po_oferte.pdf
-- Ozon, «Фото и видео товара» (as of 24.10.2026): https://seller-edu.ozon.ru/work-with-goods/trebovaniya-k-kartochkam-tovarov/media/foto-i-video-tovara
+- WB, “Product photos — rules, recommendations and common mistakes” (A-124, updated 28.08.2026): https://seller.wildberries.ru/instructions/ru/ru/material/item-photo-rules-recommendations-and-common-mistakes
+- WB, “How to create a product listing” (updated 15.10.2026): https://seller.wildberries.ru/instructions/ru/ru/material/how-to-create-card
+- WB, “Schedule of penalties under the offer agreement” (effective 01.10.2026): https://static-basket-02.wb.ru/vol20/portal/education/instruction/Perechen_shtrafov_po_oferte.pdf
+- Ozon, “Product photos and videos” (as of 24.10.2026): https://seller-edu.ozon.ru/work-with-goods/trebovaniya-k-kartochkam-tovarov/media/foto-i-video-tovara
 - Ozon, Image requirements (Global help): https://global-help.ozon.com/products/requirements/media/image-requirements
-- Ozon, переход на фото 3:4: https://seller.ozon.ru/media/boost/glavnoe-o-perehode-na-foto-3-4-v-kartochkah-otvechaem-na-populyarnye-voprosy-prodavcov
+- Ozon, switching to 3:4 photos: https://seller.ozon.ru/media/boost/glavnoe-o-perehode-na-foto-3-4-v-kartochkah-otvechaem-na-populyarnye-voprosy-prodavcov
 - Ozon, 3:4 overlay template: https://cdn.ozone.ru/s3/ozon-disk-api/Seller-edu/images/work-with-goods/trebovaniya-k-kartochkam-tovarov/foto-i-video/odezhda-obuv-aksessuary_1693911190.png
 - Yandex Market, image requirements (revision r22757477): https://yandex.ru/support/marketplace/ru/assortment/create/main-fields/images
 
 2026 seller guides — *guide claims* only:
-- ContentPRO, «Требования к фото на Wildberries и Ozon в 2026»: https://contentpro.cloud/blog/trebovaniya-k-foto-wildberries-i-ozon-2026
-- Pixsora, «Фотоворонка карточки товара»: https://pixsora.ru/blog/photo-funnel-slides-product-card
-- Pixsora, «Требования к фото Wildberries 2026»: https://pixsora.ru/blog/wildberries-photo-requirements-2026
-- Clyovo, «Требования Ozon к фото и инфографике» (24.10.2026): https://clyovo.ru/blog/trebovaniya-ozon-k-foto-i-infografike
+- ContentPRO, “Wildberries and Ozon photo requirements in 2026”: https://contentpro.cloud/blog/trebovaniya-k-foto-wildberries-i-ozon-2026
+- Pixsora, “The product listing photo funnel”: https://pixsora.ru/blog/photo-funnel-slides-product-card
+- Pixsora, “Wildberries photo requirements for 2026”: https://pixsora.ru/blog/wildberries-photo-requirements-2026
+- Clyovo, “Ozon requirements for photos and infographics” (24.10.2026): https://clyovo.ru/blog/trebovaniya-ozon-k-foto-i-infografike

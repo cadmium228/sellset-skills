@@ -1,140 +1,140 @@
-# Конструкции хука и развития
+# Patterns for hooks and development
 
-Выбирай конструкцию по материалу, а не по модному шаблону. Формулировки ниже — схемы мысли, не текст для механического копирования. Сохраняй конкретику темы и голос автора. Полные заполненные примеры — в `references/examples.md`.
+Choose a structure that fits the material, not a trendy template. The lines below are ways to frame an idea, not copy to reproduce word for word. Keep the topic's specific details and the creator's voice. See `references/examples.md` for complete worked examples.
 
-## Как выбрать конструкцию
+## How to choose a structure
 
-| Что есть у автора | Подходящие ходы |
+| What the creator has | Suitable patterns |
 |---|---|
-| Готовый результат и процесс | 1, 9, 11 |
-| Типичная ошибка или вредный совет | 2, 7 |
-| Спорный вопрос, сравнение, эксперимент | 3, 7, 11 |
-| Объяснение механизма или устройства | 4 |
-| Личная история, кейс, документальный сюжет | 5, 10 |
-| Визуальный навык, эффект, ремесло, спорт, музыка | 6, 9 |
-| Полезный список или подборка | 8 |
-| Шутка, сценка, наблюдение о жизни | 12 |
-| Продукт или инструмент, который нужно честно показать | 11 |
+| A finished result and the process behind it | 1, 9, 11 |
+| A common mistake or harmful advice | 2, 7 |
+| A disputed question, comparison, or experiment | 3, 7, 11 |
+| An explanation of a mechanism or how something is built | 4 |
+| A personal story, case study, or documentary subject | 5, 10 |
+| A visual skill, effect, craft, sport, or music | 6, 9 |
+| A useful list or roundup | 8 |
+| A joke, sketch, or observation about everyday life | 12 |
+| A product or tool that needs an honest demonstration | 11 |
 
-Можно комбинировать ходы: например, начать с результата (1), показать ошибку (2) и закрыть проверкой. Главное — не смешивать несколько главных вопросов в одном ролике.
+You can combine patterns. For example, open with the result (1), show a mistake (2), and close with a test. The key is to avoid giving one video several competing main questions.
 
-## 1. Результат → способ → повторный результат
+## 1. Result → method → result revisited
 
-**Подходит:** туториал, творческий процесс, настройка, ремонт, приготовление.
+**Best for:** tutorials, creative processes, setup, repairs, cooking.
 
-- **Первый кадр:** готовый результат или сравнение «до / после» в одинаковых условиях.
-- **Реплика:** «Вот [конкретный результат]. Решающий шаг — [неожиданно простое или неочевидное действие]».
-- **Развитие:** покажи только шаги, без которых результат не получится. Сначала решающий, затем необходимый контекст.
-- **Расплата:** повтори результат после демонстрации и назови условие, при котором способ работает.
-- **Ошибка:** показать красивый финал, а затем заменить процесс продающим рассказом о себе.
+- **First frame:** The finished result or a “before and after” comparison under identical conditions.
+- **Opening line:** “Here's [specific result]. The key step is [a surprisingly simple or unexpected action].”
+- **Development:** Show only the steps essential to the result. Start with the decisive step, then give the necessary context.
+- **Payoff:** Show the result again after the demonstration and state the condition under which the method works.
+- **Pitfall:** Showing a beautiful finished result, then replacing the process with a sales pitch about yourself.
 
-## 2. Ошибка → последствие → исправление → проверка
+## 2. Mistake → consequence → fix → check
 
-**Подходит:** обзор, обучение, безопасность, программное обеспечение, бытовые советы.
+**Best for:** reviews, instruction, safety, software, household tips.
 
-- **Первый кадр:** сама ошибка или её видимое последствие, а не предупреждающая плашка.
-- **Реплика:** «Если [наблюдаемый признак], проблема обычно в [проверяемая причина]».
-- **Развитие:** воспроизведи причину, измени одну переменную, покажи проверку.
-- **Расплата:** зритель может распознать проблему и понимает, что делать.
-- **Ошибка:** пугать редким или выдуманным последствием. Если причин несколько, не выдавай одну за универсальную.
+- **First frame:** The mistake itself or its visible consequence, not a warning banner.
+- **Opening line:** “If [observable symptom], the problem is usually [verifiable cause].”
+- **Development:** Recreate the cause, change one variable, and show how to check the result.
+- **Payoff:** The viewer can recognize the problem and knows what to do.
+- **Pitfall:** Scaring people with a rare or made-up consequence. If several causes are possible, do not present one as universal.
 
-## 3. Вопрос → предсказание → опыт → ответ
+## 3. Question → prediction → experiment → answer
 
-**Подходит:** научное объяснение, сравнение продуктов, проверка мифа.
+**Best for:** science explainers, product comparisons, myth testing.
 
-- **Первый кадр:** два сопоставимых исхода или эксперимент уже в действии.
-- **Реплика:** «Что изменится, если [одна переменная]? Проверяем на [конкретный объект]».
-- **Развитие:** коротко зафиксируй условия, дай зрителю предсказать, затем покажи наблюдение.
-- **Расплата:** ответь на исходный вопрос и назови ограничение опыта.
-- **Ошибка:** подгонять условия под заранее желаемый вывод или называть один опыт статистическим исследованием.
+- **First frame:** Two comparable outcomes or an experiment already underway.
+- **Opening line:** “What changes if [one variable changes]? Let's test it on [specific object].”
+- **Development:** Briefly establish the conditions, give viewers a chance to predict the outcome, then show what you observed.
+- **Payoff:** Answer the original question and name a limitation of the experiment.
+- **Pitfall:** Rigging the conditions to get the desired conclusion or calling a single experiment a statistical study.
 
-## 4. Знакомое явление → скрытый механизм → новый взгляд
+## 4. Familiar phenomenon → hidden mechanism → new perspective
 
-**Подходит:** объясняющая анимация, устройство объекта, игровой мир, экономика, технологии.
+**Best for:** animated explainers, how an object works, game worlds, economics, technology.
 
-- **Первый кадр:** знакомый объект с уже видимым необычным изменением.
-- **Реплика:** «[Знакомое явление] происходит не из-за [ожидаемая причина], а из-за [точный механизм]» — только если это подтверждено.
-- **Развитие:** разбери объект или процесс на две–три причинно связанные стадии. Каждая стадия объясняет следующую.
-- **Расплата:** вернись к исходному объекту; теперь зритель видит в нём механизм.
-- **Ошибка:** делать ложную контринтуицию ради хука. Если привычное объяснение верно, углубляй его, а не отрицай.
+- **First frame:** A familiar object already showing an unusual change.
+- **Opening line:** “[Familiar phenomenon] happens because of [precise mechanism], not [expected cause].” Use this only if the explanation is verified.
+- **Development:** Break the object or process down into two or three stages linked by cause and effect. Each stage explains the next.
+- **Payoff:** Return to the original object. The viewer can now see the mechanism at work.
+- **Pitfall:** Inventing a counterintuitive twist for the hook. If the familiar explanation is right, explore it in more depth rather than denying it.
 
-## 5. Конфликт → выбор → последствие
+## 5. Conflict → choice → consequence
 
-**Подходит:** история, кейс, документальный сюжет, личный опыт.
+**Best for:** stories, case studies, documentary pieces, personal experiences.
 
-- **Первый кадр:** момент с реальным выбором или ставкой, не длинная экспозиция.
-- **Реплика:** «[Герой] мог [вариант А] или [вариант Б], но [конкретное ограничение]».
-- **Развитие:** дай минимальный контекст для понимания ставки, затем покажи выбор и его следствие.
-- **Расплата:** чем закончился выбор и что изменилось.
-- **Ошибка:** выдумывать внутренние мотивы реального человека или скрывать исход, уже обещанный заголовком.
+- **First frame:** A moment with a genuine choice or real stakes, not a long setup.
+- **Opening line:** “[Character] could have [option A] or [option B], but [specific constraint].”
+- **Development:** Give just enough context to understand the stakes, then show the choice and its consequence.
+- **Payoff:** Show how the choice turned out and what changed.
+- **Pitfall:** Inventing a real person's private motives or withholding an outcome already promised by the title.
 
-## 6. Демонстрация → разбор детали → практический вывод
+## 6. Demonstration → detail breakdown → practical takeaway
 
-**Подходит:** визуальный эффект, дизайн, монтаж, спорт, музыка, ремесло.
+**Best for:** visual effects, design, editing, sports, music, crafts.
 
-- **Первый кадр:** законченное движение или эффект целиком.
-- **Реплика:** «Здесь работает не [декоративная деталь], а [основной принцип]» — при наличии доказательства.
-- **Развитие:** повтори демонстрацию с одним выделенным изменением. Сравнивай на одинаковом масштабе и скорости.
-- **Расплата:** покажи, как зрителю повторить или распознать принцип.
-- **Ошибка:** разбирать десять эффектов, когда вывод зависит только от одного.
+- **First frame:** The entire movement or finished effect.
+- **Opening line:** “What makes this work isn't [decorative detail]. It's [underlying principle].” Use this when you have evidence.
+- **Development:** Repeat the demonstration, highlighting one change. Compare at the same scale and speed.
+- **Payoff:** Show viewers how to apply the principle themselves or recognize it in action.
+- **Pitfall:** Breaking down ten effects when the takeaway depends on just one.
 
-## 7. Миф → проверка → уточнение
+## 7. Myth → test → qualification
 
-**Подходит:** популярный совет, спорная методика, бытовое убеждение, обучение.
+**Best for:** popular advice, disputed methods, everyday beliefs, instruction.
 
-- **Первый кадр:** спорное действие или его неожиданный результат в руках у автора.
-- **Реплика:** «[Совет] считают обязательным. Проверяю, что будет без него на [конкретном случае]».
-- **Развитие:** покажи исходное утверждение, затем честный опыт с одной изменённой переменной.
-- **Расплата:** где совет работает, где нет и при каких условиях. Не подменяй «иногда» громким «никогда».
-- **Ошибка:** опровергать то, что никто не утверждал, или выбирать заведомо провальный опыт ради эффектного вывода.
+- **First frame:** The creator performing the disputed action or holding the unexpected result.
+- **Opening line:** “People say [advice] is essential. I'm testing what happens without it in [specific case].”
+- **Development:** Show the original claim, then run a fair test with one variable changed.
+- **Payoff:** Explain where the advice works, where it does not, and under what conditions. Do not turn “sometimes” into a dramatic “never.”
+- **Pitfall:** Refuting something nobody claimed or picking a test designed to fail for the sake of a dramatic conclusion.
 
-## 8. Список → главное → применение
+## 8. List → key point → application
 
-**Подходит:** подборка ошибок, приёмов, инструментов, шагов.
+**Best for:** roundups of mistakes, techniques, tools, or steps.
 
-- **Первый кадр:** самый сильный пункт списка или наглядный результат первого совета.
-- **Реплика:** «[N] ошибок в [тема]. Первая ломает всё остальное».
-- **Развитие:** каждый следующий пункт добавляет новый случай, а не пересказывает первый. Порядок — по силе или по логике процесса.
-- **Расплата:** один главный вывод, который связывает пункты, или готовое действие.
-- **Если сильный пункт последний:** покажи его видимый результат или сильный фрагмент раньше, но полное объяснение и расплату оставь на конец. Не выдавай весь ответ в первом кадре и не прячь главное до финала без причины.
-- **Ошибка:** «топ-10» ради длины, где пункты 4–10 не отличаются от первых. Если пунктов два — так и скажи.
+- **First frame:** The strongest item on the list or a clear visual result of the first tip.
+- **Opening line:** “[N] mistakes in [topic]. The first one ruins everything else.”
+- **Development:** Each item adds a new case rather than rephrasing the first. Order items by impact or by the logic of the process.
+- **Payoff:** One main takeaway that ties the items together or an action viewers can take immediately.
+- **If the strongest item comes last:** Show its visible result or a compelling excerpt earlier, but save the full explanation and payoff for the end. Do not give away the whole answer in the first frame or hide the main point until the end without a reason.
+- **Pitfall:** Padding the runtime with a “top 10” where items 4–10 are no different from the first few. If there are two items, say so.
 
-## 9. До / после → процесс → условия
+## 9. Before and after → process → conditions
 
-**Подходит:** преображение, ремонт, дизайн, уборка, внешний вид, реставрация.
+**Best for:** transformations, repairs, design, cleaning, appearance, restoration.
 
-- **Первый кадр:** два состояния рядом в одинаковом кадре, свете и масштабе.
-- **Реплика:** «Было так, стало так. Изменил [одна ключевая вещь]».
-- **Развитие:** покажи процесс коротко, выделяя только моменты, где состояние реально меняется.
-- **Расплата:** повторное сравнение и честное условие: сколько времени, что понадобилось, что не сработает.
-- **Ошибка:** показывать «до» и «после» в разных условиях, чтобы разница выглядела больше, чем есть.
+- **First frame:** Both states side by side with identical framing, lighting, and scale.
+- **Opening line:** “Here's the before. Here's the after. I changed [one key thing].”
+- **Development:** Show the process briefly, highlighting only the moments when the state actually changes.
+- **Payoff:** Repeat the comparison and be honest about the conditions: how long it took, what you needed, and what will not work.
+- **Pitfall:** Showing the “before” and “after” shots under different conditions to exaggerate the difference.
 
-## 10. Путь → поворот → результат
+## 10. Journey → turning point → result
 
-**Подходит:** мини-документалка, влог о проекте, дневник эксперимента, личный кейс.
+**Best for:** mini-documentaries, project vlogs, experiment diaries, personal case studies.
 
-- **Первый кадр:** момент поворота или напряжённая точка пути, а не дорожная заставка.
-- **Реплика:** «[Цель] казалась простой, пока [конкретное препятствие]».
-- **Развитие:** одна–две ключевые точки пути: что попробовал, что не вышло, что изменил.
-- **Расплата:** чем всё закончилось и что автор понял или измерил.
-- **Ошибка:** перечислять хронологию событий без ставки и пропускать неприятные детали, которые делают историю правдоподобной.
+- **First frame:** The turning point or a tense moment along the way, not an opening shot of the road.
+- **Opening line:** “[Goal] seemed simple until [specific obstacle].”
+- **Development:** Cover one or two key moments in the journey: what you tried, what failed, and what you changed.
+- **Payoff:** Explain how it ended and what the creator learned or measured.
+- **Pitfall:** Listing events in chronological order without stakes and skipping the uncomfortable details that make the story believable.
 
-## 11. Продукт → задача → демонстрация → ограничение
+## 11. Product → task → demonstration → limitation
 
-**Подходит:** обзор инструмента, честный тест, сравнение, распаковка с пользой.
+**Best for:** tool reviews, honest tests, comparisons, useful unboxings.
 
-- **Первый кадр:** продукт уже решает задачу в реальном действии или показывает результат.
-- **Реплика:** «Мне нужно [конкретная задача]. Проверяю, справится ли [продукт] без [обычное условие]».
-- **Развитие:** одна задача — одно действие — наблюдаемый результат. Сравнение с альтернативой только там, где оно что-то решает.
-- **Расплата:** кому подходит, кому нет и при каком ограничении. Если это реклама или партнёрство, обозначь честно.
-- **Ошибка:** прятать недостатки, придумывать функции интерфейса или подменять опыт чтением характеристик.
+- **First frame:** The product already performing a real task or showing the result.
+- **Opening line:** “I need to [specific task]. I'm testing whether [product] can do it without [usual condition].”
+- **Development:** One task, one action, one observable result. Compare with an alternative only when the comparison makes a difference to the decision.
+- **Payoff:** Explain who it suits, who it does not suit, and what limits its use. Disclose any advertising or partnership honestly.
+- **Pitfall:** Hiding flaws, inventing interface features, or reading out specifications instead of testing the product.
 
-## 12. Сцена → эскалация → панчлайн
+## 12. Scene → escalation → punchline
 
-**Подходит:** скетч, юмор, сатира, узнаваемая бытовая ситуация.
+**Best for:** sketches, comedy, satire, familiar everyday situations.
 
-- **Первый кадр:** персонаж в узнаваемой ситуации с видимым напряжением или абсурдом.
-- **Реплика:** обыденная фраза с конкретным поводом для смеха или несостыковкой.
-- **Развитие:** одна–две ступени эскалации: ситуация повторяется с новым смещением или ценой.
-- **Расплата:** панчлайн, который закрывает setup. Не объясняй шутку после.
-- **Ошибка:** длинная предыстория, объяснение правил сцены словами или финальная мораль вместо панчлайна. Для вымысла не нужны фальшивые источники и «доказательства».
+- **First frame:** A character in a recognizable situation with visible tension or absurdity.
+- **Opening line:** An ordinary remark with a specific comic detail or mismatch.
+- **Development:** Escalate once or twice. The situation repeats with a new twist or a higher cost.
+- **Payoff:** A punchline that resolves the setup. Do not explain the joke afterward.
+- **Pitfall:** A long backstory, explaining the rules of the scene in words, or ending with a moral instead of a punchline. Fiction needs no fake sources or “proof.”

@@ -1,6 +1,6 @@
-# Motion-паттерны: библиотека компонентов
+# Motion patterns and component library
 
-Это фрагменты для адаптации, не обязательный стек. Если нужен `theme`, скопируй `assets/motion-theme.ts` в свободный `src/theme.ts` и сверь экспорты с используемым примером. Для кириллицы проверяй шрифт до рендера.
+Adapt these snippets as needed. If you need `theme`, copy `assets/motion-theme.ts` to `src/theme.ts` if that path is free and check the exports against your chosen example. Verify Cyrillic font support before rendering.
 All components assume `useCurrentFrame()` / `useVideoConfig()` from remotion.
 
 ## Contents
@@ -133,7 +133,7 @@ const Vignette: React.FC = () => (
 );
 ```
 
-## 8. Ken Burns — для смены фокуса, не для каждого кадра
+## 8. Ken Burns for shifts in focus
 ```tsx
 const KenBurns: React.FC<{src: string; zoomTo?: number}> = ({ src, zoomTo = 1.1 }) => {
   const frame = useCurrentFrame();
@@ -145,7 +145,7 @@ const KenBurns: React.FC<{src: string; zoomTo?: number}> = ({ src, zoomTo = 1.1 
     objectFit: "cover", transform: `scale(${scale}) translateX(${pan}px)` }}/>;
 };
 ```
-Выбирай направление по точке внимания, а не чередованием по шаблону. Для маски карточки подойдут:
+Choose the direction that guides the viewer’s attention. Avoid alternating directions by default. To mask an image within a card, try the following properties.
 `borderRadius: 32, overflow: "hidden", border: "1px solid rgba(255,255,255,0.08)",
 boxShadow: "0 40px 80px -20px rgba(0,0,0,0.6)"`.
 
@@ -181,7 +181,7 @@ const exitY = interpolate(frame, [durationInFrames - 12, durationInFrames - 2],
 const exitO = interpolate(frame, [durationInFrames - 12, durationInFrames - 2],
   [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 ```
-Применяй к нужному объекту или общей обёртке сцены. Для прямого реза анимация выхода не требуется.
+Apply this to the relevant object or to the scene wrapper. A straight cut needs no exit animation.
 
 ## 12. Idle breathing (elements on screen >2s)
 ```tsx
@@ -223,11 +223,11 @@ import { Trail } from "@remotion/motion-blur";
 ```
 
 ## 16. Audio + SFX sync
-Для музыкального окна используй один `Audio` из `@remotion/media` с `staticFile('audio/music.m4a')`, если музыка не встроена в микс. Для собранных `sync.py` эффектов подключи один `SoundLayer` в корне. Не дублируй его отдельными `Audio`. Атака — на контакте; для музыкальных акцентов смотри локальные `beat_frames` и `hit_frames`, не сетку из среднего BPM (`beat-sync.md`).
+For a section with music, use one `Audio` from `@remotion/media` with `staticFile('audio/music.m4a')` unless the mix already includes the music. For effects assembled with `sync.py`, add one `SoundLayer` at the root. Do not duplicate the effects with separate `Audio` elements. Align the attack with contact. For musical accents, use local `beat_frames` and `hit_frames` and avoid relying on a grid based on average BPM (`beat-sync.md`).
 
 ## 17. Word-synced captions over footage
 
-Сначала сверь речь и интервалы по `captions.md`. Для уже проверенных групп `pages` с границами `startMs`, `endMs` от нуля финальной речи на общем таймлайне дополнительные пакеты не нужны. В корневой композиции:
+Check speech and timing against `captions.md` first. If the `pages` groups are already verified and their `startMs` and `endMs` are measured from the start of the final speech track on the shared timeline, no additional packages are needed. Use the following in the root composition.
 
 ```tsx
 const {fps} = useVideoConfig();
@@ -237,4 +237,4 @@ const page = pages.find(p => at(p.startMs) <= frame && frame < at(p.endMs));
 return page ? <div style={captionStyle}>{page.text}</div> : null;
 ```
 
-Проверь, что после округления не осталось нулевых интервалов. Внутри `Sequence` учитывай локальный кадр. Подсветка активного слова возможна только с реальными пословными метками. `@remotion/captions` и `@remotion/install-whisper-cpp` — опциональные зависимости, не часть стандартного шаблона.
+Check for zero-length intervals after rounding. Inside `Sequence`, use the local frame number. Highlight the active word only if you have real word-level timestamps. `@remotion/captions` and `@remotion/install-whisper-cpp` are optional dependencies outside the standard template.

@@ -1,26 +1,26 @@
-# FFmpeg: подготовка, сборка и экспорт
+# Preparing, assembling, and exporting video with FFmpeg
 
-Скрипты `scripts/probe.py`, `scripts/frames.py`, `scripts/export.py` лежат в `scissors/scripts/`; запускай их с `python -I -X utf8 "$S/scripts/<имя>.py"`.
+Find `scripts/probe.py`, `scripts/frames.py`, and `scripts/export.py` in `scissors/scripts/`. Run each with `python -I -X utf8 "$S/scripts/<name>.py"`.
 
-- `probe.py IN...` — размер, приблизительный fps, поворот, признаки HDR, длительность, звук. Встроенная обложка с флагом `attached_pic` не считается видеорядом. При `duration unknown` не подставляй ноль. Скрипт обходит весь список и возвращает код 1, если хотя бы один файл не удалось разобрать. `ERROR` — не «немое видео».
-- `export.py IN OUT --preset instagram|tiktok|shorts|youtube|master|preview` — перекодирование; ограничения в §3.
-- `frames.py IN OUTDIR (--times 0.5,3,7.2 | --every 1 | --cuts) [--sheet]` — дополнительные кадры для отбора. Не повторяй лист `review.py` без причины.
+- `probe.py IN...` reports dimensions, approximate fps, rotation, HDR indicators, duration, and audio. Embedded artwork flagged `attached_pic` does not count as video footage. Preserve `duration unknown` as unknown. The script processes the entire list and returns exit code 1 if it cannot parse any of the files. An `ERROR` indicates a probe failure and tells you nothing about whether the video has sound.
+- `export.py IN OUT --preset instagram|tiktok|shorts|youtube|master|preview` transcodes the input. See §3 for limitations.
+- `frames.py IN OUTDIR (--times 0.5,3,7.2 | --every 1 | --cuts) [--sheet]` extracts additional frames for selection. Avoid duplicating the `review.py` contact sheet without a reason.
 
-## 1. Probe and normalise first
+## 1. Probe and normalize first
 
-Phone footage traps:
-- **Rotation**: iPhone stores landscape pixels + a rotation flag. ffmpeg auto-rotates on decode (`-noautorotate` disables). OpenCV `VideoCapture` may **not** — check `frame.shape` and rotate yourself.
-- **FPS и VFR**: сохрани частоту существующего монтажа или основной съёмки, в том числе `30000/1001`. Разница `r_frame_rate` и `avg_frame_rate` в `probe.py` — сигнал, не диагноз. При сомнении проверь интервалы показа (`ffprobe -v error -select_streams v:0 -show_frames -show_entries frame=best_effort_timestamp_time -of csv=p=0 IN.mov` на нужном диапазоне). У VFR режь по временным меткам, не по `номер / средний fps`. Для покадровой сборки выбери общую CFR по задаче, один раз согласуй с ней рабочие копии и финальный конформ, например `-vf fps=30000/1001`. Сверь длительность, синхрон и равномерность движения. [FFmpeg](https://ffmpeg.org/ffmpeg.html#Video-Options) может добавлять или отбрасывать кадры при смене частоты; это не новые фазы движения.
-- **HDR**: `color_transfer=arib-std-b67` (HLG) or `smpte2084` (PQ). Untouched, it looks washed out/grey in SDR. Tone-map:
+Watch for these issues in phone footage.
+- **Rotation** — iPhones store landscape pixels with a rotation flag. FFmpeg auto-rotates on decode unless you set `-noautorotate`. OpenCV `VideoCapture` may skip rotation. Check `frame.shape` and rotate manually if needed.
+- **FPS and VFR** — Preserve the frame rate of the existing edit or primary footage, including rates like `30000/1001`. A mismatch between `r_frame_rate` and `avg_frame_rate` in `probe.py` warrants investigation but does not prove variable frame rate. If in doubt, check presentation intervals over the relevant range with `ffprobe -v error -select_streams v:0 -show_frames -show_entries frame=best_effort_timestamp_time -of csv=p=0 IN.mov`. For VFR footage, cut at timestamps and avoid estimating time from `frame number / average fps`. For frame-by-frame assembly, choose a common constant frame rate for the project and conform working copies and final footage to it once, for example with `-vf fps=30000/1001`. Verify duration, sync, and smooth motion. [FFmpeg](https://ffmpeg.org/ffmpeg.html#Video-Options) may duplicate or drop frames during conversion. Duplicates add no motion detail.
+- **HDR** — Look for `color_transfer=arib-std-b67` (HLG) or `smpte2084` (PQ). Untreated footage can look washed out or gray in SDR. Use tone mapping.
 
 ```bash
 # HDR (HLG or PQ) -> SDR Rec.709, CPU zscale path
 -vf "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
 ```
-`hable` = filmic; `mobius` keeps more saturation. If zscale is missing, use `libplacebo` (`-vf libplacebo=tonemapping=bt.2390:colorspace=bt709:color_primaries=bt709:color_trc=bt709`).
+`hable` gives a filmic look. `mobius` retains more saturation. If zscale is missing, use `libplacebo` (`-vf libplacebo=tonemapping=bt.2390:colorspace=bt709:color_primaries=bt709:color_trc=bt709`).
 
-- **Apple Log / camera log**: apply the manufacturer's Log → Rec.709 LUT first (`lut3d=AppleLog_to_Rec709.cube`), then grade.
-- **10-bit sources**: keep 10-bit through intermediates (`-pix_fmt yuv422p10le` ProRes or `yuv420p10le` x265) when grading heavily; convert to 8-bit `yuv420p` only at final export for social.
+- **Apple Log / camera log** — Apply the manufacturer's Log → Rec.709 LUT first (`lut3d=AppleLog_to_Rec709.cube`), then grade.
+- **10-bit sources** — Keep intermediates at 10 bits (`-pix_fmt yuv422p10le` ProRes or `yuv420p10le` x265) when grading heavily. Convert to 8-bit `yuv420p` only on final export for social media.
 
 ## 2. Architecture of a build script
 
@@ -34,9 +34,9 @@ edit/
   preview.mp4, final.mp4
 ```
 
-Короткий фрагмент можно собрать из оригиналов одним фильтрграфом и закодировать один раз. Для повторяемых итераций храни отбор отдельно (исходные `in/out` по `agents.md`), кешируй только неизменившиеся сегменты. Черновые прокси в финал не подставляй. При промежуточных проходах:
+For a short clip, a single filter graph can assemble the originals and encode once. For repeatable revisions, store selections separately (source `in/out` points per `agents.md`) and cache only unchanged segments. Keep draft proxies out of the final export. When using intermediate passes, follow these steps.
 
-1. Объедини обрезку, скорость, кадрирование, цвет и согласование частоты за один проход на клип. Для мастера без потерь используй, например, FFV1 с подходящей глубиной и субдискретизацией. ProRes 422 HQ и x264 CRF 10 — качественные, но не математически без потерь.
+1. Combine trimming, speed changes, cropping, color, and frame-rate conversion in one pass per clip. For a lossless master, use a codec such as FFV1 with appropriate bit depth and chroma subsampling. ProRes 422 HQ and x264 CRF 10 offer high quality with some loss.
 2. **Concat** segments with the concat demuxer and `-c copy` when no transitions are needed (all segments must share codec, resolution, fps, pix_fmt, timebase).
 3. **Overlays and text** in one final pass over the concatenated video, then encode once to the delivery spec.
 4. Audio is built separately (music + SFX + dialogue → one WAV), then muxed in the final pass.
@@ -105,21 +105,21 @@ Read source frames the same way (`-f rawvideo -pix_fmt rgb24 -`), which avoids O
 -vf "subtitles=captions.ass:fontsdir=fonts"     # ASS gives full styling control
 ```
 
-## 3. Профили экспорта
+## 3. Export profiles
 
-`export.py` — финальное кодирование одного обычного SDR-видео, не монтаж и не архив произвольных потоков. Выбери **новое имя**: внутри используется `-y`. Для конкретного проекта проверь `scripts/export.py` → `PRESETS`. Встроенные профили:
+Use `export.py` for the final encode of a single standard SDR video. It does not edit or archive arbitrary streams. Choose a **new filename** because the script uses `-y` internally. Check `PRESETS` in `scripts/export.py` for project-specific settings. The following profiles are built in.
 
-| `--preset` | Размер по умолчанию | Видео | Аудио |
+| `--preset` | Default dimensions | Video | Audio |
 |---|---|---|---|
-| `instagram` / `tiktok` | 1080×1920 | H.264 High, CRF 17, предел 25 / 20 Мбит/с | AAC 48 кГц, 320 / 256 кбит/с |
-| `shorts` / `youtube` | 1080×1920 / 3840×2160 | H.264 High, CRF 16 | AAC 48 кГц, 320 кбит/с |
-| `master` | Исходный | ProRes 422 HQ, 10 бит, контейнер MOV | PCM 24 бита, 48 кГц |
-| `preview` | 720×1280 | H.264, CRF 28, veryfast | AAC 128 кбит/с |
+| `instagram` / `tiktok` | 1080×1920 | H.264 High, CRF 17, capped at 25 / 20 Mbps | AAC 48 kHz, 320 / 256 kbps |
+| `shorts` / `youtube` | 1080×1920 / 3840×2160 | H.264 High, CRF 16 | AAC 48 kHz, 320 kbps |
+| `master` | Source | ProRes 422 HQ, 10-bit, MOV container | 24-bit PCM, 48 kHz |
+| `preview` | 720×1280 | H.264, CRF 28, veryfast | AAC 128 kbps |
 
-- `--size` делает **scale + pad**, не автоматически новую композицию. Не увеличивай Full HD до 4K ради обещания другого кодека. Например: `python -I -X utf8 "$S/scripts/export.py" out/master.mov out/web.mp4 --preset youtube --size 1920x1080`. Не используй `preview` как мастер.
-- Без `--fps` скрипт не добавляет фильтр `fps`. Для готового CFR не задавай его повторно. Для намеренной конвертации используй числовой `--fps 60` либо фильтр FFmpeg с точной дробью. [YouTube рекомендует сохранять частоту записи](https://support.google.com/youtube/answer/1722171?hl=ru), а не единственные 30/60 fps.
-- Скрипт маркирует результат BT.709, **не выполняет** преобразование HDR → SDR. Для HDR или многодорожечной сдачи настрой цвет и `-map` отдельно. Для обычного соцсетевого SDR — `yuv420p` и `+faststart`. `--loudnorm` выполняет два прохода для профилей с целью −14 LUFS, не для `preview`; включай только когда уместно. Проверь пики после кодирования.
+- `--size` applies **scale + pad**. Recompose manually when needed. Avoid upscaling Full HD to 4K in hopes of getting a different codec. A Full HD export might use `python -I -X utf8 "$S/scripts/export.py" out/master.mov out/web.mp4 --preset youtube --size 1920x1080`. Never use `preview` as a master.
+- Without `--fps`, the script skips the `fps` filter. Leave the flag off when the video already has the intended constant rate. For deliberate conversion, pass a number such as `--fps 60` or use an FFmpeg filter with an exact fraction. [YouTube recommends keeping the original recording rate](https://support.google.com/youtube/answer/1722171?hl=en), which can differ from 30 or 60 fps.
+- The script tags the output as BT.709. It **does not convert HDR to SDR**. Configure color and `-map` separately for HDR or multitrack delivery. For standard social SDR video, use `yuv420p` and `+faststart`. The `--loudnorm` option runs two passes on profiles targeting −14 LUFS and skips `preview`. Enable it only when appropriate. Check peaks after encoding.
 
-## 4. Проверка
+## 4. Verification
 
-Общий порядок — `delivery.md` §2–3. Для диагностики смен сцен: `ffmpeg -i out.mp4 -vf "select='gt(scene,0.3)',showinfo" -an -f null - 2>&1 | grep pts_time`. Детектор реагирует и на вспышки, пропускает похожие планы. Подтверждай спорные стыки по соседним кадрам и звуку.
+Follow the general procedure in `delivery.md` §§2–3. To diagnose scene changes, run `ffmpeg -i out.mp4 -vf "select='gt(scene,0.3)',showinfo" -an -f null - 2>&1 | grep pts_time`. Flashes may also trigger the detector, while cuts between similar shots can go unnoticed. Check adjacent frames and audio to confirm ambiguous cuts.

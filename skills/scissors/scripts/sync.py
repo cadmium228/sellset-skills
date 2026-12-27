@@ -12,6 +12,8 @@ import tempfile
 SKILL = Path(__file__).resolve().parents[1]
 SOUND = SKILL / 'scripts' / 'sound.py'
 TAG = 'motion-studio/sync-1'
+# Projects created before the English translation use this SoundLayer.tsx.
+PRE_TRANSLATION_SHA256 = '55d3a53682bacee8b96bc643c8f357b1e6ca18d72beab8f1fbbc1c79152f2e3c'
 
 
 def sha(path):
@@ -45,13 +47,15 @@ def sync(folder, *, check=False, recorded=False, online=False, sound=SOUND):
     plan = src / 'cues.json'
     pointer, component = src / 'sound-studio.json', src / 'SoundLayer.tsx'
     template = SKILL / 'assets' / component.name
-    raw_template = template.read_bytes()
-    legacy_template = raw_template.replace(b'scissors/scripts/sync.py', b'motion-studio/scripts/sync.py')
-    if component.exists() and component.read_bytes() not in (raw_template, legacy_template):
-        raise ValueError(f'{component.name} изменён вручную. Сохраните правки под отдельным именем.')
+    if component.exists():
+        current = component.read_bytes().replace(b'\r\n', b'\n')
+        current = current.replace(b'motion-studio/scripts/sync.py', b'scissors/scripts/sync.py')
+        expected = template.read_bytes().replace(b'\r\n', b'\n')
+        if current != expected and hashlib.sha256(current).hexdigest() != PRE_TRANSLATION_SHA256:
+            raise ValueError(f'{component.name} was edited manually. Save your changes under a different name.')
     previous = read(pointer) if pointer.exists() else {}
     if pointer.exists() and (not isinstance(previous, dict) or previous.get('generator') != TAG):
-        raise ValueError(f'Занят файл {pointer}. Он не перезаписан.')
+        raise ValueError(f'File {pointer} already exists and was left unchanged.')
     # A rerun keeps an existing strict recording policy, even without the flag.
     recorded = recorded or previous.get('recorded', False)
     signature = inputs(plan, recorded)
@@ -60,12 +64,12 @@ def sync(folder, *, check=False, recorded=False, online=False, sound=SOUND):
         report = project / previous['report']
         if (stem.is_file() and report.is_file() and sha(stem) == previous['sha256'] and
                 sha(report) == previous['report_sha256']):
-            print('Синхронизация актуальна.', stem, report, sep='\n')
+            print('Audio is up to date.', stem, report, sep='\n')
             return previous
     if check:
-        raise ValueError('Дорожка отсутствует, изменена или устарела. Запустите sync.py без --check.')
+        raise ValueError('Track is missing, modified, or out of date. Run sync.py without --check.')
     if not sound.is_file():
-        raise ValueError('Укажите --sound путь к scripts/sound.py из scissors')
+        raise ValueError('Use --sound to specify the path to scripts/sound.py in Scissors')
     versions = project / 'out' / 'sound'
     versions.mkdir(parents=True, exist_ok=True)
     # Keep source audio and attribution outside public. Only the final stem goes to Remotion.
@@ -79,20 +83,20 @@ def sync(folder, *, check=False, recorded=False, online=False, sound=SOUND):
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
         data = read(temp / 'placements.json')
         if inputs(plan, recorded) != signature:
-            raise ValueError('Проект изменился во время сборки. Перезапустите синхронизацию.')
+            raise ValueError('The project changed during the build. Run the sync again.')
         checksum = sha(temp / 'sfx.wav')
         version = versions / (signature[:12] + '-' + checksum[:12])
         if version.exists():
             for f in temp.rglob('*'):
                 if f.is_file() and sha(f) != sha(version / f.relative_to(temp)):
-                    raise ValueError(f'Локальные файлы версии {version} изменены. Сохраните их отдельно.')
+                    raise ValueError(f'Local files for version {version} have changed. Save them separately.')
         else:
             temp.rename(version)
     report = version / 'placements.json'
     stem = public / 'sfx' / (checksum[:20] + '.wav')
     stem.parent.mkdir(parents=True, exist_ok=True)
     if stem.exists() and sha(stem) != checksum:
-        raise ValueError(f'Изменена дорожка {stem}. Исходник оставлен без изменений.')
+        raise ValueError(f'Track {stem} has changed. The original file was left untouched.')
     if not stem.exists():
         with tempfile.TemporaryDirectory(dir=stem.parent) as tmp:
             staged = Path(tmp) / stem.name
@@ -109,7 +113,7 @@ def sync(folder, *, check=False, recorded=False, online=False, sound=SOUND):
         staged = Path(tmp) / pointer.name
         staged.write_text(json.dumps(track, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
         os.replace(staged, pointer)
-    print(f"Акцентов в дорожке — {len(data['cues'])}. Собранный WAV и отчёт", stem, report, sep='\n')
+    print(f"Track contains {len(data['cues'])} cues. Rendered WAV and report", stem, report, sep='\n')
     return track
 
 
@@ -124,4 +128,4 @@ if __name__ == '__main__':
     try:
         sync(args.project, check=args.check, recorded=args.recorded, online=args.online, sound=args.sound)
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
-        sys.exit('Scissors: ' + ('сборка звука не завершена' if isinstance(exc, subprocess.CalledProcessError) else str(exc)))
+        sys.exit('Scissors: ' + ('audio build failed' if isinstance(exc, subprocess.CalledProcessError) else str(exc)))

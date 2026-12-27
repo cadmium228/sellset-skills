@@ -1,4 +1,4 @@
 interface:
   display_name: "Fish Audio"
-  short_description: "Подбор голосов и озвучка с таймингами для видео и игр"
-  default_prompt: "Используй $fish-audio, чтобы подобрать голос и озвучить мой текст с таймингами JSON и субтитрами SRT."
+  short_description: "Find popular voices and generate high-quality timed speech"
+  default_prompt: "Use $fish-audio to compare popular voices for clarity and natural delivery, choose the best fit and narrate my script with JSON timings and SRT subtitles."

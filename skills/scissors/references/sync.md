@@ -1,10 +1,10 @@
-# Общий таймлайн картинки и звука
+# A shared timeline for video and audio
 
-Маркеры удобны, когда одни и те же события двигают анимацию, подписи и звук. Для одиночной вставки без сведения оставь проект без звукового слоя. Для готового монтажа с уже подключённым мастер-миксом не добавляй дублирующую дорожку.
+Use markers when the same events drive animation, labels, and sound. For a standalone insert that needs no mix, leave the sound layer out. If the finished edit already includes a master mix, avoid adding a duplicate track.
 
-## Быстрый запуск
+## Quick start
 
-В Git Bash из родительской папки создай отдельную техническую пробу. Она использует четыре акцента, три материала и локальные аудиофайлы. Blender и доступ к библиотекам звуков по сети не требуются. Зависимости Remotion берутся из штатного окружения и кэша npm при наличии.
+From the parent directory in Git Bash, create a separate demo project. It uses four sound cues, three materials, and local audio files. It requires neither Blender nor network access to sound libraries. Remotion uses dependencies from the standard environment and the npm cache when available.
 
 ```bash
 S="$HOME/.agents/skills/scissors"
@@ -16,11 +16,11 @@ npm run still -- Materials out/look.png --frame=179
 npm run render -- Materials out/materials.mp4 --codec=h264 --crf=16 --audio-codec=aac
 ```
 
-Для обычной 2D-композиции используй `project.py ./edit --flat`. Для Blender оставь прежнюю команду `project.py ./edit` или техническую сцену `--example`. Оба примера служат для проверки установки. Новую композицию строй под сюжет пользователя.
+Use `project.py ./edit --flat` for a standard 2D composition. For Blender, keep using `project.py ./edit` or run the `--example` demo scene. Both demos help verify the installation. Design a fresh composition around the user’s story.
 
-## Подключение к своему монтажу
+## Integrate sound into your edit
 
-1. В `src/timing.json` помести рядом с `fps` и `frames` объект `markers`. Для каждого имени задай целый кадр от 0 до `frames - 1`. Выбери имена по наблюдаемому событию, например `open`, `flight` и `land`. В динамическом проекте сохраняй в этот файл вычисленные глобальные кадры контактов перед сборкой. Не дублируй числа в коде и плане звука.
+1. Add a `markers` object alongside `fps` and `frames` in `src/timing.json`. Assign each name an integer frame number from 0 through `frames - 1`. Name markers after observable events such as `open`, `flight`, and `land`. In a dynamic project, write the calculated global frame numbers for contacts to this file before building. Avoid duplicating these numbers in the code or sound plan.
 
 ```json
 {
@@ -29,7 +29,7 @@ npm run render -- Materials out/materials.mp4 --codec=h264 --crf=16 --audio-code
 }
 ```
 
-2. После отбора по `sound-guide.md` вынеси в `src/cues.json` только нужные эффекты. В примере из трёх маркеров озвучен один: контакт деревянного предмета со столом. `offset_frames` задаёт смещение относительно события, `sync` — положение атаки внутри файла. `speech` задаёт интервалы речи в кадрах с исключённой правой границей и приглушает только эффекты. Поле можно опустить.
+2. Use `sound-guide.md` to select effects, then put only the ones you need in `src/cues.json`. This example gives just one of the three markers a sound, when a wooden object hits the table. `offset_frames` shifts the cue relative to the event. `sync` specifies the position of the attack within the audio file. The optional `speech` field specifies speech intervals in frames with an exclusive end and ducks only the effects.
 
 ```json
 {
@@ -41,9 +41,9 @@ npm run render -- Materials out/materials.mp4 --codec=h264 --crf=16 --audio-code
 }
 ```
 
-3. В корне проекта выполни `python -I -X utf8 "$S/scripts/sync.py" .`. Появятся файлы `src/SoundLayer.tsx`, `src/sound-studio.json` и WAV в `public/sfx`. Раздельные эффекты, `placements.json` и `CREDITS.md` лежат в `out/sound/<версия>/`. Скопируй нужную папку отчётов при передаче проекта. Если требуется строгое происхождение, выполни первый запуск с `--recorded`. Этот выбор сохраняется при повторных сборках. Выбранные звуки при первой сборке скачиваются из закреплённых источников и кешируются; `--online` нужен только для позиций FSD50K вне 20 записей по умолчанию. Если скрипт звука лежит в другом месте, передай `--sound путь/к/scripts/sound.py`.
+3. From the project root, run `python -I -X utf8 "$S/scripts/sync.py" .`. This creates `src/SoundLayer.tsx`, `src/sound-studio.json`, and a WAV in `public/sfx`. The individual effects, `placements.json`, and `CREDITS.md` go in `out/sound/<version>/`. Include the relevant report directory when handing off the project. For strict recording provenance, use `--recorded` on the first run. Subsequent builds retain this setting. The first build downloads the selected sounds from pinned sources and caches them. Only FSD50K entries beyond the 20 default recordings need `--online`. If the sound script is elsewhere, pass `--sound path/to/scripts/sound.py`.
 
-4. Подключи слой один раз рядом с другими корневыми дорожками. В этом примере локальный кадр для анимации вычисляется из глобального времени верхнего уровня. Если компонент находится внутри `Sequence`, учти смещение начала. Код рассчитан на включённую настройку TypeScript `resolveJsonModule` и установленный `@remotion/media`.
+4. Mount the layer once alongside the other root tracks. This example calculates the local animation frame from the global time at the root. Inside a `Sequence`, account for its start offset. The code assumes TypeScript’s `resolveJsonModule` is enabled and `@remotion/media` is installed.
 
 ```tsx
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
@@ -60,9 +60,9 @@ export function Edit() {
 }
 ```
 
-## Итерации и контроль
+## Revisions and checks
 
-После переноса удара поменяй только `timing.markers.land` в JSON и повтори `sync.py .`. При изменении звука, его громкости или дубля правь `cues.json`. Повторный запуск проверяет сохранённый WAV, параметры сборки и хеши внешних файлов. Готовая версия используется повторно. Прошлые WAV остаются на диске. Для экспорта отдавай нужную версию. Если изменился только цвет, текст или маркер, не задействованный в звуке, пересобирать дорожку не нужно.
+To retime the impact, edit only `timing.markers.land` in the JSON and rerun `sync.py .`. Edit `cues.json` to change the sound, its level, or the take. Each run checks the saved WAV, build settings, and external file hashes. It reuses the existing version when possible and leaves earlier WAVs on disk. Select the intended version for export. Changes to color, text, or markers unused by the audio require no stem rebuild.
 
 ```bash
 S="$HOME/.agents/skills/scissors"
@@ -74,6 +74,6 @@ STEM=$(python -I -X utf8 -c 'import json; print(json.load(open("src/sound-studio
 python -I -X utf8 "$S/scripts/review.py" out/materials-02.mp4 --expect src/timing.json --markers --placements "$REPORT" --stem "public/$STEM"
 ```
 
-С `--stem` проверка сравнивает первую аудиодорожку с WAV через нормированную взаимную корреляцию. В `*.review.json` смотри `audio_matches`. `lag_ms` показывает задержку относительно исходного WAV; `method: "cue"` — акцент найден в своём окне, `method: "stem"` — сдвиг взят из общей сверки всей дорожки (спектр декодированного микса выбеливается, поэтому тихие акценты под громкой музыкой всё равно находятся). Подтверждённый сдвиг больше половины кадра даёт ошибку. Если ни своё окно, ни общая сверка не дали уверенного пика (речь или музыка полностью заглушают акцент, рисунок повторяется, сдвиг выходит за окно ±80 мс или дорожка длиннее 5 минут), результат остаётся `inconclusive` — проверь вручную. Сопоставление проверяет сохранность расположения WAV при экспорте. Оно не определяет художественную уместность или правильность выбора контакта. Нужны NumPy, SoundFile и место для временного стерео WAV, около 23 МБ на минуту.
+With `--stem`, the review compares the first audio track with the WAV using normalized cross-correlation. Look at `audio_matches` in `*.review.json`. `lag_ms` measures delay relative to the source WAV. With `method: "cue"`, the match was found in the cue’s own window. With `method: "stem"`, the offset comes from matching the whole track. Spectral whitening of the decoded mix helps detect quiet accents under loud music. A confirmed offset greater than half a frame raises an error. If neither pass finds a confident peak, the result stays `inconclusive` and requires manual review. Possible causes include a cue completely masked by speech or music, a repeating pattern, an offset outside the ±80 ms window, or a track longer than five minutes. Matching checks whether the export preserved WAV placement. Judge the creative fit and choice of contact point separately. This check requires NumPy, SoundFile, and about 23 MB per minute for a temporary stereo WAV.
 
-Подставь имя реальной композиции вместо `Materials`. Проверка перед рендером выявляет устаревший план, отсутствующую дорожку и отличающиеся исходники. `SoundLayer` в Studio останавливает показ при изменении привязанных маркеров, fps или длины. Проверка итогового файла сверяет события с отчётом и извлекает кадры около контакта. Перед сдачей проверь воспроизведение на нормальной скорости, особенно при экспорте с закадровой речью и музыкой.
+Replace `Materials` with the actual composition name. The pre-render check detects an outdated plan, missing track, or changed sources. In Studio, `SoundLayer` stops playback if any linked marker, fps, or duration changes. The final file check compares events with the report and extracts frames around contact. Before delivery, review playback at normal speed, especially when the export includes voiceover and music.

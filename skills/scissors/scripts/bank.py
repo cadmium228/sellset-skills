@@ -59,7 +59,7 @@ def _download(url, headers, check, what):
             status, raw = _request(url, headers)
             if check(status, raw):
                 return raw
-            error = f'неожиданный ответ {status}, {len(raw)} байт'
+            error = f'unexpected response {status}, {len(raw)} bytes'
         except urllib.error.HTTPError as exc:
             error = exc
             if exc.code in (400, 401, 403, 404, 410):
@@ -68,7 +68,7 @@ def _download(url, headers, check, what):
             error = exc
         if attempt < 2:
             time.sleep(1 + attempt)
-    raise ValueError(f'Не удалось скачать {what}: {error}')
+    raise ValueError(f'Could not download {what}: {error}')
 
 
 def fetch(url, path):
@@ -77,23 +77,23 @@ def fetch(url, path):
 
 def fetch_member(url, pos, size, expanded, name, what):
     if not (0 < size <= MAX_MEMBER and 0 < expanded <= MAX_MEMBER):
-        raise ValueError('Размер записи вне диапазона SFX')
+        raise ValueError('Recording size is outside the SFX range')
     count = size + 512
     raw = _download(url, {'Range': f'bytes={pos}-{pos + count - 1}'},
                     lambda status, body: status == 206 and len(body) == count, what)
     # One local ZIP header, its filename/extra fields, and the raw deflate stream.
     if raw[:4] != b'PK\x03\x04' or struct.unpack_from('<H', raw, 8)[0] != 8:
-        raise ValueError('Неизвестный формат архива ' + what)
+        raise ValueError('Unknown archive format for ' + what)
     name_len, extra = struct.unpack_from('<HH', raw, 26)
     start = 30 + name_len + extra
     if start > 512 or raw[30:30 + name_len] != name.encode():
-        raise ValueError('Состав архива изменился: ' + what)
+        raise ValueError('Archive contents have changed: ' + what)
     try:
         data = zlib.decompressobj(-15).decompress(raw[start:start + size], expanded + 1)
     except zlib.error as exc:
-        raise ValueError('Не удалось распаковать ' + what) from exc
+        raise ValueError('Could not extract ' + what) from exc
     if len(data) != expanded:
-        raise ValueError('Неверный размер ' + what)
+        raise ValueError('Incorrect size for ' + what)
     return data
 
 
@@ -111,7 +111,7 @@ def get_bytes(entry, item):
     else:
         data = fetch(item['url'], item['path'])
     if hashlib.sha256(data).hexdigest() != sha:
-        raise ValueError('Повреждён файл ' + item['path'])
+        raise ValueError('Corrupt file: ' + item['path'])
     if not path.parent.exists():
         path.parent.mkdir(parents=True)
     fd, temp = tempfile.mkstemp(dir=path.parent, prefix='.tmp-')

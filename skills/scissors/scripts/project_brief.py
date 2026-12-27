@@ -218,9 +218,9 @@ def main() -> int:
     args = parser.parse_args()
     root = args.root.resolve()
     if not root.is_dir():
-        parser.exit(2, f'Scissors: папка проекта не найдена: {root}\n')
+        parser.exit(2, f'Scissors: project directory not found: {root}\n')
     if args.max_files <= 0 or args.readme_chars < 0:
-        parser.error('--max-files должно быть > 0, --readme-chars >= 0')
+        parser.error('Expected --max-files > 0 and --readme-chars >= 0')
     data = brief(root, args.max_files, args.readme_chars)
     payload = json.dumps(data, ensure_ascii=False, indent=2) + '\n'
     if args.out:

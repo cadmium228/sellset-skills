@@ -10,104 +10,104 @@ SR = 48000
 
 def number(x, name, low, high):
     if type(x) not in (int, float) or not low <= x <= high:
-        raise ValueError(f'{name} должен быть числом в диапазоне {low}…{high}')
+        raise ValueError(f'{name} must be a number in the range {low}…{high}')
     return x
 
 
 def frame_index(value, frames, label):
     if type(value) is not int or not 0 <= value < frames:
-        raise ValueError(f'{label} {value} вне таймлайна 0…{frames - 1}')
+        raise ValueError(f'{label} {value} is outside the timeline 0…{frames - 1}')
     return value
 
 
 def resolve(data, base: Path, bank, recorded=False):
     if not isinstance(data, dict) or not isinstance(data.get('cues'), list) or not data['cues']:
-        raise ValueError('Ожидается объект с непустым списком cues')
+        raise ValueError('Expected an object with a nonempty cues list')
     timing = data
     if 'timing' in data:
         if any(key in data for key in ('fps', 'frames', 'markers')):
-            raise ValueError('При наличии timing задайте fps, frames и markers в указанном таймлайне')
+            raise ValueError('When timing is set, define fps, frames, and markers in the referenced timeline')
         timing = json.loads((base / data['timing']).read_text(encoding='utf-8-sig'))
     if not isinstance(timing, dict):
-        raise ValueError('Ожидается объект таймлайна')
+        raise ValueError('Expected a timeline object')
     fps, frames = Fraction(str(timing['fps'])), timing['frames']
     if type(frames) is not int or frames <= 0 or not 0 < fps <= 1000:
-        raise ValueError('Неверные fps или frames')
+        raise ValueError('Invalid fps or frames')
     length = round(frames * SR / fps)
     if length > SR * 3600:
-        raise ValueError('Разделите монтаж длиннее часа на части')
+        raise ValueError('Split edits longer than an hour into parts')
     markers = timing.get('markers', {})
     if not isinstance(markers, dict):
-        raise ValueError('markers должен быть объектом с именами событий и номерами кадров')
+        raise ValueError('markers must be an object mapping event names to frame numbers')
     for key, value in markers.items():
         if not isinstance(key, str) or not key.strip():
-            raise ValueError('Пустое имя маркера')
-        frame_index(value, frames, 'Маркер ' + key)
+            raise ValueError('Empty marker name')
+        frame_index(value, frames, 'Marker ' + key)
     used = {}
 
     def locate(value):
         if isinstance(value, str):
             if value not in markers:
-                raise ValueError(f'Неизвестный маркер «{value}»')
+                raise ValueError(f'Unknown marker “{value}”')
             used[value] = markers[value]
             return markers[value]
         return value
 
     speech = []
     if not isinstance(data.get('speech', []), list):
-        raise ValueError('speech должен быть списком пар кадров или маркеров')
+        raise ValueError('speech must be a list of frame or marker pairs')
     for span in data.get('speech', []):
         if not isinstance(span, list) or len(span) != 2:
-            raise ValueError('Для фрагмента речи укажите [первый кадр, конец без включения]')
+            raise ValueError('Specify each speech interval as [first frame, exclusive end frame]')
         a, b = map(locate, span)
         if type(a) is not int or type(b) is not int or not 0 <= a < b <= frames:
-            raise ValueError(f'Некорректный интервал речи {span}')
+            raise ValueError(f'Invalid speech interval {span}')
         speech.append((round(a * SR / fps), round(b * SR / fps)))
     resolved, variations = [], {}
     for index, raw in enumerate(data['cues'], 1):
         try:
             if not isinstance(raw, dict) or ('frame' in raw) == ('marker' in raw):
-                raise ValueError('Укажите либо frame, либо marker')
+                raise ValueError('Specify either frame or marker')
             if ('id' in raw) == ('file' in raw):
-                raise ValueError('Укажите один источник, id или file')
+                raise ValueError('Specify one source, either id or file')
             cue = raw.copy()
             if 'marker' in raw:
                 offset = raw.get('offset_frames', 0)
                 if type(offset) is not int or not isinstance(raw['marker'], str):
-                    raise ValueError('Ожидаются строковый marker и целый offset_frames')
+                    raise ValueError('Expected a string for marker and an integer for offset_frames')
                 cue['frame'] = locate(raw['marker']) + offset
                 cue['offset_frames'] = offset
             elif 'offset_frames' in raw:
-                raise ValueError('offset_frames можно использовать только с marker')
-            frame_index(cue['frame'], frames, 'Кадр')
+                raise ValueError('offset_frames requires a marker')
+            frame_index(cue['frame'], frames, 'Frame')
             entry = raw
             if 'id' in raw:
                 name = raw['id']
                 if name not in bank:
-                    hint = ' Для расширенного каталога добавьте --online.' if str(name).startswith('fs:') else ''
-                    raise ValueError(f'Нет звука {name}.{hint}')
+                    hint = ' Add --online to use the extended catalog.' if str(name).startswith('fs:') else ''
+                    raise ValueError(f'Sound {name} not found.{hint}')
                 entry = bank[name]
                 count = len(entry['takes'])
                 take = raw.get('take', 1)
                 if take == 'auto':
                     take = 1 + variations.get(name, 0) % count
                 if type(take) is not int or not 1 <= take <= count:
-                    raise ValueError(f'Нет дубля {take} у {name}')
+                    raise ValueError(f'Take {take} not found for {name}')
                 variations[name] = take
                 cue['take'] = take
             else:
                 if not (base / raw['file']).is_file():
-                    raise ValueError(f"Не найден локальный звук {raw['file']}")
+                    raise ValueError(f"Local sound file not found: {raw['file']}")
                 if 'take' in raw:
-                    raise ValueError('Дубль take задаётся для банкового id')
+                    raise ValueError('Use take only with a sound bank id')
             if recorded and (entry.get('origin') != 'recording' or not str(entry.get('proof') or '').strip()):
-                raise ValueError('Нет подтверждения живой записи для ' + str(raw.get('id', raw.get('file'))))
+                raise ValueError('No verified live recording for ' + str(raw.get('id', raw.get('file'))))
             number(raw.get('gain_db', -10), 'gain_db', -100, 24)
             number(raw.get('pan', 0), 'pan', -1, 1)
             cue['duck_db'] = number(raw.get('duck_db', data.get('duck_db', entry.get('voice_db', -6))), 'duck_db', -60, 0)
             resolved.append(cue)
         except (TypeError, ValueError, KeyError) as exc:
-            raise ValueError(f'Событие {index}: {exc}') from exc
+            raise ValueError(f'Cue {index}: {exc}') from exc
     return fps, frames, length, used, speech, resolved
 
 

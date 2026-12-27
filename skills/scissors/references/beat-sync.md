@@ -1,15 +1,15 @@
-# Музыка, биты, лирика и speed ramps
+# Music, beats, lyrics and speed ramps
 
-Установи роль файла: единственный WAV может быть речью. Работай с предоставленным или разрешённым локальным материалом, не ищи защищённые записи в сети. Нет трека — не придумывай темп или дроп. Для фонового микса без музыкальной привязки достаточно §6–7; для изменения скорости — §4; для речи — `captions.md`.
+Identify what each file contains. A lone WAV could be speech. Work with supplied material or authorized local files. Never search the web for protected recordings. Without a track, do not invent a tempo or drop. For background music without beat sync, go to §§6–7. For speed changes see §4, and for speech see `captions.md`.
 
-## 1. Выбор музыкального фрагмента
+## 1. Choose an excerpt
 
-- Для клипа под музыку выбери выразительную фразу **до** назначения маркеров. Для рассказа сначала сохрани естественный ритм речи. Пример: чтобы акцент на 12-й секунде источника попал на 3-ю секунду ролика при старте музыки с нуля, начни окно с 9 с. Если такого акцента нет, не назначай его по шаблону.
-- Проверяй начало на сильной доле, конец на границе фразы (например, 4 или 8 тактов), только если это слышно в материале. Для короткой вставки необязательно заполнять музыкой весь ролик. Предварительный анализ всего трека годится для поиска, не для финальной сетки вырезанного фрагмента.
+- For a music-led edit, select a distinctive phrase **before** placing markers. For a narrative, preserve the natural cadence of the speech first. For example, to land an accent at 12 seconds in the source on the third second of the video with music playing from frame zero, start the excerpt at 9 s. Only mark accents you can hear.
+- Listen for a strong opening beat and an ending at a phrase boundary (perhaps 4 or 8 bars) where the recording supports it. A brief musical insert can cover just part of the video. Use whole-track analysis to find candidates, then derive the final grid from the selected excerpt.
 
-## 2. Одно окно для анализа и звука
+## 2. Use the same window for analysis and playback
 
-Пример: исходник не короче 39 с, окно `[9,39)`, проект 60 fps. Замени параметры своими. `beats.py` требует `librosa`, `numpy` и `soundfile`; `--fps` здесь и в `lyrics.py` принимает число, для дробной частоты используй достаточно точное десятичное значение. Сохрани предыдущие версии, не перезаписывай пользовательские файлы.
+This example uses a source at least 39 s long, the window `[9,39)` and a 60 fps project. Substitute your own parameters. `beats.py` requires `librosa`, `numpy` and `soundfile`. Both this script and `lyrics.py` take a numeric `--fps`. Use a sufficiently precise decimal for fractional rates. Keep previous versions and avoid overwriting user files.
 
 ```bash
 S="$HOME/.agents/skills/scissors"
@@ -21,17 +21,17 @@ ffmpeg -n -ss "$START" -i "$SONG" -t 30 \
   -c:a aac -b:a 320k -ar 48000 public/audio/music.m4a
 ```
 
-`-t = END − START`, начало выхода = длительность минус фейд. Чтобы убрать щелчок, попробуй вход 10–50 мс, выход 0,3–1,5 с; не срежь нужную атаку или намеренный жёсткий финал. Если анализируешь уже вырезанный файл, бери `--start 0`, укажи исходное окно в плане и не вычитай его начало повторно. Избегай повторных сжатий, если проект позволяет монтировать прямо из оригинала.
+Set `-t = END − START` and start the fade-out at the duration minus the fade length. To eliminate clicks, try a 10–50 ms fade-in and a 0.3–1.5 s fade-out. Preserve the intended attack or abrupt ending. When analyzing a trimmed file, use `--start 0`, record the original window in the plan and avoid subtracting its start twice. Edit directly from the original where possible to avoid repeated compression.
 
-## 3. Перенос событий в монтаж
+## 3. Map events to the edit
 
-- В `src/beats.json` проверь `source`, `window_start`, фактическую `duration`, `fps`, `tempo`, `beat_period`. `beats`, `downbeats`, `hits` — локальные секунды, `beat_frames`, `downbeat_frames`, `hit_frames` — локальные кадры. При позднем входе музыки: **глобальный кадр = кадр входа + локальный кадр**. Отбрасывай позиции за концом окна и таймлайна, включая округление на исключённую границу.
-- `60 / BPM` даёт период в секундах (120 BPM при 60 fps = 30 кадров), но не фазу. При `tempo=0` или `beat_period=null` нет надёжной сетки. Проверяй половинный/двойной темп по фразе. `downbeats` — догадка по фазе из четырёх долей; скачок `energy_per_0_5s` — кандидат на дроп, не доказательство. `hits` — сильные атаки, не обязательно биты; повышение `--hit-threshold` от 0,8 к 1 оставляет меньше пиков.
-- В `src/timing.json` перенеси только нужные события. Попробуй смену плана через 2–4 бита или на акценте, сближение резов — на коротком разгоне. Не режь каждую долю и не смещай все дорожки «на задержку телефона». Сравни варианты стыка на 1×, проверь, что текст успевают прочитать. Смысловые маркеры не обязаны совпадать с ударами.
+- In `src/beats.json` check `source`, `window_start`, actual `duration`, `fps`, `tempo` and `beat_period`. The arrays `beats`, `downbeats` and `hits` use local seconds. Their counterparts `beat_frames`, `downbeat_frames` and `hit_frames` use local frames. When music enters later, **global frame = music entry frame + local frame**. Discard events at or beyond the end of either the window or the timeline, including values rounded to the excluded boundary.
+- `60 / BPM` gives the period in seconds (120 BPM at 60 fps = 30 frames). Phase must be determined separately. A value of `tempo=0` or `beat_period=null` means there is no reliable grid. Check for half-time or double-time detection against the phrase. The `downbeats` estimate assumes a four-beat cycle. A jump in `energy_per_0_5s` suggests a possible drop. The `hits` array contains strong attacks that may fall off the beat. Raising `--hit-threshold` from 0.8 toward 1 keeps fewer peaks.
+- Transfer only the events you need into `src/timing.json`. Try changing shots every 2–4 beats or on an accent, with closer cuts during a short buildup. Avoid cutting on every beat or shifting all tracks to compensate for assumed phone latency. Compare edit points at 1× and check reading time. Story markers can fall between beats.
 
 ## 4. Speed ramps
 
-Карта задаёт время исходника для каждого выходного кадра. `src_start` — секунды источника; `dur` — секунды **результата**. Скорости неотрицательные, `ease`: `linear`, `in`, `out`, `inout`. Пример `src/ramps.json`:
+The map specifies the source time for each output frame. `src_start` is in source seconds and `dur` is in **output** seconds. Speeds must be nonnegative. Valid `ease` values are `linear`, `in`, `out` and `inout`. Sample `src/ramps.json` follows.
 
 ```json
 {"src_start":2.0,"segments":[
@@ -46,24 +46,24 @@ ffmpeg -n -ss "$START" -i "$SONG" -t 30 \
 python -I -X utf8 "$S/scripts/timemap.py" public/video/clip.mp4 out/ramp.mp4 src/ramps.json --src-fps 120 --fps 60 --size 1080x1920 --blend 3
 ```
 
-- Подставь реальную частоту CFR-исходника в `--src-fps`, монтажную — в `--fps`. Для VFR сначала согласуй временную базу (`ffmpeg.md` §1). Скрипт декодирует **весь** клип в RAM в размере выхода, делает центральный кроп и выводит видео без звука. Бери короткий отрезок с запасом и пересчитай `src_start` после обрезки. Выбери свободное имя выхода.
-- Проверь расход исходника: интеграл скорости по времени, а не сумма `dur`. Скрипт округляет каждую `dur × fps` отдельно, за доступным диапазоном повторяет крайний кадр. Проверь длину, края, отсутствие зависания и нужную фазу действия. Звук и титры монтируй отдельно.
-- Пример ритма: 2–5× между действиями, 0,2–0,5× на самом жесте. Для чистого замедления нужны достаточная частота съёмки или проверенная интерполяция: при 120 → 60 fps без повторов доступно 0,5×, не 0,3×. `--blend` усредняет кадры на скорости выше 1,5×, не создаёт недостающих фаз. Если шлейф уже есть или раздваиваются края, сравни с `--blend 1`.
+- Set `--src-fps` to the true CFR source rate and `--fps` to the editing rate. For VFR footage, align the time base first (`ffmpeg.md` §1). The script decodes the **entire** clip into RAM at output size, center-crops it and outputs silent video. Use a short section with handles and recalculate `src_start` after trimming. Choose an unused output filename.
+- Calculate source consumption by integrating speed over time. Summing `dur` gives the output duration. The script rounds each `dur × fps` separately and repeats the nearest edge frame outside the available range. Check length, boundaries, unintended freezes and the intended phase of the action. Edit audio and titles separately.
+- Try 2–5× between actions and 0.2–0.5× on the gesture itself. Clean slow motion requires a high enough capture rate or verified interpolation. At 120 → 60 fps, 0.5× is possible without repeats, while 0.3× needs additional frames. `--blend` averages frames above 1.5× and cannot recover missing motion. If motion trails are already present or edges double, compare with `--blend 1`.
 
-## 5. Лирика только при необходимости
+## 5. Use lyrics only when needed
 
-Сначала используй предоставленную разметку. `lyrics.py` — **сетевой** поиск текста в LRCLIB, не распознавание речи. Только при запросе лирики, наличии прав и разрешения на передачу метаданных используй те же параметры исходника, что в §2:
+Use supplied timing data first. `lyrics.py` performs an **online** lyrics lookup via LRCLIB. It does not transcribe speech. Only when lyrics are requested, rights are in place and metadata sharing is authorized, use the same source parameters as in §2.
 
 ```bash
 python -I -X utf8 "$S/scripts/lyrics.py" "$SONG" --start "$START" --end "$END" --fps "$FPS" --out src/lyrics.json
 ```
 
-Уточнить поиск по тегам/имени файла можно через `--title`, `--artist`, `--album`, `--query`, `--pick 2` (второй результат). Проверь `match`, версию трека, длительность, `confidence` и `query.window_start/window_end/fps`. У `synced` начало строки — `lines[].frame` относительно окна, конец — следующая строка или конец фразы с учётом чтения. Входящую из-за границы фразу проверь вручную: фильтр отбирает по **началу** строки. `plain` не даёт таймингов, при `instrumental` строки пусты. При отсутствии текста/сети не придумывай слова, продолжай без караоке. Помни: `--lrc`, `plainLyrics` и `syncedLyrics` могут содержать полный исходный текст, не локальное окно; не распространяй их без прав.
+Refine a search based on tags or the filename with `--title`, `--artist`, `--album`, `--query` or `--pick 2` (second result). Check `match`, track version, duration, `confidence` and `query.window_start/window_end/fps`. For `synced` results, `lines[].frame` marks the line start relative to the window. Use the next line or phrase ending for the end, allowing time to read. Check phrases that began before the window manually because filtering uses the **start** of each line. A `plain` result has no timings and `instrumental` has no lines. If the text or network is unavailable, skip karaoke and never invent words. `--lrc`, `plainLyrics` and `syncedLyrics` may include the entire source text beyond the local window. Do not redistribute them without rights.
 
-## 6. Микс
+## 6. Mix
 
-Подключай музыку один раз: `Audio` в Remotion или в мастер-миксе. `SoundLayer` отвечает за эффекты, не за приглушение отдельной музыки. Опусти фон под речь, не маскируй согласные и не дублируй эффекты. Выбирай уровень по слышимости и проверяй готовый микс по `mix.md`. Если музыка добавляется на площадке, сохрани голос и SFX в версии без музыки, укажи проверенную точку входа. Версия с ориентиром — только при наличии разрешённой записи.
+Add the music once, either with `Audio` in Remotion or in the master mix. `SoundLayer` handles effects and cannot duck a separate music track. Lower the background under speech, keep consonants clear and avoid duplicate effects. Choose levels by ear and check the finished mix against `mix.md`. If the platform will add music, retain voice and SFX in a music-free version and specify the verified entry point. Only provide a guide-track version if the recording is authorized.
 
-## 7. Контроль
+## 7. Verify
 
-Проверь длину вырезки и потоки финала через `ffprobe`, сопоставь окно и fps с JSON, сравни запланированные акценты с реальными стыками и соседними кадрами. Для диагностики можно сделать отдельную пробу с кликами; не оставляй её в финале. `check_plan.py` не сверяет музыкальную сетку, `review.py --placements … --stem …` проверяет эффекты, не трек. Прослушай начало, опорный момент и конец. Не утверждай, что совпадение слышно, по одним BPM или LUFS. Полный финал — `delivery.md`.
+Check the excerpt length and final streams with `ffprobe`. Match the window and FPS to the JSON, then compare planned accents against actual cuts and adjacent frames. A separate click track can help diagnose sync issues. Remove it from the final export. `check_plan.py` does not verify the beat grid. `review.py --placements … --stem …` checks effects only. Listen to the opening, key moment and ending. BPM or LUFS alone cannot establish audible sync. Follow `delivery.md` for the full export.

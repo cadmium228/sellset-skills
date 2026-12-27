@@ -1,12 +1,12 @@
-# Локальный рендер на Windows
+# Local rendering on Windows
 
-Основной инструмент здесь — Remotion Studio с локальным CLI. Монтаж, видео, озвучку и движение текста держи в одном проекте. Blender с Python API отвечает за геометрию, камеру, свет и тени. Для коротких вставок удобно передавать в Remotion RGBA PNG и координаты опорных точек. FFmpeg и FFprobe используй для подготовки материала и контроля результата. Всё работает без облачного рендера и постоянно открытых сетевых портов.
+Use Remotion Studio with the local CLI as your primary tool. Keep the edit, video, voice-over, and text animation in one project. Use Blender and its Python API for geometry, camera work, lighting, and shadows. For short inserts, pass RGBA PNGs and anchor coordinates to Remotion. Use FFmpeg and FFprobe to prepare the footage and check the result. This workflow needs neither cloud rendering nor network ports left open permanently.
 
-## Установка на этой машине
+## Local setup
 
-`scripts/project.py` по умолчанию использует `assets/runtime`. Для отдельной установки MotionLab скопируй оттуда `package.json`, `package-lock.json` и `tsconfig.json` в новую папку и укажи её полный путь в `MOTIONLAB_HOME`. Храни каждую работу в отдельном проекте.
+`scripts/project.py` uses `assets/runtime` by default. For a separate MotionLab installation, copy `package.json`, `package-lock.json`, and `tsconfig.json` from that directory into a new folder and set `MOTIONLAB_HOME` to its absolute path. Keep each edit in a separate project.
 
-Для первой установки в Git Bash проверь зависимости и согласуй загрузку пакетов и браузера. Подставь путь к установленному скиллу.
+For the initial setup in Git Bash, check dependencies and agree on the package and browser downloads first. Substitute the actual path to the installed skill.
 
 ```bash
 S="$HOME/.agents/skills/scissors"
@@ -14,19 +14,19 @@ S="$HOME/.agents/skills/scissors"
 python -I "$S/scripts/project.py" --flat
 ```
 
-Последняя команда проверяет окружение без создания проекта. Для 3D добавь Blender в `PATH` или укажи путь к `blender.exe` в `BLENDER_EXE` и повтори проверку без `--flat`. Личные пути можно сохранить в необязательном `local.json` рядом с `SKILL.md` в полях `remotionHome` и `blender`. Переменные окружения имеют приоритет.
+The last command checks the environment without creating a project. For 3D, add Blender to `PATH` or set `BLENDER_EXE` to the path to `blender.exe` and repeat the check without `--flat`. You can store personal paths in an optional `local.json` beside `SKILL.md`, using the `remotionHome` and `blender` fields. Environment variables take precedence.
 
-Если работаешь только с 2D, используй `python -I "$S/scripts/project.py" ./edit --flat`. Для общей дорожки со звуком читай `references/sync.md`. Там же описание отдельной пробы `--sound-demo` с маркерами материалов и без запуска Blender.
+For 2D-only work, use `python -I "$S/scripts/project.py" ./edit --flat`. For a shared timeline with audio, read `references/sync.md`. It also describes the standalone `--sound-demo` test, which uses material markers and does not launch Blender.
 
-Новый проект для монтажа с Blender создаётся командой `python -I "$S/scripts/project.py" ./edit`. Она проверяет окружение, переносит манифест и lockfile, копирует шрифт и `tracks.py`, выполняет `npm ci --ignore-scripts --prefer-offline` и указывает CLI на установленный браузер. В пустом `src` напиши `index.ts`, `Root.tsx` и свои сцены. Готовая проверочная миниатюра включается только через `--example`. Для существующего проекта используй его собственные пакеты и композиции, переноси только подходящие функции. Не записывай в `node_modules` вручную.
+To create a new editing project with Blender, run `python -I "$S/scripts/project.py" ./edit`. It checks the environment, transfers the manifest and lockfile, copies the font and `tracks.py`, runs `npm ci --ignore-scripts --prefer-offline`, and points the CLI to the installed browser. In the empty `src` directory, create `index.ts`, `Root.tsx`, and your own scenes. The ready-made test miniature is included only with `--example`. For an existing project, use its own packages and compositions and transfer only the functions that fit. Do not write to `node_modules` manually.
 
-Если после обновления исчез браузер, войди в каталог установки Remotion и выполни `npx --no-install remotion browser ensure`. Для восстановления испорченных зависимостей повтори установку в новой папке с отдельным `MOTIONLAB_HOME`. Для переноса готового проекта достаточно его исходников, `public/`, манифеста, lockfile и `npm ci`. Локальный путь к браузеру используется лишь при наличии файла.
+If the browser disappears after an update, run `npx --no-install remotion browser ensure` in the Remotion installation directory. To repair corrupted dependencies, repeat the installation in a new folder with a separate `MOTIONLAB_HOME`. To move an existing project, transfer its sources, `public/`, manifest, and lockfile, then run `npm ci`. The local browser path is used only if the file exists.
 
-Для воспроизводимой графики используй кадр, параметры композиции и [стабильный seed в `random()`](https://www.remotion.dev/docs/using-randomness), а не `Math.random()` или системное время. При неизменных входах пробный и финальный рендеры должны совпадать по состоянию сцены. Для демонстрации «Срез» при необходимости см. `soil-example.md` и `soil-camera.md`.
+For reproducible graphics, derive the scene from the frame number, composition parameters, and a [stable seed in `random()`](https://www.remotion.dev/docs/using-randomness). Avoid `Math.random()` and system time. With the same inputs, the preview and final render must show the same scene state. For the “Cross-Section” demo, see `soil-example.md` and `soil-camera.md` as needed.
 
-## Проверочный пример
+## Test example
 
-Из Git Bash в рабочей папке вызови эти команды. Выбери ещё свободное имя папки. Установка до этого места не создаёт видео самостоятельно.
+Run these commands from your working directory in Git Bash. Choose an unused folder name. The setup steps so far do not create a video on their own.
 
 ```bash
 S="$HOME/.agents/skills/scissors"
@@ -40,7 +40,7 @@ npm run list
 npm run still -- Soil out/look.png --frame=155
 ```
 
-Команда создания сцены рассчитана на пустой тестовый проект. Если `.blend` уже есть, работай с ним. Загружай только собственный код `bpy`, автоматический запуск скриптов из чужих файлов держи отключённым. После предпросмотра отрендери диапазон пластины и собери композицию.
+The scene creation command assumes an empty test project. If a `.blend` file already exists, work with it. Load only your own `bpy` code and keep automatic script execution disabled for third-party files. After previewing, render the frame range for the plate and assemble the composition.
 
 ```bash
 "$BLENDER" -b --disable-autoexec soil.blend -a
@@ -48,21 +48,21 @@ npm run render -- Soil out/soil.mp4 --codec=h264 --crf=16 --image-format=png --p
 python -I "$S/scripts/review.py" out/soil.mp4 --frames 0,50,90,112,145,155,251 --expect src/timing.json
 ```
 
-Для интерактивного монтажа дважды нажми `Open-Studio.cmd` в папке проекта или запусти `npm run studio`. В терминале появится локальный URL редактора. Для автоматической проверки без интерфейса достаточно `npm run list`, `npm run still` и рендера. Меняй названия слоёв через `defaultProps` в `src/Root.tsx` или через `--props=...`. У `Soil` есть `top`, `middle`, `bottom`. Это пример интеграции. Для новой истории проектируй новую сцену, монтаж и надписи.
+For interactive editing, double-click `Open-Studio.cmd` in the project folder or run `npm run studio`. The terminal displays the editor’s local URL. For automated checks without the UI, `npm run list`, `npm run still`, and a render are enough. Change layer labels through `defaultProps` in `src/Root.tsx` or via `--props=...`. `Soil` has `top`, `middle`, and `bottom`. This is an integration example. For a new story, design a new scene, edit, and labels.
 
-## Согласование 2D с 3D
+## Aligning 2D with 3D
 
-Для предметной анимации до пакетного рендера пройди `product-3d.md`: свет и отражения на реальных материалах, надписи на геометрии, проверка ракурсов. В §3 — рабочий пример подключения и упаковки гротеска в Blender. `tracks.py` ниже нужен только для привязки внешней графики, не для печати на корпусе.
+Before batch rendering a product animation, follow `product-3d.md` to check lighting and reflections on the actual materials, lettering on the geometry, and camera angles. Section 3 shows how to load and pack a sans serif in Blender. Use `tracks.py` below only for anchoring external graphics. Apply printed details directly to the product body.
 
-1. Единый план `src/timing.json` задаёт ширину, высоту, частоту кадров и длительность. Длительность композиции — количество кадров. У Blender обе границы диапазона включены. Кадру Remotion `f` сопоставь `f + first` при старте трека на `first` и при локальном времени внутри `<Sequence>`. В примере оба отсчёта стартуют с 0. Финальное неподвижное состояние берётся из последнего файла только при `holdLast: true`.
-2. Поставь `Empty` у точки, которую нужно пояснить. Свяжи с нужной частью механизма и проверь parent transform. Сохрани сцену. Повторно выгружай координаты после изменения камеры, анимации или размера. Для примера команда `"$BLENDER" -b --disable-autoexec soil.blend --python-exit-code 1 --python tracks.py -- src/tracks.json top middle bottom`.
-3. Скрипт проходит вычисленную сцену, учитывает родителя, анимацию камеры и ограничения. Нормализованные `x,y` идут от левого верхнего угла. При выводе на весь кадр умножь на ширину и высоту. `inFrame` проверяет границы и глубину камеры. Если опора закрыта другим объектом, спрячь её по маске видимости или сделай отдельный проход. При кропе или трансформации сдвигай пластину и графику одной матрицей.
-4. Рендери прозрачный фон и PNG RGBA в отдельную директорию. Формат PNG в примере содержит цвет после преобразования Blender для просмотра. Не применяй AgX повторно. Для сложной цветокоррекции сохрани линейный EXR-мастер, затем явно преобразуй для просмотра. На GTX 1650 с 4 ГБ начни с нескольких тестовых кадров EEVEE и низкой параллельности. При дорогом рендере измени `resolution_percentage` в Blender, сохраняя пропорции и соответствие кадров. Проверяй качество кромок и мерцание на скорости 1×. Для чистого 2D Blender можно пропустить.
-5. Для монтажа поверх видео используй исходное разрешение, хронометраж и FPS. Положи материал в `public`, подключи через `staticFile()` и `Video` из `@remotion/media`. Для вывода слоя без фона сначала отключи подложку и тени на ней, затем используй `--codec=prores --prores-profile=4444 --image-format=png --pixel-format=yuva444p10le` с `.mov`. Проверь альфу поверх тёмной и светлой подложек. Обычный H.264 непрозрачен.
+1. A single plan in `src/timing.json` defines width, height, frame rate, and duration. Composition duration is a frame count. Blender includes both endpoints of the frame range. If the track starts at `first`, map Remotion frame `f` to `f + first`, using local time inside a `<Sequence>`. In the example, both counts start at 0. Use the last file for the final still only when `holdLast: true`.
+2. Place an `Empty` at the point you want to explain. Parent it to the appropriate part of the mechanism and check the parent transform. Save the scene. Export the coordinates again after changing the camera, animation, or dimensions. For this example, run `"$BLENDER" -b --disable-autoexec soil.blend --python-exit-code 1 --python tracks.py -- src/tracks.json top middle bottom`.
+3. The script traverses the evaluated scene, accounting for the parent, camera animation, and constraints. Normalized `x,y` coordinates start at the top-left corner. For full-frame output, multiply them by the width and height, respectively. `inFrame` checks the frame bounds and camera depth. If another object obscures the anchor, hide it with a visibility mask or render a separate pass. When cropping or transforming, apply the same matrix to the plate and graphics.
+4. Render RGBA PNGs with a transparent background to a separate directory. The example PNGs already include Blender’s view transform. Do not apply AgX a second time. For advanced grading, save a linear EXR master, then explicitly apply the display transform. On a GTX 1650 with 4 GB of VRAM, start with a few EEVEE test frames and low concurrency. If rendering is expensive, adjust `resolution_percentage` in Blender while preserving the aspect ratio and frame mapping. Check edge quality and flicker at 1× speed. For pure 2D, you can skip Blender.
+5. For overlays on video, keep the source resolution, timing, and FPS. Put the footage in `public`, reference it with `staticFile()`, and use `Video` from `@remotion/media`. To export a layer without a background, first disable the backdrop and any shadows cast on it, then use `--codec=prores --prores-profile=4444 --image-format=png --pixel-format=yuva444p10le` with `.mov`. Check the alpha channel over both dark and light backgrounds. Standard H.264 is opaque.
 
-## Плавное приближение к экрану
+## Smooth zoom into a screen
 
-Копия `assets/zoom.ts` появляется в `src/zoom.ts` при создании проекта. Выбери опору в координатах композиции после исходной раскладки. На общий полноэкранный контейнер изображения и курсора поставь `transformOrigin: '0 0'` и `transform: matrixForCamera(zoomAt(frame, shot))`. Подпись, размер которой должен оставаться неизменным, помести в отдельный слой. Для её точки используй `x * s + tx` и `y * s + ty`.
+Project creation copies `assets/zoom.ts` to `src/zoom.ts`. Choose an anchor in composition coordinates after the initial layout. On the full-screen container shared by the image and cursor, set `transformOrigin: '0 0'` and `transform: matrixForCamera(zoomAt(frame, shot))`. If a label must keep a constant size, put it on a separate layer. Use `x * s + tx` and `y * s + ty` for its anchor coordinates.
 
 ```ts
 import {zoomAt, matrixForCamera, inspectZoom} from './zoom';
@@ -71,10 +71,10 @@ const samples = Array.from({length: shot.end - shot.start + 1}, (_, i) => zoomAt
 const {drift, problems} = inspectZoom(samples, shot.anchor, 60);
 ```
 
-Перед рендером проверь `problems` и прыжки позиции около границ. В проверку передавай весь активный отрезок с обеими границами, без соседних удержаний. Она рассчитана на масштаб с переносом, без вращения. Не оценивай по этой формуле перспективный облёт. Пороги скорости служат поводом проверить кадры. При 2D-отъезде до масштаба меньше единицы оставь запас изображения за рамкой. Для уже анимированной камеры Blender не дублируй зум в браузере.
+Before rendering, check `problems` and look for position jumps near the boundaries. Pass the entire active segment to the check, including both endpoints but excluding adjacent holds. The check assumes scaling and translation without rotation. Do not use this formula to evaluate a perspective orbit. Treat speed thresholds as prompts to inspect the frames. For a 2D pullback to a scale below 1, leave extra image area beyond the frame. If the Blender camera is already animated, do not duplicate the zoom in the browser.
 
-## Справка
+## References
 
-- [CLI и Studio](https://www.remotion.dev/docs/cli/studio), [рендер](https://www.remotion.dev/docs/cli/render), [официальные инструкции для агентов](https://github.com/remotion-dev/skills), [лицензирование](https://www.remotion.dev/docs/license/pricing). Учитывай условия для организаций и автоматизированного сервиса при смене сценария использования.
-- [Blender CLI](https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html) и [проекция точки в камеру](https://docs.blender.org/api/current/bpy_extras.object_utils.html#bpy_extras.object_utils.world_to_camera_view).
-- [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) поставляется вместе с оригинальной SIL OFL. Это выбранный открытый шрифт с кириллицей.
+- [CLI and Studio](https://www.remotion.dev/docs/cli/studio), [rendering](https://www.remotion.dev/docs/cli/render), [official agent instructions](https://github.com/remotion-dev/skills), [licensing](https://www.remotion.dev/docs/license/pricing). If the use case changes, check the terms for organizations and automated services.
+- [Blender CLI](https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html) and [projecting a point into camera space](https://docs.blender.org/api/current/bpy_extras.object_utils.html#bpy_extras.object_utils.world_to_camera_view).
+- [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) ships with the original SIL OFL. It is the open-source typeface chosen for its Cyrillic support.

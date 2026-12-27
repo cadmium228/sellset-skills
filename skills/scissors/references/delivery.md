@@ -1,52 +1,54 @@
-# Проверка и сдача видео
+# Video review and delivery
 
-Проверяешь готовый файл — начни с §2, не создавай проект и не меняй кодек. Для экспорта из мастера выбери профиль `ffmpeg.md` §3, затем §2. Пути ниже — примеры для Git Bash. Задай `S="$HOME/.agents/skills/scissors"`. Для чужого файла или сравнения версий укажи `--out-dir` в рабочем каталоге. Скрипт создаст папку и откажется заменить существующий PNG или JSON. Без этой опции он пишет рядом с видео с заменой одноимённых отчётов.
+For an existing video, start with §2. Keep the codec unchanged and skip project creation. To export from a master, select a profile from `ffmpeg.md` §3, then follow §2 below. The paths here are Git Bash examples. Set `S="$HOME/.agents/skills/scissors"`. When reviewing someone else’s file or comparing versions, set `--out-dir` to a folder in your workspace. The script creates the folder and refuses to overwrite an existing PNG or JSON. Without this option, it writes beside the video and replaces reports with matching names.
 
-## 1. Только для сборки из проекта
+## 1. Builds from a project only
 
-- Есть план `scissors`: `python -I -X utf8 "$S/scripts/check_plan.py" . --strict`. Это проверка заполнения, порядка, границ и ссылок, не смысла или совпадения с музыкой. Убедись, что `src/cues.json` ссылается на тот же тайминг.
-- Есть `cues` для `SoundLayer`: при изменении исходников эффектов, cues, используемых маркеров, fps или длины запусти `python -I -X utf8 "$S/scripts/sync.py" .` с прежними параметрами банка. Перед рендером `python -I -X utf8 "$S/scripts/sync.py" . --check`. Для речи или музыки без эффектов этот шаг не нужен.
-- Для Remotion проверь команды проекта. В штатном шаблоне выполни `npm run check && npm run list`, задай `COMP` равным реальному ID. Выведи `npm run still -- "$COMP" out/look.png --frame=0` и сложное место. Для движения проверь короткий проход на 1×. Убери служебные метки, подключи оригиналы вместо прокси. Пример финала: `npm run render -- "$COMP" out/final.mp4 --codec=h264 --crf=16 --audio-codec=aac`. Не перекодируй удачный экспорт повторно ради пресета.
+- If the project includes a `scissors` plan, run `python -I -X utf8 "$S/scripts/check_plan.py" . --strict`. This checks completeness, ordering, boundaries, and references. Assess the content and musical alignment separately. Make sure `src/cues.json` uses the same timing.
+- If there are `cues` for `SoundLayer`, run `python -I -X utf8 "$S/scripts/sync.py" .` with the previous bank settings whenever effect sources, cues, referenced markers, fps, or duration change. Before rendering, run `python -I -X utf8 "$S/scripts/sync.py" . --check`. Skip this step for speech or music without effects.
+- For Remotion, check the project commands. In the standard template, run `npm run check && npm run list` and set `COMP` to the actual ID. Render `npm run still -- "$COMP" out/look.png --frame=0` and another still at a challenging moment. Review a short motion segment at 1×. Remove production markers and replace proxies with originals. A typical final export uses `npm run render -- "$COMP" out/final.mp4 --codec=h264 --crf=16 --audio-codec=aac`. Avoid re-encoding a good export just to match a preset.
 
-## 2. Проверь последнюю версию
+## 2. Check the latest version
 
 ```bash
 VIDEO=out/final.mp4
 python -I -X utf8 "$S/scripts/probe.py" "$VIDEO"
 ```
 
-Проверь ожидаемые потоки, размер, поворот и fps. Ошибку чтения не игнорируй. Выбери **один** вызов `review.py`, добавив к нему все нужные опции до запуска:
+Verify the expected streams, dimensions, rotation, and fps. Investigate any read error. Choose **one** `review.py` command and add all necessary options before running it.
 
 ```bash
-# Пример: готовый ролик с речью, без проекта
+# Example with speech in an existing video and no project
 python -I -X utf8 "$S/scripts/review.py" "$VIDEO" --require-audio --out-dir work/review-01
-# Альтернатива: немой ролик с проектом
+# Alternative for a silent video with a project
 python -I -X utf8 "$S/scripts/review.py" "$VIDEO" --expect src/timing.json --markers
 ```
 
-| Условие | Что проверить |
+| Condition | What to check |
 |---|---|
-| Есть отдельные SRT/VTT | Проверь по `captions.md` §3 с фактической длительностью этой версии. Для вшитого текста дополнительно проверь кадр после кодирования |
-| Есть `timing.json` | `--expect src/timing.json` сверяет размер, fps и длину. `--markers` добавляет кадры событий и, по возможности, соседей. При >24 разных позициях вместо `--markers` укажи `--frames 0,24,25,26` с реальными индексами (до 24 за раз); для следующих групп сохраняй предыдущие листы и JSON под разными именами |
-| Ожидаются речь, музыка или иной звук | Добавь `--require-audio`, в том числе при `--expect`. Скрипт проверяет первую аудиодорожку, а не наличие именно голоса. Для намеренной тишины без потока флаг не нужен; проверь, что нет нежелательной дорожки |
-| Сведены отдельные SFX | Добавь `--placements` и `--stem`: для `src/sound-studio.json` это `report` от корня и `public/` + `src` соответственно (`sync.md`, «Итерации и контроль»). `shifted` — ошибка, `inconclusive` — требуется проверка, не успех |
-| Есть музыкальное окно | По `beat-sync.md` §7 сверь исходные границы, локальную сетку, `public/audio/music.m4a` и фактический микс. `review.py` не доказывает выбор трека или дропа |
+| Separate SRT/VTT files | Follow `captions.md` §3 using the actual duration of this version. For burned-in text, also check an encoded frame. |
+| A `timing.json` file | `--expect src/timing.json` checks dimensions, fps, and duration. `--markers` includes event frames and, where possible, adjacent frames. For more than 24 distinct positions, replace `--markers` with `--frames 0,24,25,26` using the actual indices, up to 24 per batch. Save previous contact sheets and JSON files under distinct names before processing the next batch. |
+| Speech, music, or other sound expected | Include `--require-audio`, even with `--expect`. The script checks the first audio track and cannot confirm the presence of speech specifically. Omit the flag for intentional silence without an audio stream and check for an unwanted track. |
+| Separately mixed SFX | Add `--placements` and `--stem`. In `src/sound-studio.json`, the corresponding paths are `report` relative to the project root and `public/` + `src` (see `sync.md` §3). Treat `shifted` as an error. `inconclusive` requires further checking before approval. |
+| A selected music window | Follow `beat-sync.md` §7 to verify source boundaries, the local beat grid, `public/audio/music.m4a`, and the actual mix. `review.py` cannot confirm the chosen track or drop. |
 
-При раннем отказе (например, отсутствует обязательная речь) отчёты могут не создаться. Сохрани статус ошибки; при необходимости проверь картинку отдельно. Не выдавай старый отчёт или повтор без обязательной опции за успешную приёмку.
+An early failure, such as missing required speech, may prevent report creation. Record the failure and check the visuals separately if needed. An old report or a rerun that omits a required option cannot establish a pass.
 
-При успехе открой `*.frames.png` и `*.review.json`. Проверь `warnings`, внешний вид, синхрон и фактические параметры. Громкость сравни с заданием: ориентиры для полноценного веб-микса −16…−14 LUFS, пик ≤ −1 dBTP, а не обязательная норма для каждого файла (`mix.md`). Для VFR не считай `кадр / средний fps` точным PTS. Дополнительный `frames.py` нужен только для других моментов. Для подозрительного файла или проверки целостности декодируй все аудио- и видеопотоки до конца:
+On success, open `*.frames.png` and `*.review.json`. Check `warnings`, appearance, sync, and actual file properties. Compare loudness with the brief. A full web mix typically targets −16 to −14 LUFS and a peak ≤ −1 dBTP. Other files may have different requirements (`mix.md`). For VFR, `frame / average fps` is only an estimate of PTS. Use `frames.py` only if you need additional moments. For a suspect file or an integrity check, decode all audio and video streams to the end.
 
 ```bash
 ffmpeg -nostdin -v error -xerror -i "$VIDEO" -map 0:v -map '0:a?' -f null -
 ```
 
-## 3. Проверь восприятие
+## 3. Review the viewing experience
 
-- **Монтаж с речью:** проверь, что в финальном видео действительно видны субтитры, а отдельный SRT относится к этой версии. Сверь начало, быстрый диалог и последнюю реплику. Если просили другой формат или исключили титры, проверяй по этому условию.
+- **Title frames.** Inspect the opening and each new chapter, including the frames where titles animate in. Remove any added decorative heading above the title and its dots, rules or other ornaments. Keep requested wording, speech captions and labels that identify objects.
 
-- **Предметное 3D:** открой общий вид, макро и неудобный угол после кодирования. Проверь, что форма и материал различимы без титров, буквы не пропадают в блике, шкала не дрожит при повороте. При дефекте исправь свет или надпись на самой детали до сдачи (`product-3d.md`).
-- **Эффекты:** сравни самый плотный участок с версией без спорных слоёв (`mix.md`). Понятна ли причина каждого звука, остался ли один главный акцент и есть ли паузы? `SFX timing matches` проверяет положение исходной дорожки, но не тембр, лишние наложения или художественное качество. Без прослушивания не считай микс одобренным.
+- **Edits with speech.** Confirm that captions are actually visible in the final video and that a separate SRT matches this version. Check the opening, fast dialogue, and last line. Honor any request for a different format or no captions.
 
-Посмотри короткий финал целиком на 1×, затем без звука проверь первый кадр, самое сложное доказательство, читаемость титров, ответ и последний кадр. На слух проверь начала и концы слов, дыхание, щелчки, баланс, синхрон в начале и конце. При проблеме сравни соседние кадры со стыком в исходнике, исправь причину, повтори соответствующие проверки и проверь новый финал. Если просили только диагностику, дай таймкод, наблюдение и способ исправить, не трогая файл.
+- **3D products.** Inspect the wide shot, macro view, and most difficult angle after encoding. Check that the shape and material remain recognizable without captions, highlights leave letters legible, and scale markings stay steady during rotation. Fix lighting or lettering on the part itself before delivery (`product-3d.md`).
+- **Effects.** Compare the busiest section with a version that omits questionable layers (`mix.md`). Can you tell what causes each sound? Is there one main accent? Are there pauses? `SFX timing matches` verifies the source track’s placement. Judge timbre, unwanted overlaps, and artistic quality by ear. Never approve a mix without listening.
 
-Отдай видео, редактируемый проект или запрошенный отчёт. Укажи реальные параметры и где править текст (сцены и `src/hook-plan.md`), время (`src/timing.json`), звук (`src/cues.json`), музыку (`public/audio/`, `src/beats.json`, опционально `src/lyrics.json`), субтитры и права. Раздели **измерено / просмотрено / прослушано / не проверено**. Для выборки назови участки; назови отсутствующие материалы, неподтверждённые факты и ограничения, не объявляй недоступный контроль пройденным.
+Watch a short final video in full at 1×. Then mute it and check the first frame, the most complex supporting evidence, caption legibility, the answer, and the final frame. Listen for word onsets and endings, breaths, clicks, balance, and sync at the start and end. If you find a problem, compare adjacent frames with the cut in the source, fix the cause, repeat the relevant checks, and review the updated final video. For a diagnosis-only request, provide the timecode, observation, and remedy and leave the file untouched.
+
+Deliver the video, editable project, or requested report. Give the actual specifications and identify where to edit text (scenes and `src/hook-plan.md`), timing (`src/timing.json`), sound (`src/cues.json`), music (`public/audio/`, `src/beats.json`, optionally `src/lyrics.json`), captions, and rights information. Distinguish **measured / viewed / heard / unchecked**. For a sampled review, name the segments. List missing assets, unconfirmed facts, and limitations. Never mark an unavailable check as passed.

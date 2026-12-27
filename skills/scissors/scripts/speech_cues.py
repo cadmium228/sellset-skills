@@ -77,7 +77,7 @@ def _cues(words: list[Word], duration: int):
     i = 0
     while i < n:
         if i not in choices:
-            raise ValueError('Проверь совпадающие таймкоды слов и длину записи.')
+            raise ValueError('Check for duplicate word timestamps and verify the recording duration.')
         i, start, out, text = choices[i]
         yield start, out, text
 
@@ -91,7 +91,7 @@ def _timestamp(ms: int, sep: str) -> str:
 def render(words: Iterable[Word], duration_ms: int, vtt: bool = False) -> str:
     """Keep speech in transcript order. Do not invent cues for empty audio."""
     if duration_ms <= 0:
-        raise ValueError('Нужна положительная длительность записи.')
+        raise ValueError('Recording duration must be positive.')
     clean: list[Word] = []
     for text, start, end in words:
         text = ' '.join(text.split())
@@ -99,7 +99,7 @@ def render(words: Iterable[Word], duration_ms: int, vtt: bool = False) -> str:
             continue
         start = max(0, start)
         if start >= duration_ms or (clean and start < clean[-1][1]):
-            raise ValueError(f'Проверь начало слова на отметке {start} мс.')
+            raise ValueError(f'Check the word start time at {start} ms.')
         end = min(duration_ms, max(start + 1, end))
         if clean and re.fullmatch(r'[.,!?;:…»%)]+', text):
             prev, onset, stop = clean[-1]
@@ -107,7 +107,7 @@ def render(words: Iterable[Word], duration_ms: int, vtt: bool = False) -> str:
         else:
             clean.append((text, start, end))
     if not clean:
-        raise ValueError('Не удалось распознать речь для субтитров.')
+        raise ValueError('No speech could be recognized for captions.')
     sep = '.' if vtt else ','
     blocks = ['WEBVTT'] if vtt else []
     for index, (start, end, text) in enumerate(_cues(clean, duration_ms), 1):

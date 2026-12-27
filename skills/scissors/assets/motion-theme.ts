@@ -1,12 +1,12 @@
-// motion-theme.ts — единый источник цветов, кривых и пружин для Remotion-проекта.
-// Скопируй в src/theme.ts и подгони палитру под бренд. Не хардкодь цвета в компонентах.
+// motion-theme.ts — Shared colors, easing curves, and springs for the Remotion project.
+// Copy to src/theme.ts and adapt the palette to the brand. Keep colors out of components.
 import {Easing} from 'remotion';
 
 export const theme = {
   colors: {
     bg: '#0A0A0F',
     bgAlt: '#12121A',
-    primary: '#7C3AED', // hero-цвет: не больше одного элемента на кадр
+    primary: '#7C3AED', // Hero color. Use on at most one element per frame.
     accent: '#22D3EE',
     text: '#F4F4F5',
     textDim: '#A1A1AA',
@@ -17,15 +17,15 @@ export const theme = {
     body: 'ScissorsManrope',
     mono: 'monospace',
   },
-  // Главные кривые. Линейная интерполяция запрещена, кроме равномерного вращения/скролла.
+  // Core curves. Use linear interpolation only for constant rotation or scrolling.
   ease: {
-    out: Easing.bezier(0.16, 1, 0.3, 1), // easeOutExpo — входы
-    inOut: Easing.bezier(0.83, 0, 0.17, 1), // easeInOutQuint — движения, Ken Burns
-    in: Easing.bezier(0.7, 0, 0.84, 0), // только выходы
+    out: Easing.bezier(0.16, 1, 0.3, 1), // easeOutExpo — entrances
+    inOut: Easing.bezier(0.83, 0, 0.17, 1), // easeInOutQuint — movement, Ken Burns
+    in: Easing.bezier(0.7, 0, 0.84, 0), // Exits only
   },
   spring: {
-    snappy: {damping: 14, stiffness: 160, mass: 0.6}, // UI, слова
-    smooth: {damping: 20, stiffness: 90, mass: 1}, // большие элементы
-    bouncy: {damping: 11, stiffness: 170, mass: 0.7}, // игривые акценты
+    snappy: {damping: 14, stiffness: 160, mass: 0.6}, // UI, words
+    smooth: {damping: 20, stiffness: 90, mass: 1}, // Large elements
+    bouncy: {damping: 11, stiffness: 170, mass: 0.7}, // Playful accents
   },
 } as const;

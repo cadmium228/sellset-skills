@@ -8,7 +8,7 @@ export function SoundLayer({markers = {}}: {markers?: Record<string, number>}) {
   const changed = Object.entries(track.markers).filter(([name, frame]) => markers[name] !== frame);
   if (changed.length || Math.abs(fps - track.fps) > 0.000001 || durationInFrames !== track.frames) {
     const names = changed.map(([name]) => name).join(', ') || 'fps / frames';
-    throw new Error(`Звук устарел (${names}). Выполните scissors/scripts/sync.py для проекта.`);
+    throw new Error(`Audio is out of date (${names}). Run scissors/scripts/sync.py for this project.`);
   }
   return <Audio src={staticFile(track.src)} />;
 }

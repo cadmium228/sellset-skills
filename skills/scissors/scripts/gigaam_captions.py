@@ -27,11 +27,11 @@ def verify(path, expected):
     with path.open('rb') as f:
         actual = hashlib.file_digest(f, 'sha256').hexdigest()
     if actual != expected:
-        raise ValueError(f'Не совпадает SHA-256 файла {path}. Проверь файл и убери повреждённую копию из кеша.')
+        raise ValueError(f'SHA-256 mismatch for {path}. Check the file and remove the corrupt copy from the cache.')
 
 
 def fetch(url, path, expected):
-    print(f'Загрузка {url}', flush=True)
+    print(f'Downloading {url}', flush=True)
     with urllib.request.urlopen(url, timeout=90) as response, path.open('xb') as output:
         shutil.copyfileobj(response, output, 1024 * 1024)
     verify(path, expected)
@@ -39,12 +39,12 @@ def fetch(url, path, expected):
 
 def prepare(offline):
     if sys.version_info < (3, 11):
-        raise RuntimeError('Для GigaAM в scissors нужен Python 3.11+.')
+        raise RuntimeError('Scissors requires Python 3.11+ for GigaAM.')
     for module in ('torch', 'torchaudio', 'numpy', 'sentencepiece', 'tqdm', 'soundfile'):
         if importlib.util.find_spec(module) is None:
-            raise RuntimeError(f'Нет {module}. Выбери Python с зависимостями из captions.md.')
+            raise RuntimeError(f'Missing {module}. Use a Python environment with the dependencies listed in captions.md.')
     if offline and (not LIB.is_dir() or not MODEL.is_file()):
-        raise RuntimeError(f'Неполный кеш {CACHE}. Первый запуск нужен без --offline.')
+        raise RuntimeError(f'Incomplete cache at {CACHE}. Run once without --offline.')
     CACHE.mkdir(parents=True, exist_ok=True)
     if not LIB.is_dir():
         # Stage in the same directory so interrupted installs never look complete.
@@ -69,7 +69,7 @@ def prepare(offline):
                     raise
     if MODEL.exists():
         verify(MODEL, MODEL_SHA)
-        print(f'GigaAM v4 CTC из кеша: {MODEL}', flush=True)
+        print(f'Using cached GigaAM v4 CTC: {MODEL}', flush=True)
     else:
         with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
             part = Path(tmp) / MODEL.name
@@ -99,7 +99,7 @@ def transcribe(args):
                 import gigaam
                 import torch
                 device = args.device or ('cuda' if torch.cuda.is_available() else 'cpu')
-                print(f'Распознавание на {device}', flush=True)
+                print(f'Transcribing on {device}', flush=True)
                 model = gigaam.load_model(str(MODEL), device=device)
             with wave.open(str(wav), 'wb') as f:
                 f.setparams((1, 2, RATE, 0, 'NONE', 'PCM'))
@@ -107,7 +107,7 @@ def transcribe(args):
             with torch.inference_mode():
                 result = model.transcribe(str(wav), word_timestamps=True)['e2e']
             if result.text.strip() and not result.words:
-                raise RuntimeError(f'Нет таймкодов слов на {offset} мс.')
+                raise RuntimeError(f'No word timestamps at {offset} ms.')
             for word in result.words or ():
                 start = offset + round(word.start * 1000)
                 end = offset + round(word.end * 1000)
@@ -117,18 +117,18 @@ def transcribe(args):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('source', type=Path, help='Локальное видео или аудио')
-    p.add_argument('output', type=Path, help='Новый файл .srt или .vtt')
-    p.add_argument('--track', type=int, default=0, help='Номер звуковой дорожки с нуля')
-    p.add_argument('--offline', action='store_true', help='Только готовый кеш')
+    p.add_argument('source', type=Path, help='Local video or audio file')
+    p.add_argument('output', type=Path, help='New .srt or .vtt file')
+    p.add_argument('--track', type=int, default=0, help='Zero-based audio track number')
+    p.add_argument('--offline', action='store_true', help='Use only the existing cache')
     p.add_argument('--device', choices=('cpu', 'cuda'))
     args = p.parse_args()
     if args.output.suffix.lower() not in ('.srt', '.vtt'):
-        p.error('Укажи выходной файл .srt или .vtt')
+        p.error('Specify an .srt or .vtt output file')
     if args.output.exists() or args.output.is_symlink():
-        p.error(f'Файл уже существует: {args.output}')
+        p.error(f'File already exists: {args.output}')
     if not args.source.is_file() or not shutil.which('ffmpeg'):
-        p.error('Нужны локальный исходник и ffmpeg в PATH')
+        p.error('A local source file and ffmpeg on PATH are required')
     text = transcribe(args)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open('x', encoding='utf-8', newline='\n') as output:

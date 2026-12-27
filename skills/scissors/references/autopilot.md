@@ -1,10 +1,10 @@
-# Автопилот: от короткого запроса до файла
+# Autopilot from a short request to a finished file
 
-Применяй для полного ролика, а не для совета, готового монтажа на проверку или отдельной дорожки. Следуй дефолтам и ограничениям `SKILL.md`. Не начинай с анкеты.
+Use this workflow for a complete video. Advice, reviews of existing edits and single-track work fall outside its scope. Follow the defaults and constraints in `SKILL.md`. Skip the opening questionnaire.
 
-## 1. Найди факты и главный материал
+## 1. Find the facts and the primary material
 
-Различай `SOURCE` (проект пользователя) и `EDIT` (место монтажа). Для обзора кода запусти разведку в **исходном** корне, не в пустой монтажной папке. Команда с `--out` пишет отчёт; если имя занято или в `SOURCE` писать нельзя, выбери новый путь вне исходников либо опусти `--out` и прочитай stdout.
+Distinguish `SOURCE` (the user's project) from `EDIT` (the editing workspace). For a code overview, run discovery in the **source** root rather than the empty edit folder. The `--out` option writes a report. If the name is taken or `SOURCE` is read-only, choose a new path outside the source tree or omit `--out` and read stdout.
 
 ```bash
 S="$HOME/.agents/skills/scissors"
@@ -12,11 +12,11 @@ SOURCE="$PWD"
 python -I -X utf8 "$S/scripts/project_brief.py" "$SOURCE" --out "$SOURCE/out/project-brief.json"
 ```
 
-Из README, команд, зависимостей и найденных медиа выбери одну реальную задачу и доказательство. Список файлов не подтверждает функцию: проверь её по коду, записи или доступному запуску. Не исполняй незнакомый код ради скриншота. Нет работающего UI — покажи проверяемый фрагмент, ввод → результат или подписанную схему. Для ролика из съёмки вместо разведки кода используй `editing.md`.
+Use the README, commands, dependencies and available media to identify one real task and the evidence for it. A file list alone cannot establish a feature. Verify it in code, a recording or an available running instance. Avoid running unfamiliar code just to capture a screenshot. With no working UI, show a verifiable snippet, input → result or a labeled diagram. For recorded footage, use `editing.md` in place of code discovery.
 
-## 2. Сначала корень, потом план
+## 2. Set up the root before the plan
 
-В существующем проекте сохрани структуру и зависимости. Для нового Remotion-проекта выбери **свободный** путь. Из Git Bash (для работы с Blender убери `--flat`):
+Preserve the structure and dependencies of an existing project. For a new Remotion project choose an **unused** path. In Git Bash, run the following commands (omit `--flat` for Blender work).
 
 ```bash
 EDIT="$PWD/edit"
@@ -24,18 +24,18 @@ python -I -X utf8 "$S/scripts/project.py" "$EDIT" --flat &&
   cd "$EDIT" && cp -n "$S/assets/hook-plan.md" src/hook-plan.md
 ```
 
-При отказе не чисти папку. Обычный `project.py` не создаёт готовую сцену: добавь `src/index.ts`, `src/Root.tsx` и компоненты; установка и пробы — `render.md`. Далее пути проекта считаются от `EDIT`. Перенеси в `public/` только нужные локальные ассеты, сохрани оригиналы и ссылки на источники. Для простого FFmpeg-монтажа Remotion и Blender не нужны: выдели отдельный корень со `src/`, `out/`, скопируй туда шаблон плана в `src/` и сохрани воспроизводимую команду сборки.
+If setup fails, leave the folder intact. A standard `project.py` run does not create a finished scene. Add `src/index.ts`, `src/Root.tsx` and components. See `render.md` for installation and trial runs. From here on, project paths are relative to `EDIT`. Copy only the necessary local assets into `public/`. Preserve originals and source links. A simple FFmpeg cut needs neither Remotion nor Blender. Give it a separate root with `src/` and `out/`, copy the plan template into `src/` and save a reproducible build command.
 
-## 3. Собери черновик
+## 3. Assemble the rough cut
 
-- Заполни `src/hook-plan.md`, включая гипотезу. Стартовая примерка для 30 с: до 1,5 с — предмет и обещание, до 3 с — контекст или ранняя проверка, до 22 с — развитие, до 27 с — результат, остаток — читаемый финал и один CTA, только если нужен. Меняй по материалу, не подгоняй речь. Для трудного начала открой «Первый кадр» в `hook-craft.md`.
-- Определи роль каждого аудиофайла по содержанию и задаче. Даже единственный WAV может быть интервью, а не музыкой. Сохрани речь и полезную атмосферу. Если музыка действительно нужна и доступна, выбери окно по `beat-sync.md` §§1–2 **до** привязки монтажных событий. Например, 12 с трека в окне 9–39 с = 3 с от начала окна. Лирика не обязательна.
-- Запиши `src/timing.json` по контракту `SKILL.md`. На черновом просмотре проверь, понятны ли обещание и результат без декоративных слоёв, не потерялось ли условие при сокращении, хватает ли времени заметить изменение.
+- Fill in `src/hook-plan.md`, including the hypothesis. For a 30 s draft, try introducing the subject and promise by 1.5 s, context or an early check by 3 s, development through 22 s, the result by 27 s and a readable close in the remaining time. Add one CTA only if needed. Adapt to the material and preserve natural speech. If the opening is difficult, see “The first frame” in `hook-craft.md`.
+- Determine each audio file's role from its content and the brief. Even a lone WAV may be an interview rather than music. Preserve speech and useful ambience. When music is needed and available, choose the window per `beat-sync.md` §§1–2 **before** anchoring edit events. For example, 12 s into a track falls 3 s into a 9–39 s window. Lyrics are optional.
+- Write `src/timing.json` according to the contract in `SKILL.md`. Review the rough cut to check that the promise and result make sense without decorative layers, that trimming preserved essential conditions and that viewers have time to notice the change.
 
-## 4. Доведи и проверь
+## 4. Finish and verify
 
-Для графики открой нужный раздел `motion-guide.md`. Не перекрывай ключевой UI. Модель извне — лишь по явному запросу, с `manifest.json` и проверкой импорта по `assets-and-models.md`; иначе используй собственную геометрию или схему.
+For graphics, open the relevant section of `motion-guide.md`. Keep essential UI visible. Use an external model only on explicit request, with `manifest.json` and an import check per `assets-and-models.md`. Otherwise use your own geometry or a diagram.
 
-- Предметное 3D: **до рендера всей сцены** проверь форму в свете, материал, шрифт на корпусе и движение блика по `product-3d.md`.
-- SFX: сначала отбор по `sound-guide.md`, не по числу маркеров. Если ничего не подходит, не засоряй микс. В Remotion при наличии синхронных эффектов подключи один `SoundLayer` по `sync.md`.
-- Есть речь — после фиксации склеек подготовь субтитры по `captions.md`, добавь их в кадр до финального рендера и сохрани SRT. Заверши по `delivery.md` на последнем экспорте.
+- Product 3D — **before rendering the entire scene**, check the lit shape, material, lettering on the body and highlight movement per `product-3d.md`.
+- SFX — select sounds by fit per `sound-guide.md`, regardless of marker count. Leave the mix clean if nothing fits. When using synchronized effects in Remotion, connect a single `SoundLayer` per `sync.md`.
+- For speech, prepare subtitles per `captions.md` once cuts are locked. Place them on screen before the final render and save the SRT. Complete the checks in `delivery.md` on the latest export.
