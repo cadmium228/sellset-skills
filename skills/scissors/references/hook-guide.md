@@ -1,10 +1,6 @@
 # Story, hooks, and retention
 
-A complete working guide to the story side of the integrated `scissors` skill: the viewer contract, promise, beats, markers, and handoff to visuals and sound.
-
-The goal is an exact match between what the video promises, the value it shows, and what the viewer expects. The first frame starts the story, the middle develops it, and the ending delivers on the promise. Algorithm tricks cannot save an empty or unreliable video: a misleading hook gets an early click and an early exit.
-
-Default structure: **specific result or conflict → early proof → development without repetition → full payoff → brief call to action (CTA) if needed**. This is a sequence of ideas, not a universal timeline or a guarantee of views. Stories, jokes, and experiments may put the parts in a different order, but each part still has a job to do.
+Default to **specific result or conflict → early proof → development → full payoff → brief call to action (CTA) if useful**. Adapt the order to the material. A joke can establish the stakes early and save the punchline.
 
 ## Choose the level of detail
 
@@ -18,27 +14,22 @@ Follow `SKILL.md` for response format and files. For a text plan, use the sectio
 - Verify the central factual claim against the user's material or a reliable source before building the promise around it. An original animation illustrates a model but does not prove a fact on its own. Label it as a diagram, propose a test the viewer can verify, or narrow the claim. If verification is impossible in the current task, say so clearly once rather than scattering caveats throughout the text. If the creator's personal experience is the only source and details and proportions are missing, limit the promise to the visible result. Do not fill in the gaps for the creator.
 - If the topic is missing and you cannot infer it from the material, ask one question about the content. If the topic is clear, make a reasonable assumption about platform and format, state it, and continue without a questionnaire. Do not stop just because there is no footage: create suitable graphics you are allowed to use or write a script. Ask for source material when the task truly depends on it.
 - For fiction or comedy, use the scene itself, the action on screen, or a clear setup in place of factual proof. Do not invent unnecessary sources for a fictional story.
-- If the opening line falls flat, consult the relevant section of `references/hook-craft.md`. See `references/audit.md` to review an existing video or the relevant genre in `references/examples.md` for a worked example.
+- See `references/audit.md` to review an existing video or the relevant genre in `references/examples.md` for a worked example.
 
 ## 2. Make a contract with the viewer
 
-Define these points before writing the lines:
+1. **Viewer.** Name a situation the viewer recognizes and what they expect to happen. Assume someone discovering the creator for the first time unless the brief says otherwise.
+2. **Payoff.** Locate the exact shot, line, decision or demonstration worth staying for. What can the viewer do, understand or feel afterward? Narrow the promise to what the material can deliver. Mark proposed shots as such.
+3. **Opening.** For TikTok, use “TikTok openings” in `references/hook-craft.md` before scripting. Compare distinct ways into the same payoff privately. Pick the one this viewer can recognize and the next beat can substantiate most directly. Keep a required opening and improve the transition around it.
+4. **Continuation.** Write the opening and the next action together. What will the viewer want to see next? Give them part of that answer immediately. If the result opens the video, the payoff can be the missing method, condition or consequence.
 
-1. **Viewer:** Who is watching right now, and what do they already know? “Everyone” is not an answer.
-2. **One takeaway:** What will the viewer be able to explain, repeat, recognize, or choose after watching?
-3. **Promise:** What specific benefit or resolution does the video offer? Use this structure: “For [viewer], I'll show [observable result] and back it up with [evidence].”
-4. **First frame:** Show a familiar object, a result, a mistake, or an action already underway. Do not open with a logo, a greeting, an introduction to the creator, or a long setup.
-5. **Early verification:** Show a test, comparison, real screen, source material, or other evidence before asking the viewer to trust you or take action.
-6. **Main question:** If useful, leave one question open that the video will actually answer. Do not manufacture suspense when the value is immediately clear.
-7. **Payoff:** Give the exact result or answer the opening promised. If the available material cannot deliver on the promise, narrow it or change the presentation format.
-
-The opening line should add information to the image, not repeat what viewers can see just to fill the soundtrack. Cut “Hi, everyone,” “Today I'll tell you,” “Watch till the end,” and “You won't believe this” whenever you can name the subject, stakes, or result instead.
-
-For a new editing project, copy `assets/hook-plan.md` to `src/hook-plan.md` and fill it out without leaving placeholders. For text-only advice, use the same sections directly in the reply without creating files. Do not ask the user to fill in the template themselves.
+Use one selected opening in a script or edit. For hook ideas, offer 3–5 distinct options unless the user specifies a count. Recommend one and say why it fits the material. For a new editing project, fill out `src/hook-plan.md` from `assets/hook-plan.md`. Keep text-only advice in the reply.
 
 ## 3. Build a progression, not a string of distractions
 
-Use the stages below to check what each segment contributes. Let the time needed to show the proof and the natural pace of speech determine the length. Do not stretch or rush the material to hit a mythical ideal runtime.
+Read straight from the hook into the next beat. If the script starts over with a greeting, backstory or a second promise, move the first revealing action forward. Let the proof and natural pace of speech determine the length.
+
+**Example TikTok sketch.** A mother snaps a lid onto a full container marked «Среда». From the doorway, «Мам, я во вторник уезжаю». She pauses, peels off the label and writes «В поезд». End on the suitcase already packed with containers. The first label makes the objection understandable, the relabeling answers it, and the wider shot lands the joke. For a sound demonstration see Example 6 in `examples.md`.
 
 | Stage | What the viewer should get | What to cut |
 |---|---|---|
@@ -74,9 +65,10 @@ First review a short preview of the opening and the hardest part of the proof, t
 
 | Check | If it fails |
 |---|---|
-| The first frame makes the subject recognizable and the stakes clear without any channel context | Change the image or start with a later action. Do not try to rescue the frame with a large text overlay |
-| The opening line is specific and natural to say | Cut the introduction and reduce the line to one idea |
-| The main action is clear without sound or captions | Rework visual cause and effect using the visuals guide (`references/motion-guide.md`) |
+| The first frame makes the situation recognizable without any channel context | Change the image or start with a later action. Let the first words or sound add the stakes |
+| Any opening line is specific and natural to say | Cut the introduction and reduce the line to one idea |
+| The next beat rewards the viewer's first expectation | Move the first clue, reaction or demonstration up and remove the second introduction |
+| The main action reads on mute. For dialogue or a sound demo, the image and captions establish what to listen for | Reframe the action or clarify the setup with accurate captions |
 | The proof supports the exact promise | Show a real test or narrow the wording |
 | Each middle beat shows a new state | Remove repetition and decorative transitions |
 | Changes in the picture and sound have a reason | Cut metronomic edits and unmotivated accents |
@@ -85,7 +77,7 @@ First review a short preview of the opening and the hardest part of the proof, t
 | Speech is clear over effects and music, with no dropouts or clicks | Lower or remove the effect and fix the edit point and pause |
 | `check_plan.py --strict` passes, `sync.py --check` confirms the sync is current, and exported frames and tracks match the plan | Fix the markers or sound and rebuild. Do not doctor the report |
 
-For an existing video, find the first moment the viewer loses track of the subject, why something happens, or why they should keep watching. Follow `references/audit.md`. Preserve strong evidence and scenes that work. Do not redo everything just for a new style. If asked for hook variations, change the first frame and opening line as a pair while keeping the payoff the same. If you have only a description and no video file, do not pretend to give a frame-by-frame review. Propose a new structure based on the description and flag what needs checking against the actual material.
+For an existing video, follow `references/audit.md`. Locate the first likely point of confusion or lost interest. Preserve strong evidence and scenes that work. With a description alone, propose a structure and flag what needs checking against the footage.
 
 Before delivery, perform the applicable checks in `references/delivery.md`. Without playback, report only the measurements and frames you actually reviewed.
 
@@ -96,7 +88,7 @@ Before publishing, write down a hypothesis, not a view forecast: which segment m
 - Use the metric definitions and availability notes in `references/platforms.md`. Views, retention, completions, return visits, and reactions answer different questions. Do not reduce them all to one percentage.
 - For early exits, first check for a mismatch between the first frame, opening line, and expectations set by the traffic source. For a mid-video dip, check for repetition, weak development, or late proof. These are hypotheses, not automatic diagnoses.
 - Compare versions carefully: the topic, audience, traffic source, and publication time may also differ. Do not claim causation based on one video.
-- Change one variable per iteration: the first frame and opening line as a pair, the order of the proof, a shorter middle, or the ending. Do not change everything at once and conclude that the template guaranteed the result.
+- Separate creative options from a test. To isolate the opening line, keep the first shot, delivery pace, proof, body and payoff fixed. If both shot and line change, compare only the openings as a whole. For example, if a retention curve is available, check whether more viewers reach the first demonstration when the line names the surprising source of the sound.
 
 ## 7. Deliver the result
 

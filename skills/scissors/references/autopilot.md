@@ -28,7 +28,8 @@ If setup fails, leave the folder intact. A standard `project.py` run does not cr
 
 ## 3. Assemble the rough cut
 
-- Fill in `src/hook-plan.md`, including the hypothesis. For a 30 s draft, try introducing the subject and promise by 1.5 s, context or an early check by 3 s, development through 22 s, the result by 27 s and a readable close in the remaining time. Add one CTA only if needed. Adapt to the material and preserve natural speech. If the opening is difficult, see “The first frame” in `hook-craft.md`.
+- For TikTok, use “TikTok openings” in `hook-craft.md` before locking the story. Find the strongest moment anywhere in the material. Try starting there, then just before it. Which cut gives a stranger enough context to care and a reason to stay for the next action? Keep the better sequence in `src/hook-plan.md` and fill in the hypothesis.
+- For any platform, complete the plan around the actual demonstration, story or joke. In a short tutorial the result can already be visible at `hook`. Use `payoff` to show how to reproduce or verify it. Let the action and natural speech set the pace. Add one CTA only if useful.
 - Determine each audio file's role from its content and the brief. Even a lone WAV may be an interview rather than music. Preserve speech and useful ambience. When music is needed and available, choose the window per `beat-sync.md` §§1–2 **before** anchoring edit events. For example, 12 s into a track falls 3 s into a 9–39 s window. Lyrics are optional.
 - Write `src/timing.json` according to the contract in `SKILL.md`. Review the rough cut to check that the promise and result make sense without decorative layers, that trimming preserved essential conditions and that viewers have time to notice the change.
 

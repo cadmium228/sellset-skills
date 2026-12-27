@@ -42,6 +42,8 @@ ffmpeg -nostdin -v error -xerror -i "$VIDEO" -map 0:v -map '0:a?' -f null -
 
 ## 3. Review the viewing experience
 
+- **TikTok openings you edited.** During the first normal-speed viewing, follow the opening through the next action. Can a new viewer spot the telling detail before the cut? Does the next beat give them something new? Check for a second intro, a repeated preview or a caption that hides the reveal. For sound-led openings, check the first audible attack and whether the muted version makes the setup clear.
+
 - **Title frames.** Inspect the opening and each new chapter, including the frames where titles animate in. Remove any added decorative heading above the title and its dots, rules or other ornaments. Keep requested wording, speech captions and labels that identify objects.
 
 - **Edits with speech.** Confirm that captions are actually visible in the final video and that a separate SRT matches this version. Check the opening, fast dialogue, and last line. Honor any request for a different format or no captions.

@@ -17,6 +17,12 @@ Use `bin/fish-audio.exe` relative to this installed SKILL.md or `fish-audio` on 
 
 Operational commands write one JSON object to stdout. Read stderr separately and check the exit code before using the result. Generation sends text to Fish Audio and may consume credits. Only generate audio for the requested voiceover. The CLI reads `FISH_AUDIO_API_KEY` or the key saved in the GUI. If neither is available, suggest saving the key in the app's API key settings. Never request the key in chat or print it.
 
+## Use the latest free model
+
+**Before each new synthesis task, run `& $cli models` and set `$modelId` to the newest available free TTS model in `items[].id`.** The current example is `s3-pro-free`. Use its successor as soon as a newer free model is available. Compare model versions numerically among IDs ending in `-free`. Do not rely on list order or `defaultModel`, which may be paid.
+
+Pass `$modelId` explicitly to every generation and batch. If the catalog lookup fails, the latest free model is unclear, or it cannot handle the request, stop and explain the issue. Never switch to a paid model without explicit user approval.
+
 ## Choose a popular, high-quality voice
 
 Keep a voice ID or role assignment the user has specified. Reuse one ID per recurring role. Otherwise, **start with the most-used ready voices in the requested language and audition the best matches for the role**. A default search page can arrive out of order. Rank by numeric `taskCount`, which measures use. It cannot establish recording quality.
@@ -54,11 +60,11 @@ $ranked | Select-Object -First 12 id, title, taskCount, source, languages, tags
 ## Generate and sync speech
 
 ```powershell
-& $cli generate --voice $voiceId --input narration.txt --out narration.wav --srt --vtt
+& $cli generate --model $modelId --voice $voiceId --input narration.txt --out narration.wav --srt --vtt
 & $cli subtitles --input narration.json --out alternate.srt
 ```
 
-Supply UTF-8 text through a file, `--input -` or `--text`. Choose an unused output filename. For narration, pass delivery directions to `--instructions` without enclosing brackets and set `--speed` between 0.5 and 2. For a continuous dialogue, choose a model that supports it, repeat `--voice` for 2–6 distinct voices and insert `<|speaker:0|>`, `<|speaker:1|>` and so on in the text in flag order.
+Supply UTF-8 text through a file, `--input -` or `--text`. Choose an unused output filename. For narration, pass delivery directions to `--instructions` without enclosing brackets and set `--speed` between 0.5 and 2. For a continuous dialogue, confirm that the selected free model supports it, repeat `--voice` for 2–6 distinct voices and insert `<|speaker:0|>`, `<|speaker:1|>` and so on in the text in flag order.
 
 Timings are enabled by default. In the JSON referenced by each result's `timings` field, `segments[].start` and `end` are in seconds from the start of the clip. A segment may span several words and `duration` may be null. For editing, add the clip's position on the video timeline to each timestamp. To get frame numbers, multiply absolute times by FPS and round. Recalculate intervals after a speed change. The `subtitles` command works offline. Reuse saved timing JSON to produce subtitles without synthesizing the voice again.
 
@@ -68,6 +74,7 @@ For a game or independent scenes, map each role to an actual catalog ID in JSON.
 
 ```powershell
 @{
+  model = $modelId
   format = 'wav'
   cast = @{ guide = $guideId; player = $playerId }
   lines = @(

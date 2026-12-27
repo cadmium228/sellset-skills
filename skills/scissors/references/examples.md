@@ -34,7 +34,7 @@ All examples below are instructional. The people, numbers, results, and names ar
 
 **CTA:** skip it unless the follow-up offers something useful in its own right. If there is a template, add one short step after the payoff.
 
-**Hypothesis:** if viewers leave before `proof`, the first frame does not clearly show the difference between the original, messy list and the clean one. The next version changes only the composition of the first frame: use a before-and-after split screen or zoom in on the duplicates.
+**Hypothesis.** The duplicate IDs may be too small to spot. Try a closer opening crop with the same audio. Check how many viewers reach the clean list if the retention curve is available.
 
 ## Example 2. Visual experiment: light-source size and the shadow edge
 
@@ -67,7 +67,7 @@ All examples below are instructional. The people, numbers, results, and names ar
 
 **CTA:** not needed if the next step provides no additional benefit.
 
-**Hypothesis:** if viewers leave before `proof`, the first frame does not clearly show the difference. In the next version, change only the composition of the comparison.
+**Hypothesis.** Aligning the two shadow edges across the split may make the difference easier to see. Keep the voice and cuts fixed. Compare retention into the setup shot if available.
 
 ## Example 3. Personal story: failure, choice, result
 
@@ -101,7 +101,7 @@ All examples below are instructional. The people, numbers, results, and names ar
 
 **CTA:** one step after the payoff: “Look at your opening screen. Tell me what a client sees in the first two seconds” — if the creator is ready to answer comments.
 
-**Hypothesis:** if viewers leave in the middle, the setup takes too long. The next version reduces the context to one sentence and shows the new screen earlier.
+**Hypothesis.** The setup may take too long. Trim it to one sentence and see whether more viewers reach the new screen, if the data allows.
 
 ## Example 4. Humor: a sketch without proof
 
@@ -142,7 +142,7 @@ All examples below are instructional. The people, numbers, results, and names ar
 
 **What works:** the demonstration itself at the end and the honest result on screen. Keep those.
 
-**Where the viewer is lost:** the opening frame shows neither the subject nor what’s at stake. The greeting, logo, and announcement all come before the first useful information. Viewers start dropping off in the opening seconds, not because of the editing in the middle.
+**First likely obstacle.** The greeting, logo and announcement take up a third of the clip before viewers see what is at stake. The edit suggests a risk of early exits. Actual drop-off is unknown.
 
 **Minimum edits:**
 
@@ -163,4 +163,20 @@ All examples below are instructional. The people, numbers, results, and names ar
 
 In this example, `proof` and `hook` can share one frame because the opening frame already shows the result. If the project requires separate events, move `proof` to the first frame of the demonstration rather than stretching the video.
 
-**Hypothesis:** if the available metrics show a drop in early exits, the problem was a mismatch between the first frame and the promise, not the length or editing style. The next iteration changes only the first “frame + line” pair and leaves the payoff and demonstration untouched.
+**Hypothesis.** Opening on the result may help viewers recognize the benefit. Several things changed in this recut, including the runtime. To isolate the opening image in the next comparison, vary only that shot and keep the audio, demonstration and duration fixed.
+
+## Example 6. TikTok openings for a sound demonstration
+
+Suppose the creator recorded a bag of starch in their kitchen and has a close shot of boots in snow, a video of the recording and the edited scene. The viewer makes short films at home. The payoff is a repeatable way to recreate a footstep and a chance to judge the finished sound.
+
+| Approach | First image and sound | Next action | Reason to stay |
+|---|---|---|---|
+| Surprise | A boot sinks into snow. One dry crunch, then «Этот снег я записал на кухне». | On the next crunch, cut to fingers compressing the bag beside a mic. | How can a kitchen sound pass for a winter walk? |
+| Prediction | A hand holds a bag of starch next to a mic. A boot hangs mid-step on the monitor. «Когда сжимать пакет?» | Play a silent step. Squeeze the bag in time with the replay. | The viewer can guess the exact moment and check it by ear. |
+| No speech | In a vertical split, the boot lands just as fingers squeeze the bag. One shared crunch. | The boot lifts, the grip loosens. On the second step pull back just enough to reveal the starch label and mic. | The synchronized movement makes the trick visible even on mute. |
+
+**Pick for a general feed.** Use the first version if the crunch is clear. The kitchen line changes what the viewer thinks they just heard. Let the speech caption carry that surprise on mute. If words would mask the sound or the brief rules out speech, choose the third version.
+
+**Carry the first version through the cut.** At `proof`, let the viewer hear the bag alone. Once the source is obvious, the remaining question is timing. At `development`, show the hand matching the heel landing on the monitor. At `payoff`, replay two steps full screen with only the finished Foley. At `end`, let the last crunch decay. If the clip only shows the boots, propose recording the missing kitchen shot or drop the kitchen claim.
+
+**One change to test.** Compare «Этот снег я записал на кухне» with «Вот как я озвучил эти шаги» over the same opening. Keep delivery length, caption styling, crunch and reveal fixed. If the kitchen detail sparks curiosity, more viewers may reach the bag reveal. Check retention there and at the finished replay if available. A gain confined to the reveal suggests looking at the transition to the timing lesson.

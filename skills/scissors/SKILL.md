@@ -1,6 +1,6 @@
 ---
 name: scissors
-description: "Create, revise, review and export videos, especially Shorts, Reels, TikTok and VK Clips. Use for scripts and hooks, interviews, promos, screencasts, animation, timecoded edits, automatic SRT/WebVTT captions, local Russian speech recognition with GigaAM, voiceovers, SFX, Foley, music sync and video analysis."
+description: "Create, revise, review and export videos, especially Shorts, Reels, TikTok and VK Clips. Use for hooks, first frames, viewer retention, scripts, interviews, promos, screencasts, animation, timecoded edits, automatic SRT/WebVTT captions, local Russian speech recognition with GigaAM, voiceovers, SFX, Foley, music sync and video analysis."
 ---
 
 # Scissors
@@ -15,13 +15,15 @@ Decide **what the viewer should see, understand or hear**. Assemble a plain cut 
 
 Use the row that matches the requested result. Read the relevant sections in `references/`. Take a brief request to make a video all the way through checking the exported file. Skip the full edit for a single revision, analysis or standalone track.
 
+**When creating or improving a TikTok opening**, also read “TikTok openings” in `references/hook-craft.md`. This includes scripts and full edits, even when the brief never mentions a hook. Compare distinct ways in, choose one and carry it straight into the first revealing action. Respect approved openings and the scope of narrow edits.
+
 For the Git Bash examples, set `S="$HOME/.agents/skills/scissors"`. In PowerShell, use `$S = "$HOME/.agents/skills/scissors"` and the same Python commands with quoted paths. For other installations, point to the directory containing this `SKILL.md`.
 
 | Request | Start here | Result |
 |---|---|---|
 | “Make a video,” a promo or a project overview with few details | `autopilot.md` | A verified export built from actual material |
 | “Remove the pause,” “replace the title” or a list of revisions to a specific cut | `editing.md` → “Revising an existing cut” | A new version preserving approved sections, with edit points checked |
-| Idea, hook or opening frame | `hook-craft.md` | 3–5 opening shots paired with lines, how each works, what differs and one testable hypothesis with a shared payoff |
+| Idea, hook or opening frame | `hook-craft.md` | Lead with the best fit and why. For options, give 3–5 distinct openings by default, each with a first image, line or sound and next beat. Keep the payoff fixed and suggest one change to test |
 | Script, storyboard or voiceover copy | `hook-guide.md` §§2–3, 6 | Viewer, takeaway, promise, first line, beats, evidence, payoff and hypothesis |
 | Critique or redesign | `audit.md` | Strengths, first likely drop in attention and the smallest useful change. Never invent timestamps or analytics |
 | Footage, interviews, highlights or B-roll | `editing.md` | Selects → rough cut → fine cut. Add `agents.md` for multiple editors or a large archive |
@@ -34,7 +36,7 @@ For the Git Bash examples, set `S="$HOME/.agents/skills/scissors"`. In PowerShel
 | SFX, Foley or individual WAV files | `sound-guide.md` | WAV files and `CREDITS.md`. Consult `sources.md` for rights, `sync.md` for timing and `mix.md` for mixing as needed |
 | File check or export | `delivery.md` | Verify without rebuilding. For encoding, see `ffmpeg.md` §3 |
 
-Choose a single story structure from `patterns.md`, a worked case from `examples.md` or platform metrics from `platforms.md` as needed. For motion graphics, use `motion-design.md` for style, `motion-patterns.md` for individual components and `style.md` for palettes and visual references.
+Choose a single story structure from `patterns.md`, a worked case from `examples.md` (Example 6 compares TikTok openings) or platform metrics from `platforms.md` as needed. For motion graphics, use `motion-design.md` for style, `motion-patterns.md` for individual components and `style.md` for palettes and visual references.
 
 ## Scope and constraints
 
