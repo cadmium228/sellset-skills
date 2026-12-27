@@ -3,7 +3,7 @@ name: landing-master
 description: "Design, build, refine or review conversion-focused one-page websites for services and products. Use for requests such as 'build a site', 'build a landing page', 'make it beautiful', 'like putilkovoauto / mayasourcing / averis', SaaS or developer tool pages, portfolios, events, newsletters, promotions, pricing, reviews, booking forms, redesigns and variants. Choose from 14 visual styles by niche or user wording, including Swiss, luxury and brutalist. Ask first if no style is specified. Includes a design contract, evidence for 18 offer types, regulatory guidance, framework setup, stock media, tokens, interaction recipes and automated template checks. Not for multi-page apps, dashboards or native apps."
 ---
 
-# Landing Master
+# Landing Master (sync test)
 
 ## Purpose
 
