@@ -1,72 +1,72 @@
-# Sources and terms of use
+# Источники и условия
 
-## Built-in library
+## Встроенная библиотека
 
-The skill ships with metadata only: the `assets/catalog.json.gz` catalog for `wyz`, `bart`, and `plink`, and the `assets/field.json.gz` index for `fs`. It contains no audio files. Each selected sound downloads on first use and is cached (see below).
+В скилле лежат только метаданные: каталог `assets/catalog.json.gz` для `wyz`, `bart`, `plink` и индекс `assets/field.json.gz` для `fs`. Аудиофайлов внутри нет — выбранный звук скачивается при первом использовании и кешируется (см. ниже).
 
-| Bank | Contents | Rights and format |
+| Банк | Состав | Основание и формат |
 |---|---|---|
-| `wyz` | 320 effects from the [Wyzowl SFX Kit](https://github.com/wyzowl/sfx-kit/tree/92780e7ab0cdfb557497a988089c47f46e8c7412) | [CC0 1.0](https://github.com/wyzowl/sfx-kit/blob/92780e7ab0cdfb557497a988089c47f46e8c7412/LICENSE). Published WAV files created by synthesis. Hashes checked against `sounds.json`. |
-| `bart` | 103 files and 6 core effects from the [Barty-Bart collection](https://github.com/Barty-Bart/motion-graphics/tree/3d83d987d658601d8a1269eb691622bdcd427335/skills/sound-effects) | The [manifest](https://github.com/Barty-Bart/motion-graphics/blob/3d83d987d658601d8a1269eb691622bdcd427335/skills/sound-effects/sfx/manifest.json) lists the selected OGG files as CC0 1.0. Links point to the creators on Freesound and Kenney. Some files are compressed previews. Converting them to WAV does not restore lost quality. External Mixkit files from `runtime` are not included. |
-| `plink` | 274 game effects, each with 4 variations, from [PlinkFX v0.3.0](https://github.com/maximilianfeix/plinkfx/releases/tag/v0.3.0) | Ready-made WAV files from `plinkfx-wav-ogg.zip`. `LICENSE-SOUNDS.txt` applies CC0 1.0 to the audio synthesized by the creators. No engine code is needed. License texts are in `assets/licenses/`. |
-| `fs` | 20 recordings by default. With `--online`, you can search and download from 6,716 entries, including those 20. | [FSD50K](https://doi.org/10.5281/zenodo.4060432) via the [sfx-skill v0.1.3 subset](https://github.com/owoevan-dev/sfx-skill/releases/tag/v0.1.3). The file creators specified CC0 1.0. Check rights and provenance against `source`. |
+| `wyz` | 320 эффектов [Wyzowl SFX Kit](https://github.com/wyzowl/sfx-kit/tree/92780e7ab0cdfb557497a988089c47f46e8c7412) | [CC0 1.0](https://github.com/wyzowl/sfx-kit/blob/92780e7ab0cdfb557497a988089c47f46e8c7412/LICENSE). Опубликованные WAV, созданные синтезом. Хеши сверены с `sounds.json`. |
+| `bart` | 103 файла и 6 основных эффектов из [подборки Barty-Bart](https://github.com/Barty-Bart/motion-graphics/tree/3d83d987d658601d8a1269eb691622bdcd427335/skills/sound-effects) | В [манифесте](https://github.com/Barty-Bart/motion-graphics/blob/3d83d987d658601d8a1269eb691622bdcd427335/skills/sound-effects/sfx/manifest.json) у выбранных OGG стоит CC0 1.0. Ссылки ведут к авторам на Freesound и Kenney. Часть файлов — сжатые превью. Преобразование в WAV не восстанавливает утраченное качество. Внешние Mixkit-файлы из `runtime` не включены. |
+| `plink` | 274 игровых эффекта, каждый в 4 вариантах из [PlinkFX v0.3.0](https://github.com/maximilianfeix/plinkfx/releases/tag/v0.3.0) | Готовые WAV из `plinkfx-wav-ogg.zip`. `LICENSE-SOUNDS.txt` распространяет CC0 1.0 на аудио, созданное авторами с помощью синтеза. Код движка не нужен. Тексты лицензий — в `assets/licenses/`. |
+| `fs` | 20 записей по умолчанию. С `--online` доступен поиск и скачивание по 6 716 позициям, включая эти 20 | [FSD50K](https://doi.org/10.5281/zenodo.4060432) через [выборку sfx-skill v0.1.3](https://github.com/owoevan-dev/sfx-skill/releases/tag/v0.1.3). Авторы файлов указали CC0 1.0. Права и происхождение сверяй по `source`. |
 
-[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) allows modification and commercial use without mandatory attribution. Keep source information in the project. An audio file’s license does not guarantee consent from the people recorded or rights to any work captured incidentally.
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) допускает изменение и коммерческое использование без обязательного указания автора. Сохраняй происхождение в проекте. Лицензия на аудиофайл не гарантирует согласие людей в записи или права на случайно попавшее в неё произведение.
 
-FSD50K — Eduardo Fonseca, Xavier Favory, Jordi Pons, Frederic Font, and Xavier Serra, Music Technology Group, Universitat Pompeu Fabra. E. Fonseca et al., “FSD50K: An Open Dataset of Human-Labeled Sound Events”, IEEE/ACM Transactions on Audio, Speech, and Language Processing 30 (2022), 829–852. [Original dataset](https://doi.org/10.5281/zenodo.4060432), [metadata under CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Sound Studio selected entries from the CC0 index, shortened and renamed fields, and added search terms and archive offsets. Rights to the metadata differ from rights to the individual sounds. Preserve this attribution when distributing the index.
+FSD50K — Eduardo Fonseca, Xavier Favory, Jordi Pons, Frederic Font и Xavier Serra, Music Technology Group, Universitat Pompeu Fabra. E. Fonseca et al., “FSD50K: An Open Dataset of Human-Labeled Sound Events”, IEEE/ACM Transactions on Audio, Speech, and Language Processing 30 (2022), 829–852. [Исходный набор](https://doi.org/10.5281/zenodo.4060432), [метаданные CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). В Sound Studio отобраны позиции из индекса CC0, сокращены и переименованы поля, добавлены поисковые слова и смещения в архивах. Права на метаданные и на отдельные звуки различаются. При передаче индекса сохрани эту атрибуцию.
 
-## On-demand downloads and caching
+## Загрузка по требованию и кеш
 
-`sound.py` retrieves only the selected files needed for `get`, `preview`, or `render`:
+`sound.py` получает только выбранные файлы, которые понадобились для `get`, `preview` или `render`:
 
-- `wyz` and `bart` files download over HTTPS from `raw.githubusercontent.com` at the commits pinned in the table.
-- `plink` uses a single HTTP Range request to retrieve the selected file from the pinned release’s `plinkfx-wav-ogg.zip`. The catalog stores archive member offsets, so you do not need the full archive.
-- `fs` uses `gh api` to download a byte range from a public release (see below).
+- `wyz` и `bart` скачиваются по HTTPS с `raw.githubusercontent.com` по закреплённым коммитам из таблицы.
+- `plink` скачивается одним Range-фрагментом из `plinkfx-wav-ogg.zip` закреплённого релиза: смещения членов архива лежат в каталоге, полный архив не нужен.
+- `fs` скачивается через `gh api` по диапазону байтов из публичного релиза (раздел ниже).
 
-Each file is checked against the SHA-256 hash in the catalog. A mismatch is an error. Files are cached in `%LOCALAPPDATA%\scissors\cache\sounds` on Windows and in `$XDG_CACHE_HOME/scissors/sounds` or `~/.cache/scissors/sounds` elsewhere. Override the path with `SCISSORS_CACHE`. You can delete the cache at any time without breaking the skill. It will download what it needs again. In `search` results, `local: true` means that all files for a sound are already cached.
+Каждый файл сверяется по SHA-256 из каталога; несовпадение считается ошибкой. Готовые файлы кешируются в `%LOCALAPPDATA%\scissors\cache\sounds` в Windows, в `$XDG_CACHE_HOME/scissors/sounds` или `~/.cache/scissors/sounds` в остальных случаях; путь можно переопределить переменной `SCISSORS_CACHE`. Кеш можно удалить в любой момент: скилл не сломается и снова скачает нужное. `local: true` в выдаче `search` значит, что все файлы звука уже в кеше.
 
-## Extended Freesound search
+## Расширенный поиск Freesound
 
-A search with `--online` reads `assets/field.json.gz` locally. The index supports searches and determines which IDs are accepted. `local: false` means the sound is not yet cached and will download during `get`, `preview`, or `render`. All `wyz`, `bart`, and `plink` sounds and the 20 default `fs` recordings are available without `--online`. For other `fs` entries, you must also specify `--online` when retrieving the files.
+Поиск с `--online` читает `assets/field.json.gz` локально. Индекс нужен для поиска и допуска id: `local: false` означает, что звук ещё не в кеше и будет скачан при `get`, `preview` или `render`. Звуки `wyz`, `bart`, `plink` и 20 записей `fs` по умолчанию доступны без `--online`; остальным позициям `fs` нужен `--online` и при получении.
 
 ```bash
 S="$HOME/.agents/skills/scissors"
 python -I -X utf8 "$S/scripts/sound.py" search 'camera shutter' --bank fs --online --details --limit 3
 ```
 
-Retrieving an `fs` file requires the GitHub CLI with access to github.com. For `wyz`, `bart`, and `plink`, ordinary HTTPS is enough; you do not need `gh`. If using a GitHub skill, run its standard connection check first. Do not ask for keys in chat. Without the GitHub CLI, use a local recording or a public download from the original page if available and permitted.
+Для получения файла `fs` нужен установленный GitHub CLI с доступом к github.com; для `wyz`, `bart` и `plink` достаточно обычного HTTPS без `gh`. При использовании GitHub-скилла сначала выполни его штатную проверку подключения. Не запрашивай ключи в чате. При работе без GitHub CLI возьми локальную запись или публичную загрузку с исходной страницы, если она разрешена и доступна.
 
 ```bash
 python -I -X utf8 "$S/scripts/sound.py" get fs:249750 --online --out out/camera-01
 ```
 
-`field.py` uses `gh api` to retrieve the byte range for one selected file from a public release and verifies the path and SHA-256 hash. Only selected material is saved in the project. For reproducible renders after `get`, use `file` to reference the exported WAV and copy the attribution from `sources.json`, including a credit to FSD50K. Do not upload user media for searches. If the release is unavailable, check `gh auth status --hostname github.com` and use a fallback source.
+`field.py` получает из публичного релиза диапазон байтов одного выбранного файла через `gh api`, сверяет путь и SHA-256. На диске проекта сохраняются только выбранные материалы. Для воспроизводимого рендера после `get` можно сослаться на экспортированный WAV через `file` и перенести атрибуцию из `sources.json` с упоминанием FSD50K. Не загружай пользовательские медиа для поиска. При недоступном релизе проверь `gh auth status --hostname github.com` и используй резервный источник.
 
-## Myinstants and other external sources
+## Myinstants и другие внешние источники
 
-1. For a specific link or title, open [Myinstants](https://www.myinstants.com/) using an available browser skill. Use `Search` and verify the full title, duration, creator, and version. For example, [VINE BOOM SOUND](https://www.myinstants.com/en/instant/vine-boom-sound-70972/) is a sound effect page. A link does not establish usage rights. Do not extract audio from someone else’s video when the original is available.
-2. Check the [site terms](https://www.myinstants.com/en/terms_of_use.html), the specific sound page, the original source, and permission for the intended use. The uploader may not be the rights holder. A `Download MP3` button does not mean CC0. Never describe an unknown license as open. If only freely licensed material is allowed, leave out any recording with unclear rights. Offer one verifiable alternative, such as `wyz:boom-hit-strong`, and clearly label it as a substitute.
-3. When use is permitted, click `Download MP3` in the browser on the correct sound page. If a tool can download from the visible link, use it. Save the file in a new, separate directory outside the program’s source tree. Do not guess the MP3 URL. A direct HTTP request may return 403. If downloading is unavailable, use an MP3 the user has already provided or share the sound page link with an explanation. Do not bypass site restrictions. Keep the file out of the shared sound bank.
-4. For material from the user, Myinstants, Freesound, or another library, use a local WAV, MP3, OGG, FLAC, AIFF, M4A, or Opus file. After decoding, check its duration and the position of the accent. Clips may be up to 5 minutes long. Extract an excerpt first if the source is longer. Plan entries must reflect the actual details and applicable permissions. If no creator is listed, say so explicitly. For CC BY, include the creator, title, link, license version, and any changes made in the final credits or publication description.
+1. Для конкретной ссылки или названия открой [Myinstants](https://www.myinstants.com/) через доступный браузерный скилл. Пользуйся `Search`, сверь полное название, длину, автора и версию. Для примера [VINE BOOM SOUND](https://www.myinstants.com/en/instant/vine-boom-sound-70972/) — страница эффекта. Ссылка не подтверждает права. Не извлекай звук из чужих видео при наличии исходника.
+2. Проверь [условия сайта](https://www.myinstants.com/en/terms_of_use.html), страницу конкретного звука, первоисточник и разрешение для нужного способа применения. Загрузчик может не быть правообладателем. Кнопка `Download MP3` не означает CC0. Не объявляй неизвестную лицензию открытой. Если нужны только свободные материалы, не добавляй сомнительную запись. Предложи один проверяемый аналог, например `wyz:boom-hit-strong`, и явно назови его аналогом.
+3. Когда использование разрешено, нажми `Download MP3` в браузере на странице нужного звука. Если доступен инструмент загрузки по видимой ссылке, используй его. Сохрани файл в отдельной новой папке вне исходников программы. Не угадывай адрес MP3. Прямой HTTP-запрос может дать 403. При недоступной загрузке используй уже предоставленный MP3 или передай ссылку на карточку с пояснением. Не обходи ограничения сайта. Файл не помещай в общий банк.
+4. Для материала пользователя, Myinstants, Freesound или другой библиотеки используй локальный WAV, MP3, OGG, FLAC, AIFF, M4A или Opus. После декодирования проверь длительность и место акцента. Допустимы короткие клипы до 5 минут, из длинного исходника предварительно выдели фрагмент. Строки плана должны отражать реальные данные и применимые разрешения. Если автор не указан, напиши это явно. Для CC BY добавь автора, название, ссылку, версию лицензии и сделанные изменения в итоговые титры или описание публикации.
 
-Here is a local file event after a permitted download. Replace the example values with verified information. Do not put private correspondence, secrets, or URLs containing access parameters in `proof`.
+Пример события для локального файла после разрешённой загрузки. Замени значения на проверенные. В `proof` не помещай приватные письма, секреты или адреса с параметрами доступа.
 
 ```json
 {
   "frame": 72,
   "file": "../sources/clip-01/accent.mp3",
-  "title": "Clip title",
-  "source": "Page for the specific recording",
-  "author": "Recording creator",
-  "license": "Actual basis for permitted use",
-  "proof": "Link to terms or permission reference",
+  "title": "Название фрагмента",
+  "source": "Страница конкретной записи",
+  "author": "Автор записи",
+  "license": "Фактическое основание использования",
+  "proof": "Ссылка на условия или реквизиты разрешения",
   "sync": "peak",
   "gain_db": -12
 }
 ```
 
-The script saves the information you supply. It does not determine the legal terms automatically. If the source cannot be distributed as a standalone file, keep it in a private working directory, use it in the edit, and deliver only the permitted result.
+Скрипт сохраняет предоставленные сведения. Юридические условия он автоматически не устанавливает. Если нельзя распространять исходник как отдельный файл, держи его в приватной рабочей папке, подключи в монтаж и передай только разрешённый результат.
 
-## Maintenance
+## Обслуживание
 
-No build is needed for normal use. `scripts/build_bank.py` takes the following arguments in order: GitHub zipball archives for the Wyzowl and Barty-Bart revisions in the table, the PlinkFX `plinkfx-wav-ogg.zip` archive, its `library/catalog.gen.json` from the same tag, and the path to a new `assets/catalog.json.gz`. It puts the license texts in `assets/licenses/` alongside the catalog. The catalog contains no audio, only paths, durations, SHA-256 hashes, URLs, and byte-range offsets. `scripts/field.py --build <fsd50k-cc0-index.json>` writes only `assets/field.json.gz` and requires an unused destination path. Store downloaded archives separately, pass them as data, work from a different directory, and run Python with `-I`. You do not need any scripts from the archives.
+В обычной работе сборка не нужна. `scripts/build_bank.py` принимает последовательно архивы GitHub zipball с ревизиями Wyzowl и Barty-Bart из таблицы, PlinkFX `plinkfx-wav-ogg.zip`, его `library/catalog.gen.json` с того же тега и путь к новому `assets/catalog.json.gz`; рядом кладёт тексты лицензий в `assets/licenses/`. Аудио в каталог не пишется: сохраняются только пути, длительности, SHA-256, URL и Range-смещения. `scripts/field.py --build <fsd50k-cc0-index.json>` пишет только `assets/field.json.gz` для пустого пути. Скачанные архивы храни по отдельности, передавай как данные, работай из другой папки и запускай Python с `-I`. Скрипты из архивов не нужны.

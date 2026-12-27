@@ -48,10 +48,10 @@ def sync(folder, *, check=False, recorded=False, online=False, sound=SOUND):
     raw_template = template.read_bytes()
     legacy_template = raw_template.replace(b'scissors/scripts/sync.py', b'motion-studio/scripts/sync.py')
     if component.exists() and component.read_bytes() not in (raw_template, legacy_template):
-        raise ValueError(f'{component.name} was edited manually. Save your changes under a separate name.')
+        raise ValueError(f'{component.name} изменён вручную. Сохраните правки под отдельным именем.')
     previous = read(pointer) if pointer.exists() else {}
     if pointer.exists() and (not isinstance(previous, dict) or previous.get('generator') != TAG):
-        raise ValueError(f'File {pointer} is in use and was not overwritten.')
+        raise ValueError(f'Занят файл {pointer}. Он не перезаписан.')
     # A rerun keeps an existing strict recording policy, even without the flag.
     recorded = recorded or previous.get('recorded', False)
     signature = inputs(plan, recorded)
@@ -60,12 +60,12 @@ def sync(folder, *, check=False, recorded=False, online=False, sound=SOUND):
         report = project / previous['report']
         if (stem.is_file() and report.is_file() and sha(stem) == previous['sha256'] and
                 sha(report) == previous['report_sha256']):
-            print('Sync is up to date.', stem, report, sep='\n')
+            print('Синхронизация актуальна.', stem, report, sep='\n')
             return previous
     if check:
-        raise ValueError('The track is missing, modified or stale. Run sync.py without --check.')
+        raise ValueError('Дорожка отсутствует, изменена или устарела. Запустите sync.py без --check.')
     if not sound.is_file():
-        raise ValueError('Set --sound to the path of Scissors scripts/sound.py')
+        raise ValueError('Укажите --sound путь к scripts/sound.py из scissors')
     versions = project / 'out' / 'sound'
     versions.mkdir(parents=True, exist_ok=True)
     # Keep source audio and attribution outside public. Only the final stem goes to Remotion.
@@ -79,20 +79,20 @@ def sync(folder, *, check=False, recorded=False, online=False, sound=SOUND):
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
         data = read(temp / 'placements.json')
         if inputs(plan, recorded) != signature:
-            raise ValueError('Project changed during the build. Run sync again.')
+            raise ValueError('Проект изменился во время сборки. Перезапустите синхронизацию.')
         checksum = sha(temp / 'sfx.wav')
         version = versions / (signature[:12] + '-' + checksum[:12])
         if version.exists():
             for f in temp.rglob('*'):
                 if f.is_file() and sha(f) != sha(version / f.relative_to(temp)):
-                    raise ValueError(f'Local files for version {version} were modified. Save them separately.')
+                    raise ValueError(f'Локальные файлы версии {version} изменены. Сохраните их отдельно.')
         else:
             temp.rename(version)
     report = version / 'placements.json'
     stem = public / 'sfx' / (checksum[:20] + '.wav')
     stem.parent.mkdir(parents=True, exist_ok=True)
     if stem.exists() and sha(stem) != checksum:
-        raise ValueError(f'Track {stem} changed. The original was left untouched.')
+        raise ValueError(f'Изменена дорожка {stem}. Исходник оставлен без изменений.')
     if not stem.exists():
         with tempfile.TemporaryDirectory(dir=stem.parent) as tmp:
             staged = Path(tmp) / stem.name
@@ -109,7 +109,7 @@ def sync(folder, *, check=False, recorded=False, online=False, sound=SOUND):
         staged = Path(tmp) / pointer.name
         staged.write_text(json.dumps(track, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
         os.replace(staged, pointer)
-    print(f"Track accents: {len(data['cues'])}. Rendered WAV and report", stem, report, sep='\n')
+    print(f"Акцентов в дорожке — {len(data['cues'])}. Собранный WAV и отчёт", stem, report, sep='\n')
     return track
 
 
@@ -124,4 +124,4 @@ if __name__ == '__main__':
     try:
         sync(args.project, check=args.check, recorded=args.recorded, online=args.online, sound=args.sound)
     except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
-        sys.exit('Scissors: ' + ('audio build failed' if isinstance(exc, subprocess.CalledProcessError) else str(exc)))
+        sys.exit('Scissors: ' + ('сборка звука не завершена' if isinstance(exc, subprocess.CalledProcessError) else str(exc)))

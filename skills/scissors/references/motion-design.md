@@ -1,83 +1,34 @@
-# Motion style: color, typography, rhythm, and sound
+# Motion-стиль: цвет, типографика, ритм, звук
 
-Practical guidelines for expressive motion graphics in reviews, promos, and explainers. Use this visual language by default for requests “in the Motion style.” What the scene communicates matters more than decoration. For Cyrillic, use Manrope from `assets/example/public/fonts/` or another font with verified Cyrillic support.
+Выбирай приёмы под задачу. Если зритель замечает эффект раньше, чем изменение по смыслу, попробуй версию без эффекта.
 
-## Color system
-One dark (or light) base + ONE hero color + one accent + neutrals. 60/30/10:
-60% base, 30% secondary surfaces, 10% hero. The hero color appears on AT MOST
-one element per frame — it directs the eye.
+## Цвет и внимание
 
-Proven palettes (adapt to user's brand if they have one):
-- Dark tech: base #0A0A0F, hero #7C3AED, accent #22D3EE, text #F4F4F5
-- Warm editorial (Claude-like): base #FAF7F2, hero #D97757, ink #1F1E1B
-- Warm premium: base #1A120B, hero #E8A33D, accent #F4E9DA
-- Clean light: base #F7F5F2, ink #1A1A1A + one saturated accent
+Одна база, один ведущий цвет, поддерживающий акцент и нейтральные тона. Стартовая пропорция 60/30/10: база, вторичные поверхности, акцент. Ярче всего один объект в моменте. Адаптируй к бренду; примеры:
 
-Glow on the hero element only:
-`boxShadow: 0 0 60px ${hero}66, 0 0 120px ${hero}33` (text: textShadow).
-More than one glowing element per frame = Vegas. Don't.
+| Характер | База | Ведущий | Дополнительный / текст |
+|---|---|---|---|
+| Тёмный техно | `#0A0A0F` | `#7C3AED` | `#22D3EE`, `#F4F4F5` |
+| Редакционный | `#FAF7F2` | `#D97757` | `#1F1E1B` |
+| Тёплый тёмный | `#1A120B` | `#E8A33D` | `#F4E9DA` |
+| Светлый | `#F7F5F2` | Акцент бренда | `#1A1A1A` |
 
-## Typography
-- Hero text: use a display face with Cyrillic support (Manrope 700–800 from the project or another font with verified Cyrillic support). Do not rely on the default system font.
-  Weight 600–800, letterSpacing -0.03em, lineHeight 1.05.
-- Reels hero size: 80–140px at 1080 wide. Landscape: 100–160px at 1920.
-- Body/captions: clean sans serif (Manrope), weight 400–500, muted color.
-- Highlight ONE word per headline: hero color, animated underline, or a pill
-  scaling in behind it 5 frames after the word lands.
-- Numbers: animated counters with tabular-nums (see motion-patterns §9).
+Для единственного светящегося объекта можно начать с тени ``boxShadow: `0 0 60px ${hero}66, 0 0 120px ${hero}33` ``. Если свечение мешает чтению, убери его. Не используй один только цвет для передачи смысла.
 
-## Scene architecture
-30s Reel structure:
-```
-0.0–1.5s  HOOK    boldest visual + claim. Movement within the FIRST 15 frames.
-1.5–3.0s  CONTEXT one line, one visual, still moving.
-3–22s     BODY    3–4 beats. Each beat: HIT -> hold (15–20 still frames) -> build.
-22–27s    PAYOFF  the result/number/demo. Biggest animation of the video.
-27–30s    CTA     one action, calm, glow on the CTA word.
-```
-- New visual element at least every 90 frames.
-- Holds are a design tool: fast move -> complete stillness -> next move.
-  Constant motion reads amateur; contrast reads expensive.
-- 9:16 safe zone: critical text inside the middle ~75% vertically (platform UI
-  covers top and bottom).
-- 5s logo stings: mark in (0–0.8s) -> wordmark (0.6–1.8s) -> detail/tagline
-  (2–3.5s) -> breathe -> exit (last 0.5s).
+## Типографика
 
-## Sound design (50% of perceived quality — never deliver silent unless asked)
-- Every entrance HIT: short whoosh/click starting 2–3 frames BEFORE the visual
-  lands (early feels synced; late feels broken).
-- Transitions: riser into the cut, bass hit ON the cut.
-- Counters: soft tick loop while counting.
-- Music bed at low volume (~0.2–0.3), ducked further under VO.
-- Pick music FIRST when possible; compute framesPerBeat = fps*60/BPM and place
-  cuts on beats.
-- Start with the local `scissors` sound library (`scripts/sound.py search ...`). For external sources, see `references/sources.md`. A set of 10 files covers almost everything: 2 whooshes, 2 clicks, a riser, a bass hit, a shimmer, a tick, a pop, and a reverse swoosh.
+- Manrope с кириллицей из `assets/example/public/fonts/` или проверенный шрифт проекта. Заголовок 600–800, стартовые `letterSpacing: '-0.03em'`, `lineHeight: 1.05`, 80–140 px при ширине 1080, 100–160 px для горизонтали 1920. Сверь реальные размеры, переносы и поля, а не только кегль.
+- Текст и субтитры — 400–500 или плотнее под фон. Выделяй ключевое слово цветом, подчеркиванием или движением подложки **после** появления слова. Для счётчиков — табличные цифры (`motion-patterns.md` §9). Не анимируй недостоверные значения как факт.
 
-## Asset generation guidance (when user generates images for the video)
-Lock a prompt skeleton, vary only the subject, keep lighting + palette words
-identical across the set, generate at final aspect ratio:
-```
-[subject], cinematic product photography, dark moody studio, [hero color] rim
-lighting, deep shadows, shallow depth of field, 9:16
-```
+## Ритм и композиция
 
-## Render settings
-- Masters for upload: `--codec h264 --crf 16` (platforms re-compress; give headroom)
-- Heavy transparency/blur stacks: add `--image-format png`
-- Preview suspicious motion at 0.25x in Remotion Studio — easing flaws invisible
-  at 1x are obvious at quarter speed.
+- Выстрой контраст «движение → состояние для чтения → следующий шаг». Добавляй новый элемент по изменению смысла. Для входа обычно достаточно 2–3 свойств и каскада, для выхода — более короткого движения либо чистого реза. Ограничь интерполяцию за активным интервалом; линейность уместна при постоянной скорости.
+- Для 30-секундного промо пример структуры в `autopilot.md` §3. Для пятисекундной заставки можно попробовать: знак 0–0,8 с → название 0,6–1,8 → деталь 2–3,5 → пауза → выход в последние полсекунды. Это примеры темпа, не покадровые предписания.
+- Стабильный скриншот может быть выразительнее панорамы. Применяй Ken Burns, параллакс, шлейф, сетку, зерно и виньетку по отдельности, когда они помогают. Сравни с чистой версией в размере телефона. Проверь поля на интерфейсе целевой площадки, не полагайся на единый «безопасный» процент.
+- Для серии создаваемых иллюстраций закрепи свет, палитру, ракурс и формат; меняй предмет. Пример: `[предмет], предметная съёмка, тёмный фон, контровой свет [цвет], вертикаль 9:16`. Не подменяй так документальные материалы.
 
-## PRE-DELIVERY CHECKLIST — run against every video before presenting it
-- [ ] Zero linear easing anywhere; every interpolate clamped
-- [ ] Entrances = 2–3 properties, staggered; nothing enters simultaneously
-- [ ] Exits animated, faster than entrances
-- [ ] Every still has Ken Burns; fast moves have motion blur
-- [ ] 5-layer stack present (bg mesh, assets, graphics, grade, grain+vignette)
-- [ ] One hero color, ≤1 hero-colored/glowing element per frame
-- [ ] Display font ≥600 weight on heroes; no default-font hero text
-- [ ] Pixel gaps (not em) between large text blocks
-- [ ] Holds exist: ≥3 moments of stillness
-- [ ] SFX on major hits, cuts on beat (if audio in scope)
-- [ ] Text inside safe zone; nothing touching frame edges
-- [ ] Rendered, frames extracted with ffmpeg, every extracted frame visually
-      inspected, issues fixed, re-rendered, re-inspected
+## Звук и проба
+
+Речь и ясность действия важнее количества слоёв. Пробуй тихий щелчок на контакте, нарастание перед сменой состояния, ненавязчивый тик счётчика или тишину. Не ставь эффект на каждый вход. Компенсируй атаку конкретного файла, не смещай всю дорожку на фиксированные кадры. Синхронизация — `sync.md`, музыкальные акценты — `beat-sync.md`.
+
+В плотном месте проверь читаемость героя, паузу и слежение за опорой на 1×. При рывке посмотри на 0,25× и покадрово. Для сложного размытия и прозрачности попробуй `--image-format=png`. Экспорт и повторная проверка после правки — `delivery.md`.

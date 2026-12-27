@@ -24,7 +24,7 @@ function plateAt(frame: number) {
 
 const Plate: FC = () => {
   const {n} = plateAt(useCurrentFrame());
-  return <Img name="Soil cross section" src={staticFile(`plate/soil_${String(n).padStart(4,'0')}.png`)}
+  return <Img name="Срез в объёме" src={staticFile(`plate/soil_${String(n).padStart(4,'0')}.png`)}
     style={{width:'100%',height:'100%',objectFit:'contain'}} />;
 };
 
@@ -59,7 +59,7 @@ const Names: FC<Props> = (text) => {
   return <AbsoluteFill ref={layer} style={{fontFamily:family,color:paint.ink,fontWeight:790,letterSpacing:'-0.04em'}}>
     {frame < fadeTo ? <div data-caption="question" style={{position:'absolute',left:column,top:height*.39,width:width*(1-plan.safe)-column,
       fontSize:height*.093,letterSpacing:'-0.046em',lineHeight:1.04,whiteSpace:'nowrap',opacity:1-leave,
-      translate:`0 ${-leave*height*.038}px`,clipPath:`inset(0 0 ${leave*100}% 0)`}}>Under the<br/>grass?</div> : null}
+      translate:`0 ${-leave*height*.038}px`,clipPath:`inset(0 0 ${leave*100}% 0)`}}>Что под<br/>травой?</div> : null}
     {keys.map((id, i) => {
       const point = row[id];
       const from = plan.labels[i];
@@ -86,4 +86,4 @@ const Soil: FC<Props> = (props) => <AbsoluteFill style={{background:`radial-grad
 </AbsoluteFill>;
 
 export const Root: FC = () => <Composition id="Soil" component={Soil} width={plan.width} height={plan.height}
-  fps={plan.fps} durationInFrames={plan.frames} defaultProps={{top:'Turf',middle:'Soil',bottom:'Rock'}} />;
+  fps={plan.fps} durationInFrames={plan.frames} defaultProps={{top:'Дёрн',middle:'Грунт',bottom:'Порода'}} />;

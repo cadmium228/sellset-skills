@@ -1,141 +1,141 @@
-# Platforms, evidence, and metrics
+# Площадки, доказательства и метрики
 
-This guidance reflects public pages checked on December 15, 2026. It is a snapshot of the recommendations, not a permanent description of the algorithms. When working with live analytics, check report names and availability in the platform's current interface.
+Проверено по публичным страницам 15 декабря 2026 года. Это снимок рекомендаций, а не вечное описание алгоритмов. При работе с актуальной аналитикой сверяй названия и доступность отчётов в текущем интерфейсе площадки.
 
-## How much weight to give each kind of claim
+## Иерархия утверждений
 
-1. **Official descriptions of recommendation systems:** These help you choose what to measure but do not give you a guaranteed formula for a video.
-2. **Official advertising guidance:** Useful for storytelling and production, but not proof of organic ranking rules.
-3. **The `scissors` working structure:** This combines those sources with a check that the story delivers on its promise. It is a hypothesis for creating and refining videos, not a platform endorsement of a “best template.”
+1. **Официальное описание рекомендаций:** помогает выбрать, что измерять, но не даёт гарантированной формулы ролика.
+2. **Официальные рекомендации для рекламы:** полезны для драматургии и производства, но не доказывают правила органического ранжирования.
+3. **Рабочая конструкция `scissors`:** объединяет эти источники с проверкой смысла. Это гипотеза для создания и итераций, а не заявление площадки о «лучшем шаблоне».
 
-Keep these levels distinct when answering the user.
+Не смешивай эти уровни в ответе пользователю.
 
-## YouTube Shorts: what the platform confirms
+## YouTube Shorts: что подтверждено
 
-The official Shorts search and discovery page says:
+Официальная страница поиска и рекомендаций Shorts сообщает:
 
-- The system does not favor a particular type or format of Short. Ranking depends on video performance and personalization for each viewer, including watch and search history.
-- When a Short is shown, the system considers whether the viewer chose to watch, ignored it, or selected “Not interested.”
-- The system uses average view duration and average percentage viewed to assess retention. The page also lists the percentage of viewers who chose to watch.
-- Likes and post-watch surveys are listed as ways to gauge enjoyment. The fact that the ranking system uses a survey does not mean creators can see its results in their analytics.
-- Topic interest, competition, and seasonality affect reach. One video is not enough to identify the cause of success or failure reliably.
-- There is no minimum required posting frequency. The advice is to focus on the audience, quality, and a pace the creator can sustain.
+- Система не отдаёт предпочтение определённому типу или формату Shorts. Ранжирование зависит от эффективности ролика и персонализации зрителя, включая историю просмотров и поиска.
+- При показе Shorts система учитывает, выбрал ли человек просмотр, проигнорировал ролик или нажал «Не интересно».
+- Для оценки удержания используются средняя длительность просмотра и средний процент просмотра; также указан процент зрителей, выбравших просмотр.
+- Для оценки удовольствия названы лайки и опросы после просмотра. Наличие опроса в системе ранжирования не означает, что автор видит его результаты в своей аналитике.
+- На охват влияют интерес к теме, конкуренция и сезонность. Поэтому по одному ролику нельзя надёжно объявить причину успеха или провала.
+- Минимальной необходимой частоты публикаций нет. Рекомендация — ориентироваться на аудиторию, качество и собственную устойчивость автора.
 
-YouTube's general FAQ adds:
+Общий FAQ YouTube дополнительно уточняет:
 
-- The system uses both absolute and relative watch time. Relative watch time generally matters more for short videos and absolute watch time for longer ones. YouTube explicitly recommends choosing a length that fits the content.
-- The system aims for long-term viewer satisfaction. Likes and dislikes are just two of hundreds of signals.
-- Titles and thumbnails should accurately represent the content. Misleading or sensational tactics can put viewers off.
-- Tags matter little and mainly help with common misspellings. Do not substitute a collection of tags for a video's subject and substance.
-- Publication time may affect early viewing but is not known to affect long-term performance. Daily or weekly uploads are not required.
+- Используются абсолютное и относительное время просмотра. Для коротких видео относительное время в целом важнее, для длинных — абсолютное; при этом YouTube прямо советует выбирать длину в соответствии с содержанием.
+- Система стремится к долгосрочной удовлетворённости зрителя. Лайки и дизлайки — только часть сотен сигналов.
+- Заголовок и обложка должны точно представлять содержание; обманчивые и сенсационные приёмы могут отталкивать зрителей.
+- Теги малозначимы и в основном помогают исправлять распространённые ошибки написания. Не заменяй содержание и тему ролика набором тегов.
+- Время публикации может влиять на ранний просмотр, но не известно как фактор долгосрочной эффективности. Ежедневная или еженедельная загрузка не обязательна.
 
-### How to read YouTube retention data
+### Как читать удержание YouTube
 
-In the key moments for audience retention report:
+В отчёте ключевых моментов удержания:
 
-- A gradual decline indicates a gradual loss of interest. A spike may indicate rewatches or shares, but it can also mean a confusing segment needed a second viewing. Do not automatically call every spike a success.
-- A dip marks a point viewers skipped or where they left. Watch the segment and investigate the specific cause instead of speeding up the whole edit by default.
-- If the strongest material appears late in the video, YouTube recommends moving it earlier.
-- The `Intro` metric measures the share of viewers still watching **after the first 30 seconds**. Do not turn this into “Shorts have 30 seconds for the hook.” The initial “watch or swipe” decision is separate and comes much earlier in the viewing experience.
-- Automatic key moments are not always available. The page specifies a minimum length of 60 seconds and at least 100 views. For a brief Short, do not insist on these labels or invent missing data. Use the available overall Shorts metrics and the actual retention curve, if available.
+- Плавный спад означает постепенную потерю интереса; пик может означать повторный просмотр или репост, но также непонятный фрагмент, который пришлось пересмотреть. Не называй каждый пик успехом автоматически.
+- Провал относится к пропущенному месту или моменту выхода. Смотри сам фрагмент и проверяй конкретную причину вместо механического ускорения всего монтажа.
+- YouTube рекомендует переносить сильное содержание раньше, если оно возникает в поздних сильных моментах.
+- Метрика `Intro` измеряет оставшихся **после первых 30 секунд**. Не превращай это в правило «у Shorts есть 30 секунд на хук»: первый выбор «смотреть / листать» происходит отдельно и гораздо раньше по смыслу показа.
+- Автоматические ключевые моменты доступны не всегда: страница указывает минимум 60 секунд длины и 100 просмотров. Для короткого Shorts не требуй эти метки и не выдумывай отсутствующие данные. Используй доступные общие показатели Shorts и фактическую кривую, если она есть.
 
-## TikTok: what the platform confirms
+## TikTok: что подтверждено
 
-In its official explanation of the For You feed dated June 18, 2020, TikTok names three groups of factors:
+В официальном объяснении For You от 18 июня 2020 года TikTok называет три группы факторов:
 
-- User interactions: likes, shares, follows, comments, and content the user creates.
-- Video information: captions, sounds, and hashtags.
-- Device and account settings: language, country, and device type. These carry less weight than preferences users actively express.
+- Взаимодействия пользователя: лайки, репосты, подписки, комментарии и создаваемый контент.
+- Информация о видео: подпись, звуки и хэштеги.
+- Настройки устройства и аккаунта: язык, страна и тип устройства; им приписан меньший вес, чем активно выраженным предпочтениям.
 
-Additional qualifications:
+Дополнительные ограничения:
 
-- Watching a long video to the end is an example of a strong interest signal. It carries more weight than a weak signal such as the creator and viewer being in the same country. This does not mean every completion guarantees distribution.
-- Follower count and previous successful videos are not listed as direct factors in the recommendation system.
-- Recommendations are personalized and continually refined. The article is old. Use it for basic principles, not to invent current numerical weights.
+- Полный досмотр длинного видео приведён как пример сильного сигнала интереса, получающего больший вес, чем слабый сигнал вроде совпадения страны автора и зрителя. Это не означает, что каждый досмотр гарантирует распространение.
+- Число подписчиков и предыдущие успешные ролики не названы прямыми факторами рекомендательной системы.
+- Рекомендации персонализированы и постоянно дорабатываются. Статья старая; используй её для базовых принципов, а не для выдумывания актуальных численных весов.
 
-### What comes from the Creative Codes advertising guidance
+### Что взято из рекламных Creative Codes
 
-TikTok for Business recommends the `hook → body → close` structure for **ads**:
+TikTok for Business рекомендует для **рекламы** структуру `hook → body → close`:
 
-- The hook draws attention through suspense, surprise, or emotion.
-- The body conveys the message and value.
-- The close reinforces the ad with a strong CTA.
+- Хук привлекает внимание через саспенс, удивление или эмоцию.
+- Тело передаёт сообщение и ценность.
+- Финал закрепляет рекламу сильным CTA.
 
-The same guidance recommends a 9:16 vertical format, resolution of at least 720p, and room for interface controls. These are production recommendations, not evidence of how organic content ranks.
+Там же рекомендованы вертикаль 9:16, разрешение от 720p и свободное место под интерфейс. Это производственные рекомендации, не доказательство ранжирования органики.
 
-The companion guide makes the case for communicating value early by citing research on ad recall. One specific advertising study attributed 90% of the impact on ad recall to the first six seconds. Do not turn that into a universal six-second deadline, a retention threshold, or a rule of the organic ranking algorithm. For `scissors`, the takeaway is limited: communicate value early.
+В сопутствующем руководстве ранняя ценность обоснована исследованием рекламной запоминаемости: 90% влияния на ad recall отнесено к первым шести секундам в конкретном рекламном исследовании. Не превращай это в универсальный шестисекундный дедлайн, порог удержания или закон органического алгоритма. Для `scissors` вывод ограничен: ценность следует сообщать рано.
 
-The advice on dynamic editing, text, motion, and sound on these pages also concerns ad performance. Use these techniques only when the content calls for them. Advertising research does not justify automatic cuts every N seconds in every video.
+Динамический монтаж, текст, движение и звук на этих страницах тоже относятся к эффективности рекламы. Используй их только при смысловой необходимости. Исследования рекламы не оправдывают автоматические склейки каждые N секунд в любом ролике.
 
-## Other short-form platforms: Reels, VK Clips, Dzen, Rutube Shorts, and others
+## Другие короткие площадки: Reels, VK Клипы, Дзен, Rutube Shorts и другие
 
-- These platforms' public official documents do not provide a breakdown of ranking factors in terms directly comparable to those used by YouTube and TikTok. Do not apply YouTube or TikTok rules to them or invent numerical thresholds.
-- Use the same viewer contract and working structure described here. Check which metrics the platform actually reports: views, average watch time, completions, retention, reactions, saves, and shares.
-- Before making a claim about a particular platform's rules, check its current official help pages or creator documentation. Without verification, call it a “general principle,” not a “platform rule.”
-- A platform's advertising guidance does not establish organic ranking rules for that platform or any other.
+- Публичные официальные документы этих площадок не дают сопоставимого с YouTube и TikTok разбора факторов ранжирования с такими же формулировками. Не переноси на них правила YouTube или TikTok и не выдумывай численные пороги.
+- Используй тот же контракт со зрителем и рабочую конструкцию из этого файла. Смотри, какие метрики площадка реально показывает в отчётах: просмотры, среднее время, досмотры, удержание, реакции, сохранения, репосты.
+- Перед утверждением о правилах конкретной площадки проверь её актуальную официальную справку или документацию для авторов. Если проверки нет, говори «общий принцип», а не «правило площадки».
+- Рекламные рекомендации конкретной площадки не доказывают правила органического ранжирования ни на ней самой, ни на других площадках.
 
-## A working structure based on the sources
+## Рабочая конструкция на основе источников
 
-Use this default for short-form video:
+Для короткого видео используй по умолчанию:
 
-**First frame and opening line with specific stakes → early proof → development without repetition → full payoff → one relevant CTA if needed.**
+**Первый кадр и реплика с конкретной ставкой → раннее доказательство → развитие без повторов → полная расплата → один релевантный CTA при необходимости.**
 
-Why this structure:
+Почему именно так:
 
-- The initial “watch or skip” decision leaves little room for a long introduction.
-- Communicating value early is consistent with TikTok's advertising research. Showing strong material early is consistent with YouTube's retention guidance.
-- Proof and a precise payoff honor viewers' expectations. They matter more than keeping people watching through deception.
-- Development gives viewers a reason to continue without mechanically switching from one stimulus to the next.
-- Keeping the CTA separate from the payoff prevents the ending from replacing promised content with an ad.
+- Первый выбор «смотреть или пропустить» делает бесполезным длинное вступление.
+- Ранняя ценность согласуется с рекламными исследованиями TikTok, а раннее сильное содержание — с рекомендациями YouTube по удержанию.
+- Доказательство и точная расплата защищают ожидание зрителя; они важнее формального удержания через обман.
+- Развитие даёт причину продолжать без механической смены стимулов.
+- CTA отделён от расплаты, чтобы финал не заменял обещанное содержание рекламой.
 
-This is not the only valid structure. A story may put conflict before the result. A joke may use the punchline as its payoff. In a visual experiment, the proof may take up nearly the entire video. Preserve what each part does, not a fixed duration for each part.
+Это не единственная допустимая структура. Для истории конфликт может быть раньше результата, для шутки расплата — панчлайном, для визуального эксперимента доказательство занимает почти весь ролик. Сохраняй функции, а не обязательную длительность блоков.
 
-## What to measure and how to change the next version
+## Что измерять и как менять следующую версию
 
-First choose the question you want the next version to answer. Only then choose the metric:
+Сначала выбери вопрос, на который хочешь ответить следующей версией, и только потом метрику:
 
-| Question | What to look at | What one number cannot prove |
+| Вопрос | На что смотреть | Что не доказать по одному числу |
 |---|---|---|
-| Do the first frame and promise grab attention? | The share who chose to watch, if reported; the early part of the retention curve, if available | Why viewers left, without watching the opening and accounting for the traffic source |
-| Does the middle drag? | Dips in the curve, average watch time, rewatches | Which cut caused the problem, without matching the data to the planned beats |
-| Does the video fulfill its promise? | Completions, retention through the end, comments about the substance | That the ending is the problem if viewers already left earlier |
-| Do viewers want to come back or share? | Rewatches, shares, saves, comments | What prompted the action: the video, the topic, or an outside event |
+| Цепляет ли первый кадр и обещание | Выбор просмотра, если отчёт доступен; ранний участок доступной кривой удержания | Причину ухода без просмотра самого первого фрагмента и учёта источника трафика |
+| Не скучно ли в середине | Провалы на кривой, среднее время просмотра, повторы | Конкретную склейку без сопоставления с битами плана |
+| Закрыто ли обещание | Досмотры, удержание до конца, комментарии по смыслу | Что проблема именно в финале, если зритель уже ушёл раньше |
+| Хочется ли вернуться или поделиться | Повторные просмотры, репосты, сохранения, комментарии | Что именно вызвало действие — ролик, тема или внешний повод |
 
-Metric availability varies by platform, report type, and video length. If a report is unavailable, say so. Do not substitute an estimate for data.
+Доступность метрик различается по площадке, типу отчёта и длине ролика. Если отчёт недоступен, так и скажи; не подставляй оценку вместо данных.
 
 ### YouTube Shorts
 
-1. Choice to watch, if reported: check the first frame, opening line, and how well they match expectations set by the traffic source.
-2. Average view duration and average percentage viewed: consider both alongside the actual video length. Do not optimize one percentage at any cost.
-3. Retention curve, if available: match dips and rewatches to specific markers in the plan.
-4. Likes, comments, shares, and subscriptions: treat them as distinct reactions, not substitutes for retention or satisfaction.
+1. Выбор просмотра, если отчёт доступен: проверь первый кадр, первую реплику и соответствие ожиданию от источника перехода.
+2. Среднюю длительность и средний процент просмотра: рассматривай вместе с фактической длиной ролика; не оптимизируй один процент любой ценой.
+3. Доступную кривую удержания: сопоставь провалы и повторные просмотры с конкретными маркерами плана.
+4. Лайки, комментарии, репосты и подписки как разные проявления реакции, а не замену удержанию или удовлетворённости.
 
 ### TikTok
 
-1. Available watch time, completion, and rewatch metrics: do not set a universal “passing” percentage.
-2. Likes, comments, shares, saves, and follows: treat them as different actions, not interchangeable ones.
-3. Topic, caption, sound, and hashtags: treat them as information about the video and how it matches viewers' interests, not magic switches for reach.
-4. Actual traffic source and audience, if the current interface provides those reports.
+1. Доступные показатели времени просмотра, завершения и повторных просмотров: не задавай универсальный «проходной» процент.
+2. Лайки, комментарии, репосты, сохранения и подписки как разные действия; не считай их взаимозаменяемыми.
+3. Тему, подпись, звук и хэштеги как информацию о видео и соответствие интересам, а не волшебные переключатели охвата.
+4. Фактический источник трафика и аудиторию, если эти отчёты доступны в текущем интерфейсе.
 
-On both platforms, test one hypothesis per iteration and keep the other conditions as comparable as possible. Do not require the user to repost the same file or promise results based on past cases.
+В обеих площадках меняй одну гипотезу за итерацию и сохраняй остальные условия максимально сопоставимыми. Не требуй от пользователя повторно публиковать один и тот же файл и не обещай результат по прошлым кейсам.
 
-## Unverified rules not to build into a video
+## Неподтверждённые правила, которые не надо вставлять в ролик
 
-- “The first 1/3/6 seconds decide everything for every video.”
-- “The algorithm requires a cut every N seconds.”
-- “The ideal length for everyone is 7, 15, 21, or 30 seconds.”
-- “Posting daily or at a precise hour guarantees reach.”
-- “A specific hashtag, tag, trend, or sound alone will make the algorithm promote the video.”
-- “A loop, a withheld answer, or clickbait improves long-term satisfaction.”
-- “This template guarantees a million views.”
+- «Первые 1/3/6 секунд решают всё для любого видео».
+- «Алгоритм требует склейку каждые N секунд».
+- «Идеальная длина для всех — 7, 15, 21 или 30 секунд».
+- «Ежедневная публикация или точный час гарантируют охват».
+- «Определённый хэштег, тег, тренд или звук сам по себе заставит алгоритм продвигать ролик».
+- «Петля, скрытый ответ или кликбейт улучшают долгосрочную удовлетворённость».
+- «Этот шаблон гарантирует миллион просмотров».
 
-## Sources
+## Источники
 
 1. YouTube Help, **Search & discovery tips — Shorts**: https://support.google.com/youtube/answer/11914225?hl=en&co=YOUTUBE._YTVideoType%3Dshorts
 2. YouTube Help, **YouTube performance FAQ & Troubleshooting**: https://support.google.com/youtube/answer/141805?hl=en
 3. YouTube Help, **Measure key moments for audience retention**: https://support.google.com/youtube/answer/9314415?hl=en
-4. TikTok Newsroom, **How TikTok recommends videos #ForYou**, June 18, 2020: https://newsroom.tiktok.com/en-us/how-tiktok-recommends-videos-for-you
+4. TikTok Newsroom, **How TikTok recommends videos #ForYou**, 18 июня 2020: https://newsroom.tiktok.com/en-us/how-tiktok-recommends-videos-for-you
 5. TikTok for Business, **Creative Codes: 6 Principles for Creating Effective Ads**: https://ads.tiktok.com/business/en-US/creative-codes
 6. TikTok for Business, **Creative Best Practices for TikTok Ads / Creative Codes: 6 principles for creating on TikTok**: https://ads.tiktok.com/business/en-US/blog/creative-best-practices-top-performing-ads
 
-The last two sources concern advertising. Do not cite them as descriptions of organic ranking.
+Последние два источника относятся к рекламе. Не цитируй их как описание органического ранжирования.

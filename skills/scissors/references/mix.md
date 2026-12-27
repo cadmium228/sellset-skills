@@ -1,28 +1,34 @@
-# Mixing sound into an existing video
+# Сведение с готовым видео
 
-First check the tracks, channel order, duration, and timestamps. If there are several audio tracks, confirm which one carries the main mix. Do not mix dialogue in different languages together.
+Сначала проверь дорожки, порядок каналов, длительность и временные метки. Уточни, на какой дорожке находится основной микс, если их несколько. Не складывай разные языковые версии речи.
 
 ```bash
 ffprobe -v error -show_entries stream=index,codec_type,codec_name,channels,sample_rate,r_frame_rate,avg_frame_rate,start_time,duration:format=duration -of json original.mp4
 ```
 
-The examples below assume an MP4 with one main video stream, no extra tracks, and all streams starting at zero. Otherwise, adapt the stream mapping, container, and delays to the source. `sfx.wav` must span the entire timeline. If the file has multiple audio tracks, subtitles, or chapters, preserve the streams and metadata you need. Do not cut the video short if the audio ends early. `-n` prevents overwriting a previous export.
+Ниже примеры для одного основного видео в MP4 без дополнительных дорожек, с общим началом в нуле. При других условиях адаптируй маппинг, контейнер и задержки к исходнику. `sfx.wav` должен соответствовать полному таймлайну. Для файлов с несколькими аудиодорожками, субтитрами и главами сохрани нужные потоки и метаданные. Не обрезай картинку при коротком звуке. `-n` защищает предыдущий экспорт от перезаписи.
 
-### Video with dialogue or existing music
+### Видео с речью или исходной музыкой
 
 ```bash
 ffmpeg -n -i original.mp4 -i public/sound-01/sfx.wav -filter_complex '[0:a:0]aresample=48000[base];[1:a:0]volume=-3dB[fx];[base][fx]amix=inputs=2:duration=longest:normalize=0[mix]' -map 0:v:0 -map '[mix]' -c:v copy -c:a aac -ar 48000 -b:a 256k -movflags +faststart out/review.mp4
 ```
 
-`-3dB` is an example of additional attenuation across the entire effects bus. Adjust it to suit the material. If you already have separate voice and music tracks, mix them separately. Keep consonants clear: lower or remove any effect that masks a word. Duck the music under speech as needed. Make sure the original audio does not play twice. For 5.1 and other channel layouts, explicitly match the channels.
+`-3dB` — пример дополнительного ослабления всей шины. Подстрой по материалу. Если уже есть отдельные голос и музыка, своди их раздельно. Сохрани разборчивость согласных, опусти или убери конкурирующий эффект на слове. При необходимости приглушай музыку под речь. Убедись, что исходный звук не задублирован. Для 5.1 и других раскладок явно согласуй каналы.
 
-### Silent video
+### Немое видео
 
 ```bash
 ffmpeg -n -i original.mp4 -i public/sound-01/sfx.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -ar 48000 -b:a 256k -movflags +faststart out/review.mp4
 ```
 
-### Verification
+### Разборчивость до нормализации
+
+- На самом плотном отрезке сверь **весь** звук: оригинал, речь, музыку, SFX, дополнительные слои сборочного скрипта, повторы и хвосты. Сверка отдельного WAV не видит лишнего эффекта поверх него. Не накладывай второй набор акцентов после проверки `cues.json`. Если нужна новая атака — внеси её в монтажный план звука и перепроверь финал.
+- В каждый момент должен читаться один главный жест. Если два щелчка слились, убери второстепенный, укороти хвост с плавным выходом или оставь один общий контакт. Не двигай синхрон мимо видимого события. Поддерживающий слой допустим, только если на слух вместе получается один убедительный звук. При конфликте с голосом убери или приглуши эффект, а не усиливай весь микс.
+- Сравни финальный микс и вариант без спорных эффектов на близкой громкости. Прослушай в стерео и моно, тихо и на 1×: что именно произошло, не возникает ли ложного второго удара, остались ли паузы? Если непонятно — упрости и сравни снова. Без возможности слушать не усложняй исходный вариант и отметь ограничение.
+
+### Проверка
 
 ```bash
 ffprobe -v error -show_entries stream=codec_type,codec_name,duration,sample_rate,channels:format=duration -of json out/review.mp4
@@ -30,4 +36,4 @@ ffmpeg -hide_banner -nostats -i out/review.mp4 -map 0:a:0 -af ebur128=peak=true 
 ffmpeg -hide_banner -nostats -i out/review.mp4 -map 0:a:0 -af 'aformat=channel_layouts=mono,ebur128=peak=true' -f null -
 ```
 
-Read the final `Summary` for the finished file after any re-encoding. For a full web mix with speech, aim for about −16 LUFS, or about −14 LUFS for a denser mix, with true peaks no higher than −1 dBTP. Platform and client requirements take precedence. Do not boost isolated accents against silence to reach these targets. If the mix overloads, turn down the offending cues and rebuild from the sources. Check the duration, the original voice track, sync near the start and end, one sharp impact, and one sustained sound. Report which checks you performed by measurement and which by ear.
+Смотри итоговый `Summary` на готовом файле, включая перекодирование. Ориентиры для полноценного интернет-микса с речью — около −16 LUFS, для более плотного ролика около −14 LUFS, с истинными пиками до −1 dBTP. Требования площадки и заказчика важнее. Для редких акцентов в тишине не поднимай громкость до этих значений. При перегрузе ослабь спорные события и пересобери из исходников. Сверь длительность, исходный голос, синхрон у начала и конца, один резкий контакт и один протяжённый звук. Укажи, какие проверки сделаны измерениями и какие на слух.

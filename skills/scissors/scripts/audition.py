@@ -10,7 +10,7 @@ from cue_timing import SR
 
 def audition(bank, args, out, used, prepare, results):
     if not results:
-        raise ValueError('No matches to preview')
+        raise ValueError('Нет совпадений для предпрослушивания')
     pause = np.zeros((round(.45 * SR), 2), dtype=np.float32)
     index = []
     with sf.SoundFile(out / 'preview.wav', mode='w', samplerate=SR, channels=2, subtype='PCM_24') as reel:
@@ -31,7 +31,7 @@ def audition(bank, args, out, used, prepare, results):
                 clip[-n:] *= np.linspace(1, 0, n)[:, None]
             peak = float(np.max(np.abs(clip)))
             if not peak:
-                raise ValueError('The selected clip is silent. Increase --clip.')
+                raise ValueError('В выбранном фрагменте тишина. Увеличьте --clip.')
             gain = min(10 ** (12 / 20), 10 ** (-6 / 20) / peak)
             clip *= gain
             seconds = reel.tell() / SR

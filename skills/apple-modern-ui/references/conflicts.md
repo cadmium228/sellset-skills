@@ -12,13 +12,13 @@
 | Icons | Prefer the installed set. Use icons for recognition, with weight matched to the type. Lucide is an available fallback. Many titles and actions need only text. |
 | Motion | CSS first. Reuse the existing engine, add no library without a concrete need. Feedback-only is a valid finished design. Keyboard feedback/focus is never delayed. |
 | Scroll | Native scroll; no hijacking. An optional authored scene must preserve content, keyboard behavior and reduced-motion access. Do not add a scrolling engine by default. |
-| Real 3D and WebGL | Use the separate `apple-modern-ui-3d` skill when available for model sourcing, scene behavior and 3D delivery. This skill owns only the surrounding page and must not bolt a 3D recipe onto ordinary UI work. |
+| Real 3D and WebGL | Follow `3d.md` for models, input, rendering and delivery. Use `scene-direction.md` for new views. Plan the frame and page together; keep ordinary UI and CSS depth free of WebGL dependencies. |
 | Typography | Use Onest across new and redesigned UI unless the user explicitly requests another face. Preserve unrelated typography during isolated repairs. Check the rendered face, glyph coverage and natural wrapping at zoom. |
 | Theme | Test shipped themes. Do not add light/dark toggles or invert approved media merely to fill a checklist. |
 | Palette | One interactive accent is a hierarchy tool. Semantic states, brands and data visualization can need other colors. Measure context-specific contrast. |
 | Tokens | Reuse a real source of truth in CSS, TS or the project's token module. Hex literals inside token definitions are legitimate. Do not drop an established Tailwind palette globally during a small fix. |
 | Localized punctuation | Apply the document language's rules to its content only. Clarity and grammar beat an absolute dash/word blacklist. Avoid nonbreaking whole sentences. |
-| SEO Site Builder (when available) | It owns page intent, factual business data, URL continuity and indexing. This skill owns presentation and accessible behavior. Share one evidence report; neither may invent facts or compromise meaningful headings for a screenshot. |
+| SEO Site Builder | It owns page intent, factual business data, URL continuity and indexing. This skill owns presentation and accessible behavior. Share one evidence report; neither may invent facts or compromise meaningful headings for a screenshot. |
 | Quality gates | Automation is a bounded signal. Review regex matches; report NOT RUN when tooling is unavailable. Never claim that every gate passed merely because a build or screenshot succeeded. |
 
 Detailed recipes are opt-in and may reflect older package APIs. Verify them against the actual project; this core and the user's brief take precedence over historical examples.

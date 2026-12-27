@@ -1,0 +1,35 @@
+# Delivery evidence for web UI
+
+Apply the **Delivery Gate** in `../SKILL.md` first. Select relevant evidence within the allowed verification scope. Use this matrix for a new page, redesign or full review. Skip unrelated rows and combine shared UI and 3D findings. The helper paths below are relative to the skill root. Replace angle-bracket parameters before running a command.
+
+| Area | Relevant evidence |
+|---|---|
+| Direction | Audience/task, preserved brand, composition and real content |
+| Responsive/type | 320/390, 768 and 1440 CSS px; relevant navigation breakpoint; long content and zoom; screenshot paths if available |
+| Visual | Readable hierarchy, real media, contrast pairs on actual surfaces; shipped themes only |
+| Interaction | Specific clicks/navigation, pending/success/error/retry, no dead controls |
+| Keyboard/accessibility | Tab order, focus visibility, Escape/return, labels and error announcements; separate automated from assistive-technology tests |
+| Motion | Reduced-motion behavior, no hidden content, no blocked input |
+| Performance | Production build, actual LCP asset and dimensions, font loading; measured lab settings/results, field data only if actually available |
+| Code | Project lint/type-check/build commands and results, console observations |
+| Honesty | Remaining content gaps, backend/integration status, tests not performed |
+
+For live 3D, include the applicable checks from **3D delivery evidence** in `references/3d.md` in the same report. A visual pass needs observed frames, not just a successful load. Report real-device checks separately from emulation.
+
+### 18.2 Useful test matrix
+
+For changes shared across templates, consider the affected template and a representative sibling; widen coverage for shared primitives. Include the shortest and longest realistic content, mobile keyboard where forms exist, slow/offline requests and error recovery where networking exists. Do not add a theme solely to test it. Do not equate desktop emulation with a real iPhone or a keyboard pass with a screen-reader pass.
+
+LCP ≤2.5 s, INP ≤200 ms and CLS ≤0.1 are good field thresholds at the 75th percentile. Lab Lighthouse is not field INP or proof of CWV compliance. External measurement/validator services require appropriate permission for the URL/content.
+
+### 18.3 Automated helpers
+
+Use `bash "<skill-dir>/scripts/gate.sh" "<source-dir>"` for scoped pattern review (bash + ripgrep). Exit 0: no pattern matches; 1: review findings; 2: setup/search error. Regex matches may be legitimate; inspect context. A clean run does not verify rendering, semantics or all accessibility issues.
+
+For flat sRGB colors, run:
+
+```bash
+python "<skill-dir>/scripts/contrast.py" '#6e6e73' '#f5f5f7' --min 4.5
+```
+
+This measures that color pair only. Transparent foreground requires an opaque background; photos, gradients, backdrop blur and overlapping surfaces need inspection of the actual composited pixels. See `scripts/contrast.test.py`, `scripts/gate.test.py` and `tests/` for helper maintenance checks; do not run maintenance tests for every UI task.

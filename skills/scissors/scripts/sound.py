@@ -23,7 +23,7 @@ from cue_timing import SR, duck, number, resolve
 
 def load_bank(entry, take):
     if type(take) is not int or not 1 <= take <= len(entry['takes']):
-        raise ValueError(f"No take {take} for {entry['id']}")
+        raise ValueError(f"Нет дубля {take} у {entry['id']}")
     item = entry['takes'][take - 1]
     data = get_bytes(entry, item)
     if entry['id'].startswith('fs:'):
@@ -34,7 +34,7 @@ def load_bank(entry, take):
     else:
         y, sr = sf.read(io.BytesIO(data), dtype='float32', always_2d=True)
     if sr != SR or abs(len(y) - item['samples']) > 2 or y.shape[1] not in (1, 2):
-        raise ValueError('Invalid format: ' + item['path'])
+        raise ValueError('Неверный формат ' + item['path'])
     info = {k: entry[k] for k in ('id', 'title', 'category', 'source', 'proof', 'license', 'author', 'origin')}
     if 'asset' in entry:
         info['asset'] = entry['asset']
@@ -44,18 +44,18 @@ def load_bank(entry, take):
 def load_external(base, entry):
     path = (base / entry['file']).resolve(strict=True)
     if not path.is_file() or path.suffix.lower() not in ('.mp3', '.wav', '.flac', '.ogg', '.m4a', '.aif', '.aiff', '.opus'):
-        raise ValueError('Expected a local audio file')
+        raise ValueError('Ожидается локальный аудиофайл')
     for key in ('source', 'license', 'author'):
         if not str(entry.get(key) or '').strip():
-            raise ValueError('Specify ' + key + ' for ' + path.name)
+            raise ValueError('Укажите ' + key + ' для ' + path.name)
     if str(entry['license']).lower().strip() in ('unknown', 'unverified', 'неизвестно', '?', 'free'):
-        raise ValueError(f'Verify usage rights for {path.name}')
+        raise ValueError(f'Уточните условия использования {path.name}')
     result = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-protocol_whitelist', 'file,pipe',
                              '-i', str(path), '-map', '0:a:0', '-t', '301', '-ac', '2', '-ar', str(SR),
                              '-f', 'f32le', 'pipe:1'], check=True, stdout=subprocess.PIPE, timeout=70)
     audio = np.frombuffer(result.stdout, dtype='<f4').reshape(-1, 2)
     if len(audio) > 300 * SR:
-        raise ValueError('Trim long recordings to five minutes or less first')
+        raise ValueError('Для длинной записи сначала вырежьте нужный фрагмент до 5 минут')
     info = {k: entry[k] for k in ('source', 'author', 'license', 'proof', 'origin', 'title') if k in entry}
     info.setdefault('origin', 'external')
     info.setdefault('title', path.name)
@@ -87,9 +87,9 @@ def anchor(y, category, sync, requested):
         elif mode == 'start':
             index = 0
         else:
-            raise ValueError('Invalid sync value')
+            raise ValueError('Неверное значение sync')
     if not 0 <= index < len(y):
-        raise ValueError('Sync point lies outside the sound')
+        raise ValueError('Точка синхронизации за пределами звука')
     return index, mode
 
 
@@ -99,12 +99,12 @@ def save_json(path, value):
 
 def prepare(bank, base, cue, out, used):
     if ('id' in cue) == ('file' in cue):
-        raise ValueError('Specify exactly one source per event: id or file')
+        raise ValueError('Укажите ровно один источник в событии, id или file')
     if 'id' in cue:
         name, take = cue['id'], cue.get('take', 1)
         if name not in bank:
-            hint = ' Add --online for the extended catalog.' if str(name).startswith('fs:') else ''
-            raise ValueError('Sound not found: ' + str(name) + '.' + hint)
+            hint = ' Для расширенного каталога добавьте --online.' if str(name).startswith('fs:') else ''
+            raise ValueError('Нет звука ' + str(name) + '.' + hint)
         entry = bank[name]
         stem = name.replace(':', '-') + (f'-{take}' if len(entry['takes']) > 1 else '')
         y, info = load_bank(entry, take)
@@ -113,9 +113,9 @@ def prepare(bank, base, cue, out, used):
         y, info = load_external(base, cue)
         stem = 'external-' + info['sha256'][:16]
     if not len(y) or not np.isfinite(y).all() or not y.any():
-        raise ValueError('Silence or invalid samples in ' + stem)
+        raise ValueError('Тишина или неверные отсчёты в ' + stem)
     if not re.fullmatch(r'[A-Za-z0-9_-]+', stem):
-        raise ValueError('Invalid identifier')
+        raise ValueError('Неверный идентификатор')
     offset, how = anchor(y, entry.get('category'), entry.get('sync') if 'id' in cue else None, cue.get('sync'))
     # Decode hot previews without clipping their transients when writing PCM.
     peak = float(np.abs(y).max())
@@ -156,14 +156,14 @@ def render(bank, data, base, out, used, recorded=False):
         if 'region' in cue:
             region = cue['region']
             if not isinstance(region, list) or len(region) != 2:
-                raise ValueError('Specify region in seconds as [start, end]')
+                raise ValueError('region задаётся парой секунд [начало, конец]')
             a, b = (round(SR * number(v, 'region', 0, len(y) / SR)) for v in region)
             if not a <= offset < b:
-                raise ValueError(f'The sync point for {filename} must be within region')
+                raise ValueError(f'Точка sync для {filename} должна попадать внутрь region')
             cut = dict(source_in=a, source_out=b)
             y, offset = y[a:b], offset-a
             if not np.any(y):
-                raise ValueError(f'The selected region of {filename} is silent')
+                raise ValueError(f'В выбранном фрагменте {filename} тишина')
         start = hit - offset
         left, right = max(0, -start), min(len(y), length - start)
         pos = max(0, start)
@@ -184,7 +184,7 @@ def render(bank, data, base, out, used, recorded=False):
                                duck_db=cue['duck_db'] if active else 0, **meta, **cut))
     peak = max(float(np.max(mix)), -float(np.min(mix)))
     if not peak:
-        raise ValueError('Empty result. Check event start, end and pan values')
+        raise ValueError('Результат пуст. Проверьте начало, конец и панораму событий')
     gain = min(1, 10 ** (-3 / 20) / peak)
     mix *= gain
     sf.write(out / 'sfx.wav', mix, SR, subtype='PCM_24')
@@ -231,7 +231,7 @@ def main():
         number(args.limit, 'limit', 1, 8 if args.command == 'preview' else 100)
         results = ranked(bank, args)
         if not results:
-            print('No matches. Refine the query or try another source.', file=sys.stderr)
+            print('Совпадений нет. Уточните запрос или проверьте другой источник.', file=sys.stderr)
             return 1
         if args.command == 'search':
             for row in results:
@@ -243,10 +243,10 @@ def main():
     if args.recorded and args.command == 'get':
         for name in args.ids:
             if bank.get(name, {}).get('origin') != 'recording':
-                raise ValueError('No confirmation of a live recording for ' + name)
+                raise ValueError('Нет подтверждения живой записи для ' + name)
     out = args.out.resolve()
     if out.exists():
-        raise ValueError(f'Directory already exists. Choose a new name for {out}')
+        raise ValueError(f'Папка уже существует. Выберите новое имя для {out}')
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent) as folder:
         temp = Path(folder)

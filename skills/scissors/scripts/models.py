@@ -42,31 +42,31 @@ def request_raw(url: str, timeout: float, limit: int) -> bytes:
     parsed = urlparse(url)
     host = parsed.hostname or ''
     if parsed.scheme != 'https':
-        raise ValueError('HTTPS only')
+        raise ValueError('Разрешён только HTTPS')
     if host not in ALLOWED_API_HOSTS and host not in ALLOWED_DOWNLOAD_HOSTS:
-        raise ValueError('Disallowed domain: ' + host)
+        raise ValueError('Недопустимый домен: ' + host)
     request = Request(url, headers={'User-Agent': USER_AGENT, 'Accept': '*/*'})
     try:
         with urlopen(request, timeout=timeout) as response:
             raw = response.read(limit + 1)
     except HTTPError as exc:
-        raise RuntimeError(f'HTTP {exc.code} for {host}') from exc
+        raise RuntimeError(f'HTTP {exc.code} для {host}') from exc
     except (URLError, TimeoutError, OSError) as exc:
-        raise RuntimeError(f'Cannot access {host}: {exc}') from exc
+        raise RuntimeError(f'Нет доступа к {host}: {exc}') from exc
     if len(raw) > limit:
-        raise RuntimeError(f'Response exceeds {limit} bytes')
+        raise RuntimeError(f'Ответ больше лимита {limit} байт')
     return raw
 
 
 def fetch_json(url: str, timeout: float = 30.0):
     host = urlparse(url).hostname or ''
     if host not in ALLOWED_API_HOSTS:
-        raise ValueError('Disallowed API domain: ' + host)
+        raise ValueError('Недопустимый API-домен: ' + host)
     raw = request_raw(url, timeout, 8_000_000)
     try:
         return json.loads(raw.decode('utf-8'))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise RuntimeError('API returned invalid JSON') from exc
+        raise RuntimeError('API вернул некорректный JSON') from exc
 
 
 def normalize(text: str) -> str:
@@ -120,44 +120,44 @@ def search_assets(assets: dict, query: str, limit: int = 8) -> list[dict]:
 
 def safe_relative_path(name: str) -> str:
     if not isinstance(name, str) or not name or '\\' in name or name.startswith('/'):
-        raise ValueError(f'Unsafe model path: {name!r}')
+        raise ValueError(f'Небезопасный путь в модели: {name!r}')
     raw_parts = name.split('/')
     if any(part in ('', '.', '..') for part in raw_parts):
-        raise ValueError(f'Unsafe model path: {name!r}')
+        raise ValueError(f'Небезопасный путь в модели: {name!r}')
     path = PurePosixPath(name)
     for part in path.parts:
         if not SAFE_PART_RE.fullmatch(part):
-            raise ValueError(f'Invalid model filename: {part!r}')
+            raise ValueError(f'Недопустимое имя файла в модели: {part!r}')
     if path.suffix.lower() not in ALLOWED_EXTENSIONS:
-        raise ValueError(f'Invalid model file type: {name!r}')
+        raise ValueError(f'Недопустимый тип файла в модели: {name!r}')
     return path.as_posix()
 
 
 def check_download_url(url: str) -> None:
     parsed = urlparse(url)
     if parsed.scheme != 'https' or (parsed.hostname or '') not in ALLOWED_DOWNLOAD_HOSTS:
-        raise ValueError('File URL must point to dl.polyhaven.org over HTTPS')
+        raise ValueError('Ссылка на файл должна вести на dl.polyhaven.org по HTTPS')
 
 
 def select_variant(files: dict, fmt: str, resolution: str) -> tuple[dict, dict[str, dict]]:
     if fmt not in FORMATS:
-        raise ValueError('Format must be one of: ' + ', '.join(FORMATS))
+        raise ValueError('Формат должен быть одним из: ' + ', '.join(FORMATS))
     if resolution not in RESOLUTIONS:
-        raise ValueError('Resolution must be one of: ' + ', '.join(RESOLUTIONS))
+        raise ValueError('Разрешение должно быть одним из: ' + ', '.join(RESOLUTIONS))
     try:
         entry = files[fmt][resolution][fmt]
     except (KeyError, TypeError) as exc:
-        raise ValueError(f'No {fmt}/{resolution} variant for this model') from exc
+        raise ValueError(f'У модели нет варианта {fmt}/{resolution}') from exc
     if not isinstance(entry, dict) or not isinstance(entry.get('url'), str):
-        raise ValueError('API returned no model file URL')
+        raise ValueError('API не вернул ссылку на файл модели')
     check_download_url(entry['url'])
     includes = entry.get('include') or {}
     if not isinstance(includes, dict):
-        raise ValueError('include must be an object')
+        raise ValueError('Поле include должно быть объектом')
     for name, info in includes.items():
         safe_relative_path(name)
         if not isinstance(info, dict) or not isinstance(info.get('url'), str):
-            raise ValueError(f'Invalid include entry: {name}')
+            raise ValueError(f'Некорректная запись include: {name}')
         check_download_url(info['url'])
     return entry, includes
 
@@ -177,12 +177,12 @@ def download_file(url: str, destination: Path, expected_md5: str | None, timeout
                     break
                 total += len(chunk)
                 if total > max_bytes:
-                    raise RuntimeError('File exceeds download limit')
+                    raise RuntimeError('Файл превышает лимит загрузки')
                 digest_md5.update(chunk)
                 digest_sha.update(chunk)
                 sink.write(chunk)
         if expected_md5 and digest_md5.hexdigest().lower() != str(expected_md5).lower():
-            raise RuntimeError(f'MD5 mismatch for {destination.name}')
+            raise RuntimeError(f'MD5 не совпадает для {destination.name}')
         temp_path.replace(destination)
     except Exception:
         temp_path.unlink(missing_ok=True)
@@ -193,12 +193,12 @@ def download_file(url: str, destination: Path, expected_md5: str | None, timeout
 def fetch_model(asset_id: str, out: Path, resolution: str = '2k', fmt: str = 'gltf',
                 max_mb: float = 150.0, timeout: float = 30.0) -> dict:
     if not isinstance(asset_id, str) or not ASSET_ID_RE.fullmatch(asset_id):
-        raise ValueError('Invalid model id')
+        raise ValueError('Некорректный id модели')
     if max_mb <= 0:
-        raise ValueError('max-mb must be > 0')
+        raise ValueError('max-mb должен быть > 0')
     files = fetch_json(f'{API_ROOT}/files/{asset_id}', timeout)
     if not isinstance(files, dict):
-        raise ValueError('Unexpected API response')
+        raise ValueError('API вернул неожиданный ответ')
     main, includes = select_variant(files, fmt, resolution)
     main_name = PurePosixPath(urlparse(main['url']).path).name
     main_name = safe_relative_path(main_name)
@@ -207,7 +207,7 @@ def fetch_model(asset_id: str, out: Path, resolution: str = '2k', fmt: str = 'gl
     for name, info in includes.items():
         rel = safe_relative_path(name)
         if rel in seen:
-            raise ValueError(f'Duplicate model path: {rel}')
+            raise ValueError(f'Дублирующийся путь в модели: {rel}')
         seen.add(rel)
         plan.append((rel, info))
     limit_bytes = int(max_mb * 1024 * 1024)
@@ -219,11 +219,11 @@ def fetch_model(asset_id: str, out: Path, resolution: str = '2k', fmt: str = 'gl
         if name == main_name and not isinstance(size, (int, float)):
             pass
     if declared > limit_bytes:
-        raise ValueError(f'Model with textures requires about {declared / 2**20:.1f} MB, above the {max_mb:g} MB limit')
+        raise ValueError(f'Модель с текстурами весит около {declared / 2**20:.1f} МБ — больше лимита {max_mb:g} МБ')
 
     target = out.resolve()
     if target.exists() and (not target.is_dir() or any(target.iterdir())):
-        raise ValueError('Choose a new or empty folder. Existing files will not be overwritten.')
+        raise ValueError('Выбери новую или пустую папку: существующие файлы не перезаписываются')
     target.mkdir(parents=True, exist_ok=True)
     downloaded = []
     remaining = limit_bytes
@@ -236,17 +236,17 @@ def fetch_model(asset_id: str, out: Path, resolution: str = '2k', fmt: str = 'gl
                 size = None
             cap = remaining if size is None else min(remaining, size + 1024 * 1024)
             if cap <= 0:
-                raise ValueError('Total download limit exceeded')
+                raise ValueError('Превышен общий лимит загрузки')
             got, sha256 = download_file(info['url'], target / rel, info.get('md5'), timeout, cap)
             remaining -= got
             if remaining < 0:
-                raise ValueError('Total download limit exceeded')
+                raise ValueError('Превышен общий лимит загрузки')
             downloaded.append({
                 'path': rel, 'bytes': got, 'sha256': sha256,
                 'source_url': info['url'], 'source_md5': info.get('md5'),
             })
     except Exception:
-        # The directory started empty. Remove partial files so a retry can use it.
+        # Папка была новой или пустой: не оставляем полускачанную модель для повторного запуска.
         shutil.rmtree(target, ignore_errors=True)
         raise
     manifest = {
@@ -283,15 +283,15 @@ def main() -> int:
     try:
         if args.command == 'search':
             if args.limit <= 0:
-                parser.error('--limit must be > 0')
+                parser.error('--limit должен быть > 0')
             assets = fetch_json(f'{API_ROOT}/assets?t=models', 30.0)
             if not isinstance(assets, dict):
-                raise RuntimeError('Unexpected model list from API')
+                raise RuntimeError('API вернул неожиданный список моделей')
             rows = search_assets(assets, args.query, args.limit)
             if args.as_json:
                 print(json.dumps(rows, ensure_ascii=False, indent=2))
             elif not rows:
-                print('No results. Try English keywords: chair, lamp, laptop, plant.', file=sys.stderr)
+                print('Ничего не найдено. Попробуй английские слова: chair, lamp, laptop, plant.', file=sys.stderr)
                 return 1
             else:
                 for row in rows:
@@ -300,8 +300,8 @@ def main() -> int:
             return 0
         manifest = fetch_model(args.asset_id, args.out, args.res, args.format, args.max_mb, args.timeout)
         out = args.out.resolve()
-        print(f"Model {manifest['asset_id']} ({manifest['format']}/{manifest['resolution']}), "
-              f"{manifest['total_bytes'] / 2**20:.2f} MB, files: {len(manifest['files'])}")
+        print(f"Модель {manifest['asset_id']} ({manifest['format']}/{manifest['resolution']}), "
+              f"{manifest['total_bytes'] / 2**20:.2f} МБ, файлов {len(manifest['files'])}")
         print(out / manifest['main_file'])
         return 0
     except (RuntimeError, ValueError, OSError) as exc:

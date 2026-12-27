@@ -1,26 +1,26 @@
-# Palette, motion, and reference analysis
+# Палитра, движение и разбор референса
 
-## Building a scene
+## Как выстроить сцену
 
-Start with one object or action. Move the camera in to show an important detail and pull back to reveal the context. Keep the anchor point fixed during the zoom. Show the change first, then place a short label next to the object that changed. Align labels along a shared axis and check their coordinates in every frame of the move.
+Начни с одного предмета или действия. Приближай камеру, чтобы показать важную деталь, и отводи её, чтобы раскрыть контекст. Держи опорную точку на месте во время зума. Сначала покажи изменение, затем выведи короткую подпись рядом с изменившимся объектом. Выравнивай подписи по общей оси и проверяй их положение по координатам в каждом кадре движения.
 
-Use authentic brand marks. Remove decorative stripes, underlines, and cuts that distract from the action. Match the sound to the physics of the action. For example, when an object falls, align a short attack with the moment of contact and add a decaying resonance that suits the material.
+Для брендов используй подлинные знаки. Убирай декоративные полоски, подчёркивания и склейки, которые отвлекают от происходящего. Связывай звук с физикой действия. Например, при падении предмета совмести атаку с контактом. Сначала оставь естественный хвост самого звука, не добавляй второй удар по умолчанию.
 
-## Choosing a palette for the task
+## Палитра по задаче
 
-Choose one background per section of the story. Check text and silhouette contrast in grayscale. The project palette or a supplied reference takes precedence.
+Выбери один фон на смысловой блок. Проверь контраст текста и силуэта в оттенках серого. Палитра проекта или предоставленный образец имеют приоритет.
 
-| Scene | Starting colors | Composition and motion |
+| Сцена | Стартовые цвета | Композиция и движение |
 |---|---|---|
-| Game world or how an object is built | Sand `#EAD7A1`, mint `#BBDAC4` | Start with one detail, show its role, and reveal the wide shot. Leave room to one side for labels anchored to it. |
-| Diagram or spatial grid | Light blue `#B1CCDF`, lilac `#C9BBE2` | Let viewers follow one element from an isolated shape to its place in the structure. |
-| Process demonstration | Peach `#ECC4B4`, mint `#C3E1CC`, graphite `#1B1F23` | Keep the diagram separate from the screen recording. Return to the part of the interface that shows the result of the action. |
-| Comparison of two results | Near-black `#030505`–`#0E0E11`, light text | Match the scales and synchronize the start of the action. Keep a common axis and highlight the specific difference. |
+| Игровой мир или устройство объекта | Песочный `#EAD7A1`, мятный `#BBDAC4` | Начни с одной детали, покажи её роль и открой общий план. Оставь место сбоку для прикреплённых к ней надписей. |
+| Схема или пространственная сетка | Голубой `#B1CCDF`, сиреневый `#C9BBE2` | Дай зрителю проследить путь одного элемента от изолированной формы до его места в структуре. |
+| Демонстрация процесса | Персиковый `#ECC4B4`, мятный `#C3E1CC`, графит `#1B1F23` | Отдели схему от записи экрана. Вернись к тому месту интерфейса, где видно результат действия. |
+| Сравнение двух результатов | Почти чёрный `#030505`–`#0E0E11`, светлый текст | Согласуй масштабы и моменты начала действия. Оставь общую ось и выдели конкретное различие. |
 
-## Refining motion from a reference
+## Как уточнить движение по образцу
 
-For a specific transition, use the supplied clip or available timecodes. For a short insert, 5–15 seconds is usually enough. Analyze the file locally. Record the object’s size as a fraction of the frame, the anchor position, the durations of acceleration, deceleration, and hold, when the text appears, and when the sound hits.
+Если нужен конкретный переход, используй предоставленный фрагмент или доступные таймкоды. Для короткой вставки обычно хватает 5–15 секунд. Анализируй файл локально. Отметь размер предмета в долях кадра, положение опоры, длительность разгона, торможения и удержания, момент открытия текста и контакт звука.
 
-To check a zoom, choose two points on the same rigid object and compare the distance between them across several frames. Find the point on the screen that stays fixed. If a perspective camera rotates, also assess parallax and how different depth planes overlap.
+Для проверки зума выбери две точки на одном жёстком объекте и сравни расстояние между ними в нескольких кадрах. Найди экранную точку, которая остаётся неподвижной. При повороте камеры с перспективой оценивай также параллакс и перекрытие планов.
 
-Still images let you assess composition and palette. To measure frame rate, the motion curve, audio, and transition duration, you need a video clip. Distinguish measured parameters from those chosen for the new scene. Adapt the technique while keeping the graphics and sound original.
+По отдельным изображениям можно оценить компоновку и палитру. Для замера частоты кадров, кривой движения, звука и длительности перехода нужен видеофрагмент. Отделяй измеренные параметры от выбранных для новой сцены. Переноси приём, сохраняя оригинальность графики и звука.

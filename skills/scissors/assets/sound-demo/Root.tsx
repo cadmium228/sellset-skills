@@ -9,14 +9,14 @@ const c = theme.colors;
 const {wood, metal, glass, settle} = plan.markers;
 const beats = [wood, metal, glass, settle];
 if (beats.some((f, i) => !Number.isInteger(f) || f <= (beats[i-1] ?? 0) || f >= plan.frames)) {
-  throw Error('Check marker order and bounds in timing.json');
+  throw Error('Проверьте порядок и границы маркеров в timing.json');
 }
 const wait = delayRender('Manrope');
 loadFont({family: theme.fonts.display, url: staticFile('fonts/Manrope.ttf'), weight: '200 800'})
   .then(() => continueRender(wait)).catch(cancelRender);
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const sizes = [245,640,1035,1100];
-const labels = ['Wood','Metal','Glass'];
+const labels = ['Дерево','Металл','Стекло'];
 const floor = 445;
 const radius = 36;
 
@@ -85,7 +85,7 @@ const Study: FC = () => {
     <svg viewBox="0 0 1280 720" width="100%" height="100%" style={{fontFamily:theme.fonts.display}}>
       <Paint/>
       <g fill={c.ink} opacity={head*(1-last)} transform={`translate(0,${(1-head)*15-last*22})`}>
-        <text x="640" y="121" textAnchor="middle" fontSize="64" fontWeight="800" letterSpacing="-3.2">What does each material sound like?</text>
+        <text x="640" y="121" textAnchor="middle" fontSize="64" fontWeight="800" letterSpacing="-3.2">Как звучит материал?</text>
       </g>
       {labels.map((name,i)=><Slab key={name} i={i} frame={frame} fps={fps}/>)}
       <g opacity={1-last}>

@@ -60,7 +60,7 @@ class BeatToolsTests(unittest.TestCase):
         self.assertGreater(frames[-1][1], 1.8)
         self.assertLessEqual(frames[-1][1], 2.0)
         final_src = frames[-1][0] + frames[-1][1] / 60.0
-        # First 0.5 s at 1x, then cubic ease-in: mean speed 1.25x.
+        # Первые 0.5 с на 1x, затем ease-in cubic: средняя скорость 1.25x.
         self.assertAlmostEqual(final_src, 2.125, delta=0.01)
         with self.assertRaises(ValueError):
             timemap.build_map({'segments': []}, 60)

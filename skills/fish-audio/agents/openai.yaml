@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fish Audio"
+  short_description: "Подбор голосов и озвучка с таймингами для видео и игр"
+  default_prompt: "Используй $fish-audio, чтобы подобрать голос и озвучить мой текст с таймингами JSON и субтитрами SRT."

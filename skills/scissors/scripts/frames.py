@@ -26,7 +26,7 @@ def grab(path, t, out, width):
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", f"{max(t, 0):.3f}", "-i", path, "-frames:v", "1",
                     "-vf", f"scale={width}:-2", out], check=True)
     if not os.path.isfile(out):
-        raise RuntimeError(f"ffmpeg did not write a frame at {max(t, 0):.3f}s (end of file?)")
+        raise RuntimeError(f"ffmpeg не записал кадр на {max(t, 0):.3f}s (конец файла?)")
 
 
 def main():
@@ -41,9 +41,9 @@ def main():
     ap.add_argument("--sheet", action="store_true", help="also write contact_sheet.png")
     a = ap.parse_args()
     if a.every is not None and a.every <= 0:
-        ap.error("--every must be positive")
+        ap.error("--every должен быть положительным")
     if a.width <= 0:
-        ap.error("--width must be positive")
+        ap.error("--width должен быть положительным")
     os.makedirs(a.outdir, exist_ok=True)
 
     d = duration(a.src)
@@ -55,7 +55,7 @@ def main():
         cuts = scene_cuts(a.src)
         print("cuts at:", [round(c, 3) for c in cuts])
         raw_times = sorted({x for c in cuts for x in (c - 0.07, c + 0.04)})
-    # No frame exists at the exact end time. Step back by half to one frame.
+    # Кадр на точной длительности уже не существует; отступаем на полкадра-кадр назад.
     last_safe = max(d - 0.05, 0.0)
     times = []
     for value in raw_times:

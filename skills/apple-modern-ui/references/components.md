@@ -1,4 +1,4 @@
-> **apple-modern-ui** skill · `references/components.md` · holds §8 and §10. See **Resources** in `SKILL.md` for related files. Cite headings rather than section numbers.
+> **apple-modern-ui** skill · `references/components.md` · holds §8 and §10. Section numbering (§) is canonical across the package; the file map in `SKILL.md` resolves cross-references.
 
 ## 8. Icons (Lucide)
 
@@ -264,7 +264,7 @@ addEventListener("keydown", (event) => {
 ### 10.13 Tables and data (Operate mode)
 
 - Figures are tabular and right-aligned, text left-aligned. Column headers 13 px / 500 `--ink-2`, sentence case.
-- Rows 44–52 px, `--hairline` dividers between rows (never zebra and borders together). Sticky header with an edge (`layout-glass.md`, **Header edge on scroll**).
+- Rows 44–52 px, `--hairline` dividers between rows (never zebra and borders together). Sticky header with an edge (§7.6).
 - A chart title states a question or a conclusion ("Failures by hour, last 24 h"). No decorative sparklines. A chart has a table alternative and data contrast of at least 3:1.
 
 ### 10.14 Footer

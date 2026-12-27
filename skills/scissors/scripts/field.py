@@ -46,27 +46,27 @@ def read_range(part, pos, count):
             return result.stdout
         if b'HTTP 4' in result.stderr:
             break
-    raise ValueError('Cannot access FSD50K segment. Check gh auth status and the network, or select a local file.')
+    raise ValueError('Нет доступа к фрагменту FSD50K. Проверьте gh auth status и сеть или выберите локальный файл.')
 
 
 def fetch(entry):
     part, pos, size, expanded = entry['range']
     if not (0 < size <= 8_000_000 and 0 < expanded <= 8_000_000):
-        raise ValueError('Recording size outside SFX limits')
+        raise ValueError('Размер записи вне диапазона SFX')
     # One local ZIP header, its filename/extra fields, and the raw deflate stream.
     raw = read_range(part, pos, size + 512)
     if raw[:4] != b'PK\x03\x04' or struct.unpack_from('<H', raw, 8)[0] != 8:
-        raise ValueError('Unknown FSD50K archive format')
+        raise ValueError('Неизвестный формат архива FSD50K')
     name_len, extra = struct.unpack_from('<HH', raw, 26)
     start = 30 + name_len + extra
     if raw[30:30+name_len].decode() != entry['takes'][0]['path'] or start > 512:
-        raise ValueError('Archive contents changed')
+        raise ValueError('Состав архива изменился')
     try:
         data = zlib.decompressobj(-15).decompress(raw[start:start+size], expanded + 1)
     except zlib.error as exc:
-        raise ValueError('Could not extract FSD50K segment') from exc
+        raise ValueError('Не удалось распаковать фрагмент FSD50K') from exc
     if len(data) != expanded or hashlib.sha256(data).hexdigest() != entry['takes'][0]['sha256']:
-        raise ValueError('FSD50K checksum mismatch')
+        raise ValueError('Контрольная сумма FSD50K не совпадает')
     return data
 
 
@@ -78,7 +78,7 @@ def index():
 def build(path):
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != INDEX_SHA:
-        raise ValueError('Expected the original fsd50k-cc0-index.json from ' + RELEASE)
+        raise ValueError('Нужен оригинальный fsd50k-cc0-index.json из ' + RELEASE)
     source = json.loads(data)
     ranges = {}
     # ZipFile offsets are relative to the supplied buffer, including missing leading bytes.
@@ -106,7 +106,7 @@ def build(path):
         }
         entries[entry['id']] = entry
     if not all('fs:' + k in entries for k in FOLEY):
-        raise ValueError('Not enough recordings for the local collection')
+        raise ValueError('Не хватает записей для локального набора')
     with gzip.open(INDEX, 'xb') as stream:
         stream.write(json.dumps(entries, ensure_ascii=False, separators=(',', ':')).encode())
     print(f'{len(entries)} records · {INDEX}')

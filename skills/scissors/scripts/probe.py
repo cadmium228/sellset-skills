@@ -30,11 +30,15 @@ def fps(rate):
 
 def summary(path):
     info = probe(path)
-    v = next((s for s in info["streams"] if s["codec_type"] == "video"), None)
+    v = next((s for s in info["streams"] if s["codec_type"] == "video"
+              and not s.get("disposition", {}).get("attached_pic")), None)
     a = next((s for s in info["streams"] if s["codec_type"] == "audio"), None)
-    dur = float(info["format"].get("duration", 0))
+    duration = info["format"].get("duration")
+    dur = f"{float(duration):.2f}s" if duration not in (None, "N/A") else "duration unknown"
     if v is None:
-        return f"{path}  audio-only  {dur:.2f}s  {a['codec_name']} {a.get('sample_rate')}Hz ch={a.get('channels')}"
+        if a is None:
+            raise ValueError("No audio or video stream (cover art excluded)")
+        return f"{path}  audio-only  {dur}  {a['codec_name']} {a.get('sample_rate')}Hz ch={a.get('channels')}"
     w, h = v["width"], v["height"]
     rot = rotation(v)
     if rot in (90, 270):
@@ -46,15 +50,19 @@ def summary(path):
     if any("dovi" in str(sd).lower() for sd in v.get("side_data_list", []) or []):
         hdr += "+DolbyVision"
     aud = f"{a['codec_name']} {a.get('sample_rate')}Hz ch={a.get('channels')}" if a else "no-audio"
-    return (f"{path}  {w}x{h} rot={rot}  {avg or r:.3f}fps{vfr}  {dur:.2f}s  "
+    return (f"{path}  {w}x{h} rot={rot}  {avg or r:.3f}fps{vfr}  {dur}  "
             f"{v['codec_name']}/{v.get('pix_fmt')}  {hdr}  {aud}")
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit(__doc__)
+    failed = False
     for p in sys.argv[1:]:
         try:
             print(summary(p))
         except Exception as e:  # keep going on bad files
+            failed = True
             print(f"{p}  ERROR {e}")
+    if failed:
+        sys.exit(1)

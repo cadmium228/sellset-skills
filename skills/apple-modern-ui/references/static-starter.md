@@ -2,15 +2,15 @@
 
 ## 22. Static HTML starter (no build step)
 
-Use when the deliverable is plain HTML/CSS/JS: a demo, a one-page landing or a prototype with no framework. If the project already has a brand, stack or components, keep those and borrow only the behavior patterns. Visual recipes live in `layout-glass.md`, `components.md` and `tokens.md`; this file covers the wiring that is easy to forget.
+Use when the deliverable is plain HTML/CSS/JS: a demo, a one-page landing or a prototype with no framework. If the project already has a brand, stack or components, keep those and borrow only the behavior patterns. Visual recipes live in §6–7, §10 and §16; this file covers the wiring that is easy to forget.
 
 ### 22.1 Files and ground rules
 
 ```text
 site/
 ├── index.html
-├── tokens.css      ← tokens.md: tokens.css
-├── styles.css      ← tokens.md: Base + page rules
+├── tokens.css      ← §16.1
+├── styles.css      ← §16.2 base + page rules
 └── app.js          ← deferred classic script, no bundler
 ```
 
@@ -154,7 +154,7 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () 
 
 - The inline script runs before CSS so the first paint is already in the right theme; the deferred code only syncs controls and `meta theme-color`.
 - A manual choice wins over the system one. "System" removes `data-theme`, it does not pin the current value.
-- If the project must support browsers without `light-dark()`, read **Support baseline and fallback** in `tokens.md` first; this recipe assumes the modern palette.
+- If the project must support browsers without `light-dark()`, read §16.1.1 first; this recipe assumes the modern palette.
 
 ### 22.4 Header edge, mobile sheet, scroll lock
 
@@ -207,8 +207,8 @@ html.menu-open { overflow: hidden; }
 ```
 
 - Native `<dialog>` + `showModal()` provides `inert` background, focus containment and Escape. Focus return is native when the opener was focused.
-- The sheet header keeps a close button; Esc must not be the only exit (`components.md`, **Dialogs and sheets**).
-- Do not animate the sheet with `transition: all`; use transform/opacity under `prefers-reduced-motion: no-preference` (`motion.md`).
+- The sheet header keeps a close button; Esc must not be the only exit (§10.8).
+- Do not animate the sheet with `transition: all`; use transform/opacity under `prefers-reduced-motion: no-preference` (§9).
 
 ### 22.5 Reveal without a library
 
@@ -256,8 +256,8 @@ window.__motionReady = true;
 ### 22.6 What not to copy
 
 - Three identical feature cards, a decorative dashboard or a fake logo row just because a skeleton has sections.
-- Autoplaying video, scroll hijacking or a custom cursor for “premium” feel (`SKILL.md`, **Motion and rendering**; `motion.md`).
+- Autoplaying video, scroll hijacking or a custom cursor for “premium” feel (§3.5, §9).
 - A theme switch on a brand that ships one theme; a mobile sheet with links that do not exist; `href="#"` (use `<button>` for actions).
-- Hero copy that could describe any product. The swap test still applies (`copy.md`).
+- Hero copy that could describe any product. The swap test still applies (§12).
 
 Run the checks from the Delivery Gate that apply. Include intermediate widths and the actual `scrollWidth` vs `innerWidth` at 320. For a collapsing menu test keyboard open, Escape, focus return and scroll lock release. If the page ships manual themes, test persistence after reload. Check the console.

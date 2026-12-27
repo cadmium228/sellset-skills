@@ -1,58 +1,58 @@
-# Assets, screenshots, and 3D models
+# Материалы, скриншоты и 3D-модели
 
-Start with what the user and the project already have. Download or generate assets only if the video would otherwise suffer or the user explicitly asks for them.
+Сначала используй материалы пользователя и проекта. Скачивай внешнюю модель только по явному запросу. Если достаточно собственной геометрии или схемы, не добавляй сетевую зависимость.
 
-## Source priorities
+## Приоритет источников
 
-1. A file supplied by the user or an asset from their project. Do not substitute a similar image.
-2. An official brand kit, logo, or screenshot from the project itself.
-3. Official documentation, the product website, a press kit, or a public page.
-4. A trusted source of openly licensed assets (Poly Haven for 3D, freely licensed fonts, open icon sets). Record the license and link.
-5. A generated diagram or typographic layout if no real image is available and it accurately explains the idea without inventing an interface.
+1. Файл пользователя или ассет из его проекта. Не подменяй его похожей картинкой.
+2. Официальный бренд-кит, логотип или скриншот из самого проекта.
+3. Официальная документация, сайт продукта, пресс-кит или публичная страница.
+4. Открытый проверенный источник (Poly Haven для 3D, свободные шрифты, открытые иконки) с записью лицензии и ссылки.
+5. Сгенерированная схема или типографика — если реального изображения нет, но она честно объясняет суть без выдуманного интерфейса.
 
-Download files into the project (`public/`, `assets/`, `public/models/`). Do not hotlink assets at render time. Keep `manifest.json`, `sources.json`, or `CREDITS.md` alongside the material.
+Для каждого скачанного файла или архива создай отдельную пустую папку. Распаковывай в новую пустую папку, не запускай оттуда интерпретаторы или сборку. Проверенные файлы данных подключай локально из проекта (`public/`, `assets/`, `public/models/`); не используй горячие ссылки в рендере. Сохрани `manifest.json`, `sources.json` или `CREDITS.md` рядом с материалом.
 
-## Reviewing an existing project
+## Обзор существующего проекта
 
-Gather facts before writing the script. Do not guess.
+Перед сценарием собери факты, а не фантазии:
 
 ```bash
 python -I -X utf8 "$S/scripts/project_brief.py" . --out out/project-brief.json
 ```
 
-`project_brief.py` reads the README and metadata from `package.json`/`pyproject.toml`, lists documents and media, and identifies the stack and language. It **skips** `.env`, keys, history, secrets, version control data, `node_modules`, and caches. It does not modify the project.
+`project_brief.py` читает README и метаданные `package.json`/`pyproject.toml`, перечисляет документы и медиа, определяет стек и язык, но **пропускает** `.env`, ключи, историю, секреты, VCS, `node_modules` и кэши. С `--out` создаёт или заменяет указанный отчёт: выбери свободный путь. Без `--out` выводит JSON в stdout.
 
-- Use only verified facts from the brief: the name, description, actual capabilities, launch commands, and media found. Do not invent figures, metrics, testimonials, features, or prices.
-- Take screenshots and screen recordings from the actual application or project. If you cannot run the application and have no screenshots, do not draw a fake dashboard. Present the verified facts using typography or diagrams, or ask for one screenshot.
-- If the project already contains images or videos (`screenshots` and `media` in the brief), use them as evidence and label exactly what they show.
-- Do not recolor or distort the user’s images without a reason. Keep the interface legible and scale images without blurring them.
+- Используй из брифа только подтверждённые факты: название, описание, реальные возможности, команды запуска, найденные медиа. Не выдумывай цифры, метрики, отзывы, функции и цены.
+- Скриншоты и записи интерфейса бери из реального приложения/проекта. Если запустить приложение нельзя и скриншотов нет — не рисуй фальшивую панель управления; сделай типографический/схемный обзор реальных фактов или запроси один скриншот.
+- Если в проекте есть готовые изображения/видео (`screenshots`, `media` в брифе), используй их как доказательство и подписывай, что именно показано.
+- Изображения пользователя не перекрашивай и не искажай без причины; сохраняй читаемость интерфейса, масштабируй без размытия.
 
-## 3D models from the web
+## 3D-модели из интернета
 
-For free CC0 models, use Poly Haven via `scripts/models.py`. The script downloads only from `api.polyhaven.com` and `dl.polyhaven.org` over HTTPS, checks the MD5 hash against the metadata, records the SHA-256 hash, and writes `manifest.json`. It rejects path traversal and never executes downloaded files.
+Для бесплатных CC0-моделей используй Poly Haven через `scripts/models.py`. Скрипт качает только с `api.polyhaven.com` и `dl.polyhaven.org` по HTTPS, проверяет MD5 из метаданных, пишет SHA-256 и `manifest.json`, отклоняет path traversal и не запускает скачанные файлы.
 
 ```bash
 python -I -X utf8 "$S/scripts/models.py" search "chair" --limit 8
 python -I -X utf8 "$S/scripts/models.py" get ArmChair_01 --out public/models/armchair --res 2k --format gltf
 ```
 
-- Use specific English search terms: `laptop`, `monitor`, `chair`, `lamp`, `plant`, `rock`, `camera`, `box`, `book`.
-- The default format is `gltf`, suitable for Remotion/Three.js and import into Blender. Use `fbx` or `blend` if needed. Choose `1k` or `2k` for backgrounds or web use. Avoid downloading `4k` without a reason.
-- The default download limit is 150 MB (`--max-mb`). The destination directory must be new or empty. Keep `manifest.json` and the `https://polyhaven.com/a/<id>` link. Poly Haven uses CC0 1.0.
-- Check the model’s scale, orientation, lighting, and materials in the first frame or a test render. After importing into Blender, check `Principled BSDF`, normals, and dimensions. In Remotion/Three.js, unlit models can appear black. Add lights or environment lighting.
-- If the model is large and `gltf-transform` is available, you can compress a copy: `npx @gltf-transform/cli optimize model.gltf model.opt.glb --compress draco --texture-compress webp --texture-size 2048` (this downloads an npm package, so run it only when needed). Never optimize your only original without making a copy.
-- If the network is unavailable or the model does not fit, keep working on the video. Build a 3D primitive in Blender (`bpy`) or use an accurate 2D diagram, and note that the external model was not loaded.
-- Never run scripts or add-ons from downloaded archives. Import only the model data.
+- Ключевые слова для поиска — английские и конкретные: `laptop`, `monitor`, `chair`, `lamp`, `plant`, `rock`, `camera`, `box`, `book`.
+- Формат по умолчанию `gltf` (подходит для Remotion/Three.js и импорта в Blender); `fbx` и `blend` доступны при необходимости. Для фона/веба бери `1k` или `2k`, не тяни `4k` без причины.
+- Лимит загрузки по умолчанию 150 МБ (`--max-mb`). Папка назначения должна быть новой или пустой. Сохрани `manifest.json` и ссылку `https://polyhaven.com/a/<id>`; лицензия Poly Haven — CC0 1.0.
+- Проверь модель в первом кадре/пробе: масштаб, ориентация, свет, материалы. В Blender после импорта проверь `Principled BSDF`, нормали и размеры. В Remotion/Three.js модели без света выглядят чёрными — добавь свет/окружение.
+- Если модель тяжёлая и есть `gltf-transform`, можно ужать копию: `npx @gltf-transform/cli optimize model.gltf model.opt.glb --compress draco --texture-compress webp --texture-size 2048` (это скачивает npm-пакет; запускай по необходимости). Не оптимизируй единственный оригинал без копии.
+- Если сеть недоступна или модель не подходит, не останавливай ролик: собери 3D-примитив в Blender (`bpy`) или честную 2D-схему и укажи, что внешняя модель не загружена.
+- Никогда не запускай скрипты/аддоны из скачанных архивов; импортируй только данные модели.
 
-## SVG files, logos, and icons
+## SVG, логотипы, иконки
 
-- Prefer a transparent SVG or PNG supplied by the user or obtained from an official source.
-- Reject SVG files containing `<script>`, `on*` event handlers, `foreignObject`, external links, or links that use `javascript:` or data URLs. Do not render a suspicious SVG in a browser without checking it first. If in doubt, rasterize it safely or replace it with text.
-- Do not use screenshots of logos, search thumbnails, watermarks, emoji in place of icons, or approximate redrawings of brand marks. If the exact mark is unavailable, typeset the name as text.
-- Preserve the original mark’s geometry, color, and proportions. Do not add a glow or 3D extrusion without a reason.
+- Предпочитай предоставленный пользователем или официальный SVG/PNG с прозрачностью.
+- Отклоняй SVG с `<script>`, `on*`-обработчиками, `foreignObject`, внешними ссылками, `javascript:` и data-URL внутри ссылок. Не рендерь подозрительный SVG в браузере без проверки; при сомнении растеризуй безопасно или замени на текст.
+- Не используй скриншоты логотипов, миниатюры поиска, водяные знаки, эмодзи вместо иконок и приблизительные перерисовки брендов. Если точного знака нет — напиши название наборным текстом.
+- Сохраняй геометрию, цвет и пропорции оригинального знака; не добавляй свечение/3D-экструзию без причины.
 
-## Fonts and music
+## Шрифты и музыка
 
-- Check Cyrillic font support before rendering. The project includes Manrope under the OFL. Load it with `@remotion/fonts` or `@font-face` and wait for it to finish loading before measuring text.
-- Use music attached by the user or already in the project. Do not substitute a random track without warning. Follow `references/beat-sync.md` for beats, the music window, and lyrics. Lyrics are protected by copyright. Do not publish someone else’s full lyrics without the necessary rights.
-- Do not upload user videos, voice recordings, or private documents to external services. Search the local `scissors` banks for sound. For models, use only Poly Haven and only on explicit request.
+- Для экранного текста загрузи выбранный шрифт с кириллицей через `@remotion/fonts`/`@font-face` до измерения строки. В шаблоне есть Manrope с OFL. Для маркировки на самой модели назначь шрифт отдельно: фирменный, Onest или другой подходящий гротеск (`references/product-3d.md` §§2–3).
+- Музыку бери прикреплённую пользователем или из проекта. Не заменяй её случайным треком без предупреждения. Биты, окно и лирику обрабатывай по `references/beat-sync.md`; лирика — объект авторского права, не публикуй полный чужой текст без прав.
+- Не загружай пользовательские видео, голос и приватные документы во внешние сервисы. Для поиска звука используй локальные банки `scissors`, для моделей — только явный запрос и Poly Haven.

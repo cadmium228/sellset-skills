@@ -1,13 +1,13 @@
-# Motion patterns: component library
+# Motion-паттерны: библиотека компонентов
 
-Working implementations. Import `theme` from `src/theme.ts`; the theme template is in `assets/motion-theme.ts`. For Cyrillic text, check font support before rendering.
+Это фрагменты для адаптации, не обязательный стек. Если нужен `theme`, скопируй `assets/motion-theme.ts` в свободный `src/theme.ts` и сверь экспорты с используемым примером. Для кириллицы проверяй шрифт до рендера.
 All components assume `useCurrentFrame()` / `useVideoConfig()` from remotion.
 
 ## Contents
 1. Premium entrance (the workhorse)
 2. Staggered children
 3. Word-by-word text reveal
-4. Background mesh (never flat backgrounds)
+4. Background mesh (optional)
 5. Color grade overlay
 6. Procedural grain (no asset file)
 7. Vignette
@@ -133,7 +133,7 @@ const Vignette: React.FC = () => (
 );
 ```
 
-## 8. Ken Burns — every still, no exceptions
+## 8. Ken Burns — для смены фокуса, не для каждого кадра
 ```tsx
 const KenBurns: React.FC<{src: string; zoomTo?: number}> = ({ src, zoomTo = 1.1 }) => {
   const frame = useCurrentFrame();
@@ -145,7 +145,7 @@ const KenBurns: React.FC<{src: string; zoomTo?: number}> = ({ src, zoomTo = 1.1 
     objectFit: "cover", transform: `scale(${scale}) translateX(${pan}px)` }}/>;
 };
 ```
-Alternate zoom-in/zoom-out between consecutive shots. Mask into rounded cards:
+Выбирай направление по точке внимания, а не чередованием по шаблону. Для маски карточки подойдут:
 `borderRadius: 32, overflow: "hidden", border: "1px solid rgba(255,255,255,0.08)",
 boxShadow: "0 40px 80px -20px rgba(0,0,0,0.6)"`.
 
@@ -181,7 +181,7 @@ const exitY = interpolate(frame, [durationInFrames - 12, durationInFrames - 2],
 const exitO = interpolate(frame, [durationInFrames - 12, durationInFrames - 2],
   [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 ```
-Apply to every visible element, or to a scene wrapper.
+Применяй к нужному объекту или общей обёртке сцены. Для прямого реза анимация выхода не требуется.
 
 ## 12. Idle breathing (elements on screen >2s)
 ```tsx
@@ -223,25 +223,18 @@ import { Trail } from "@remotion/motion-blur";
 ```
 
 ## 16. Audio + SFX sync
-```tsx
-import { Audio } from '@remotion/media';
-import { Sequence, staticFile } from 'remotion';
-<Audio src={staticFile("sfx/music.mp3")} volume={0.25}/>
-<Sequence from={entranceFrame - 3}> {/* SFX 2–3 frames BEFORE the visual lands */}
-  <Audio src={staticFile("sfx/whoosh.mp3")} volume={0.7}/>
-</Sequence>
-```
-Cut on the music beat: framesPerBeat = fps * 60 / BPM. Place scene cuts and hits
-on multiples of it. Background music -18dB under SFX/VO.
+Для музыкального окна используй один `Audio` из `@remotion/media` с `staticFile('audio/music.m4a')`, если музыка не встроена в микс. Для собранных `sync.py` эффектов подключи один `SoundLayer` в корне. Не дублируй его отдельными `Audio`. Атака — на контакте; для музыкальных акцентов смотри локальные `beat_frames` и `hit_frames`, не сетку из среднего BPM (`beat-sync.md`).
 
 ## 17. Word-synced captions over footage
-For speech footage: get word timestamps (Whisper or `@remotion/install-whisper-cpp`),
-then map to `<Sequence>` per caption group using `@remotion/captions`:
+
+Сначала сверь речь и интервалы по `captions.md`. Для уже проверенных групп `pages` с границами `startMs`, `endMs` от нуля финальной речи на общем таймлайне дополнительные пакеты не нужны. В корневой композиции:
+
 ```tsx
-import { createTikTokStyleCaptions } from "@remotion/captions";
-const { pages } = createTikTokStyleCaptions({ captions, combineTokensWithinMilliseconds: 1200 });
-// render each page in a Sequence from msToFrame(page.startMs),
-// highlight the active token by comparing currentTime to token timestamps
+const {fps} = useVideoConfig();
+const frame = useCurrentFrame();
+const at = (ms: number) => Math.round(ms * fps / 1000);
+const page = pages.find(p => at(p.startMs) <= frame && frame < at(p.endMs));
+return page ? <div style={captionStyle}>{page.text}</div> : null;
 ```
-Style: heavy display weight, 2–4 words per page, active word in theme.colors.primary,
-positioned at ~65% height (inside the 9:16 safe zone).
+
+Проверь, что после округления не осталось нулевых интервалов. Внутри `Sequence` учитывай локальный кадр. Подсветка активного слова возможна только с реальными пословными метками. `@remotion/captions` и `@remotion/install-whisper-cpp` — опциональные зависимости, не часть стандартного шаблона.

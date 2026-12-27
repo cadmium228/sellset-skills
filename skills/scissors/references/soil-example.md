@@ -1,25 +1,25 @@
-# “Cross-Section” miniature
+# Миниатюра «Срез»
 
 ## Product or concept
 
-A standalone illustration for testing how two applications work together. A single block of game terrain separates into a grassy top layer, soil, and rock. Differences in shape and material make the structure clear, and short Russian labels help viewers identify each part quickly. The diagram is schematic; it makes no claims about the geology of any real location.
+Самостоятельная иллюстрация для проверки совмещения двух программ. Один цельный фрагмент игрового ландшафта разбирается на верхний травяной слой, грунт и породу. Смысл считывается по разнице формы и материала, а русские подписи позволяют быстро назвать каждую часть. Схема условная, геологических характеристик реальной местности не заявляет.
 
 ## Authoritative sources
 
-`references/style.md` describes the palette and motion principles. The camera pulls back from one detail to reveal the whole. The geometry was created for this example, and the labels use Manrope under the OFL. The scene contains no brand marks or product interfaces.
+Палитра и принципы движения описаны в `references/style.md`. Камера отъезжает от одной детали, чтобы показать целое. Геометрия создана для примера, для надписей используется Manrope по лицензии OFL. В сцене нет фирменных знаков и продуктовых интерфейсов.
 
 ## Real visual language
 
-A warm yellow background, earthy soil and rock tones, grass, and small flowers. The object has rounded edges, distinct three-dimensional inclusions, shadows, and soft side lighting. Three short labels sit beside the separated layers. The test uses a landscape video format: 1920×1080, 60 fps, 4.2 seconds, no voice-over.
+Тёплое жёлтое поле, цвета грунта и камня, трава и маленькие цветы. У объекта есть скруглённые грани, отдельные объёмные включения, тени и мягкий боковой свет. Рядом с раздвинутыми слоями расположены три короткие надписи. Проверочный формат соответствует горизонтальному видео, 1920×1080, 60 кадров/с, 4,2 секунды без дикторской дорожки.
 
 ## Closest approved mechanism
 
-`tsenta-one-click-wall` moves from a close-up of one detail to a view of how the entire system is organized. The demo changes spatial scale to reveal what is inside. A single solid object with removable parts explains the structure of the terrain from one viewpoint. Do not import the interface from the reference clip.
+`tsenta-one-click-wall` даёт движение от крупной детали к устройству всей системы. В демонстрации меняется пространственный масштаб и становится видно содержимое. Выбран единый объём с извлекаемыми деталями, чтобы объяснить устройство ландшафта в одной проекции. Не переносить интерфейс из вспомогательного примера.
 
 ## Motion plan
 
-Start on the intact block and pull back gently along a fixed axis. As the camera slows, the top and bottom move apart vertically. Reveal the labels as the layers become visible. Hold for reading. This graphics test can be inserted into a project that already has a voice track. Keep it silent.
+Начать на цельном блоке, мягко отъехать от фиксированной оси. На торможении верх и низ раздвигаются вдоль вертикали. Выводить подписи по мере открытия слоёв. Оставить паузу для чтения. Это тест графики, который можно вставлять в проект с готовым голосом. Сохранить тишину.
 
 ## Avoid
 
-Do not add a boxed legend, marketing claims, decorative callouts, waves, glints, or a second camera. Layers may overlap only while they are still joined. If the subject changes, remove all coordinates and labels carried over into the new project.
+Не добавлять легенду на плашке, рекламные обещания, декоративные выноски, волны, блики и вторую камеру. Слои могут перекрывать друг друга только пока ещё соединены. Удалять все координаты и надписи из нового проекта, если меняется предмет.

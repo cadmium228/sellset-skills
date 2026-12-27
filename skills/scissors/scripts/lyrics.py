@@ -64,7 +64,7 @@ def probe_metadata(path: Path) -> tuple[dict, float | None, str]:
         ['ffprobe', '-v', 'error', '-show_entries', 'format=duration:format_tags', '-of', 'json', str(path)],
         capture_output=True, text=True, encoding='utf-8', errors='replace')
     if result.returncode:
-        raise ValueError(f'ffprobe could not read {path.name}: {result.stderr.strip()[:200]}')
+        raise ValueError(f'ffprobe не прочитал {path.name}: {result.stderr.strip()[:200]}')
     payload = json.loads(result.stdout or '{}')
     fmt = payload.get('format') or {}
     tags = {str(key).lower(): str(value).strip() for key, value in (fmt.get('tags') or {}).items()}
@@ -89,7 +89,7 @@ def probe_metadata(path: Path) -> tuple[dict, float | None, str]:
 def fetch_json(url: str, timeout: float):
     parsed = urlparse(url)
     if parsed.scheme != 'https' or parsed.hostname != API_HOST:
-        raise ValueError('Only HTTPS access to lrclib.net is allowed')
+        raise ValueError('Разрешён только HTTPS-доступ к lrclib.net')
     request = Request(url, headers={
         'User-Agent': 'scissors-skill/1.1 (local short-video tool)',
         'Accept': 'application/json',
@@ -100,15 +100,15 @@ def fetch_json(url: str, timeout: float):
     except HTTPError as exc:
         if exc.code == 404:
             return None
-        raise RuntimeError(f'LRCLIB returned HTTP {exc.code}') from exc
+        raise RuntimeError(f'LRCLIB вернул HTTP {exc.code}') from exc
     except (URLError, TimeoutError, OSError) as exc:
-        raise RuntimeError(f'Cannot access LRCLIB: {exc}') from exc
+        raise RuntimeError(f'Нет доступа к LRCLIB: {exc}') from exc
     if len(raw) > 5_000_000:
-        raise RuntimeError('LRCLIB response exceeds 5 MB')
+        raise RuntimeError('Ответ LRCLIB больше 5 МБ')
     try:
         return json.loads(raw.decode('utf-8'))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise RuntimeError('LRCLIB returned invalid JSON') from exc
+        raise RuntimeError('LRCLIB вернул некорректный JSON') from exc
 
 
 def search_lrclib(title, artist, album, query, timeout):
@@ -128,11 +128,11 @@ def search_lrclib(title, artist, album, query, timeout):
         if title:
             attempts.append({'q': title})
     if not attempts:
-        raise ValueError('Provide title and artist, --query or embedded tags')
+        raise ValueError('Нужны название и исполнитель, --query или теги в файле')
     for params in attempts:
         data = fetch_json(f'https://{API_HOST}/api/search?' + urlencode(params), timeout)
         if not isinstance(data, list):
-            raise RuntimeError('Unexpected LRCLIB response')
+            raise RuntimeError('LRCLIB вернул неожиданный ответ')
         rows = [row for row in data if isinstance(row, dict)][:60]
         if rows:
             return rows
@@ -151,7 +151,7 @@ def rank_results(results, title=None, artist=None, duration=None, query=None, pi
     if not results:
         return None
     if pick < 1:
-        raise ValueError('--pick starts at 1')
+        raise ValueError('--pick начинается с 1')
     scored = []
     for row in results:
         raw_name = str(row.get('trackName') or row.get('name') or '')
@@ -208,7 +208,7 @@ def rank_results(results, title=None, artist=None, duration=None, query=None, pi
     scored.sort(key=lambda item: item[0], reverse=True)
     index = pick - 1
     if index >= len(scored):
-        raise ValueError(f'Found {len(scored)} matches; --pick {pick} is out of range')
+        raise ValueError(f'Найдено {len(scored)} вариантов, --pick {pick} вне диапазона')
     score, row, confidence, diff = scored[index]
     match = {key: row.get(key) for key in
              ('id', 'name', 'trackName', 'artistName', 'albumName', 'duration', 'instrumental', 'hasWordSync')}
@@ -241,10 +241,10 @@ def main() -> int:
     parser.add_argument('--artist')
     parser.add_argument('--album')
     parser.add_argument('--duration', type=float)
-    parser.add_argument('--query', help='Free text search instead of title and artist')
+    parser.add_argument('--query', help='Свободный поисковый запрос вместо названия и исполнителя')
     parser.add_argument('--fps', type=float, default=60)
-    parser.add_argument('--start', type=float, default=0.0, help='Start of the clip within the song, in seconds')
-    parser.add_argument('--end', type=float, help='End of the clip within the song, in seconds')
+    parser.add_argument('--start', type=float, default=0.0, help='Секунда начала окна ролика в песне')
+    parser.add_argument('--end', type=float, help='Секунда конца окна ролика в песне')
     parser.add_argument('--out', type=Path, default=Path('lyrics.json'))
     parser.add_argument('--lrc', type=Path, help='Optional path for raw synced LRC')
     parser.add_argument('--pick', type=int, default=1, help='Which ranked result to use, starting at 1')
@@ -252,14 +252,14 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.fps <= 0 or args.start < 0 or (args.end is not None and args.end <= args.start):
-        parser.error('Require fps > 0 and 0 <= start < end')
+        parser.error('Нужно fps > 0 и 0 <= start < end')
     tags = {'title': args.title, 'artist': args.artist, 'album': args.album}
     duration = args.duration
     source = 'arguments'
     if args.song:
         song = args.song.resolve(strict=True) if args.song.exists() else None
         if song is None:
-            parser.error(f'File not found: {args.song}')
+            parser.error(f'Файл не найден: {args.song}')
         probed, probed_duration, probed_source = probe_metadata(song)
         for key, value in probed.items():
             if not tags.get(key) and value:
@@ -271,7 +271,7 @@ def main() -> int:
         results = search_lrclib(tags['title'], tags['artist'], tags['album'], args.query, args.timeout)
         match = rank_results(results, tags['title'], tags['artist'], duration, args.query, args.pick)
         if match is None:
-            raise RuntimeError('No matching lyrics in LRCLIB. Refine --title/--artist or --query; do not invent lyrics.')
+            raise RuntimeError('Текст не найден в LRCLIB. Уточни --title/--artist или --query; не выдумывай текст.')
         raw = match.pop('_raw')
     except (RuntimeError, ValueError) as exc:
         print('Scissors lyrics:', exc, file=sys.stderr)
@@ -305,10 +305,10 @@ def main() -> int:
         args.lrc.parent.mkdir(parents=True, exist_ok=True)
         args.lrc.write_text(synced_raw.rstrip() + '\n', encoding='utf-8')
     match_name = f"{raw.get('artistName', '?')} — {raw.get('trackName', raw.get('name', '?'))}"
-    kind = 'instrumental' if instrumental else ('synced' if synced else 'plain (untimed)')
-    print(f'LRCLIB: {match_name}; {kind}; lines: {len(lines)}; confidence {match["confidence"]}')
+    kind = 'инструментал' if instrumental else ('synced' if synced else 'plain (без таймингов)')
+    print(f'LRCLIB: {match_name}; {kind}; строк {len(lines)}; confidence {match["confidence"]}')
     if args.lrc and not synced_raw:
-        print('Warning: syncedLyrics unavailable; no .lrc file written', file=sys.stderr)
+        print('Предупреждение: syncedLyrics нет, .lrc не записан', file=sys.stderr)
     print(args.out)
     return 0
 

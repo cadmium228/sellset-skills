@@ -1,11 +1,11 @@
-"""Offline maintenance tests. Run: python -I <skill-dir>/tests/test_contrast.py"""
+"""Offline maintenance tests. Run: python -I <skill-dir>/scripts/contrast.test.py"""
 import importlib.util
 from pathlib import Path
 import subprocess
 import sys
 import unittest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "contrast.py"
+SCRIPT = Path(__file__).with_name("contrast.py")
 spec = importlib.util.spec_from_file_location("contrast", SCRIPT)
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)

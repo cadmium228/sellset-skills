@@ -1,4 +1,4 @@
-> **apple-modern-ui** skill · `references/layout-glass.md` · holds §6–§7. See **Resources** in `SKILL.md` for related files. Cite headings rather than section numbers.
+> **apple-modern-ui** skill · `references/layout-glass.md` · holds §6–§7. Section numbering (§) is canonical across the package; the file map in `SKILL.md` resolves cross-references.
 
 ## 6. Grid, spacing, rhythm, responsive
 

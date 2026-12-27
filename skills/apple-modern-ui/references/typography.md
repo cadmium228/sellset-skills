@@ -1,4 +1,4 @@
-> **apple-modern-ui** skill · `references/typography.md` · holds §4. See **Resources** in `SKILL.md` for related files. Cite headings rather than section numbers.
+> **apple-modern-ui** skill · `references/typography.md` · holds §4. Section numbering (§) is canonical across the package; the file map in `SKILL.md` resolves cross-references.
 
 ## 4. Typography
 
@@ -11,7 +11,7 @@ Use Onest for all new and redesigned UI unless the user explicitly requests anot
 - **OpenType:** `tnum`, `pnum`, `case`, `calt`, `locl`, `ordn`, `sups`, `salt`, `ss01`, `ss02`.
   - `ss01` changes the forms of `a` (Latin and Cyrillic), `f`, `g`, `l`, `t`, `y` and the figure `1`; `ss02` changes `a` (Latin and Cyrillic), `l`, `t`, `y`. Enable only after a visual check at display size, and project-wide at once: `font-feature-settings: "ss01"`.
   - `tnum` for prices, tables, timers, counters (`font-variant-numeric: tabular-nums`).
-- **No `opsz` axis**, so size optics are set manually via tracking and leading (see **Tracking and leading by size**).
+- **No `opsz` axis**, so size optics are set manually via tracking and leading (§4.4).
 - **Onest has no non-breaking hyphen U+2011 and no ⌘ sign (U+2318):** the browser falls back to a system font for them. Write compounds with a regular hyphen and wrap in `<span class="nowrap">` (`white-space: nowrap`) when needed; show keys in `<kbd>` with the system font.
 - **Don't embed SF Pro:** Apple's license doesn't allow web hosting. SF is allowed only as a system fallback via `-apple-system`.
 

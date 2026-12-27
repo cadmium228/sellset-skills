@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "gate.sh"
+SCRIPT = Path(__file__).with_name("gate.sh")
 BASH = shutil.which("bash")
 
 

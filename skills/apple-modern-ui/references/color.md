@@ -1,4 +1,4 @@
-> **apple-modern-ui** skill · `references/color.md` · holds §5. See **Resources** in `SKILL.md` for related files. Cite headings rather than section numbers.
+> **apple-modern-ui** skill · `references/color.md` · holds §5. Section numbering (§) is canonical across the package; the file map in `SKILL.md` resolves cross-references.
 
 ## 5. Color
 
@@ -58,7 +58,7 @@ Do not add a dark theme or a theme switch merely to satisfy this reference. Pres
 - **Depth via lighter surfaces:** `#000` → `#161617` → `#1d1d1f` → `#272729`. Not via glow or shadows.
 - Check `--ink-2` on every surface (min 4.5:1). Accent for text `#2997ff`, fill `#0071e3`.
 - Give product screenshots dark variants when their legibility or truthful representation requires them: `<picture><source srcset="…-dark.avif" media="(prefers-color-scheme: dark)">`. Do not manufacture dark-only imagery for a product that has no dark UI.
-- If a "Light / Dark / System" switch is part of the product, persist the choice and apply it before first paint (inline script in `<head>`), with no flash. The theme change may be softened with a 200–300 ms crossfade via View Transitions; no abrupt brightness jumps. The runnable three-way implementation, including `meta theme-color` sync, is in `static-starter.md` under **Theme: persistent, before first paint**.
+- If a "Light / Dark / System" switch is part of the product, persist the choice and apply it before first paint (inline script in `<head>`), with no flash. The theme change may be softened with a 200–300 ms crossfade via View Transitions; no abrupt brightness jumps. The runnable three-way implementation, including `meta theme-color` sync, is in `references/static-starter.md` §22.3.
 
 ### 5.5 Text over photo and video
 
@@ -90,7 +90,7 @@ Do not add a dark theme or a theme switch merely to satisfy this reference. Pres
 ::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); color: inherit; }
 ```
 
-Also style the focus ring (`quality-passes.md`, **Accessibility**), link underlines (`typography.md`, **Typesetting details**), `<meta name="theme-color">` and the favicon in both themes.
+Also style the focus ring (§13), link underlines (§4.7), `<meta name="theme-color">` and the favicon in both themes.
 
 ### 5.7 Swapping the accent
 

@@ -1,4 +1,4 @@
-"""Validate retention plans, timeline markers and audio cues."""
+"""Проверить план удержания, маркеры таймлайна и согласованность звуковых подсказок."""
 from __future__ import annotations
 
 import argparse
@@ -9,22 +9,22 @@ from fractions import Fraction
 from pathlib import Path
 
 REQUIRED_SECTIONS = (
-    'Viewer contract',
-    'Promise and payoff',
-    'Story beats',
-    'Pre-edit checklist',
-    'Next iteration hypothesis',
+    'Контракт со зрителем',
+    'Обещание и расплата',
+    'Смысловые биты',
+    'Проверка перед монтажом',
+    'Гипотеза для следующей версии',
 )
 REQUIRED_FIELDS = (
-    'Platform and viewing surface',
-    'Target viewer',
-    'What the viewer can',
-    'Evidence sources',
-    'Opening line',
-    'First frame',
-    'Early proof',
-    'Payoff',
-    'Fact check',
+    'Площадка и поверхность просмотра',
+    'Для кого ролик',
+    'Что зритель сможет',
+    'Источники фактов и доказательств',
+    'Первая реплика',
+    'Первый кадр',
+    'Раннее доказательство',
+    'Расплата',
+    'Проверка факта',
 )
 REQUIRED_MARKERS = ('hook', 'payoff', 'end')
 CHECKBOX_RE = re.compile(r'^\s*-\s*\[([ xX])\]\s+(.*)$')
@@ -67,61 +67,61 @@ def load_json(path: Path, label: str, report: Report):
     try:
         return json.loads(path.read_text(encoding='utf-8-sig')), None
     except OSError as exc:
-        report.error(f'{label}: could not read file — {exc}')
+        report.error(f'{label}: не удалось прочитать файл — {exc}')
         return None, exc
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-        report.error(f'{label}: invalid JSON — {exc}')
+        report.error(f'{label}: некорректный JSON — {exc}')
         return None, exc
 
 
 def validate_timing(data, label: str, report: Report, *, project: bool = True):
     if not isinstance(data, dict):
-        report.error(f'{label}: expected a JSON timing object')
+        report.error(f'{label}: ожидается JSON-объект тайминга')
         return None
 
     if project:
         for key in ('width', 'height'):
             value = data.get(key)
             if type(value) is not int or value <= 0:
-                report.error(f'{label}: {key} must be a positive integer')
+                report.error(f'{label}: {key} должен быть положительным целым числом')
 
     fps = parse_fps(data.get('fps'))
     if fps is None:
-        report.error(f'{label}: fps must be a positive number or a fraction such as "30000/1001"')
+        report.error(f'{label}: fps должен быть положительным числом или дробью вроде "30000/1001"')
 
     frames = data.get('frames')
     if type(frames) is not int or frames <= 0:
-        report.error(f'{label}: frames must be a positive integer')
+        report.error(f'{label}: frames должен быть положительным целым числом')
         frames = None
 
     if project:
         raw_markers = data.get('markers')
         if not isinstance(raw_markers, dict) or not raw_markers:
-            report.error(f'{label}: markers must be a nonempty object mapping event names to frames')
+            report.error(f'{label}: markers должен быть непустым объектом с именами событий и номерами кадров')
             raw_markers = {}
     else:
         raw_markers = data.get('markers', {})
         if not isinstance(raw_markers, dict):
-            report.error(f'{label}: markers must map event names to frames')
+            report.error(f'{label}: markers должен быть объектом с именами событий и номерами кадров')
             raw_markers = {}
 
     markers: dict[str, int] = {}
     for name, value in raw_markers.items():
         if not isinstance(name, str) or not name.strip():
-            report.error(f'{label}: empty marker name')
+            report.error(f'{label}: пустое имя маркера')
             continue
         if type(value) is not int:
-            report.error(f'{label}: marker {name} must be an integer frame number')
+            report.error(f'{label}: маркер {name} должен быть целым числом кадров')
             continue
         if frames is not None and not 0 <= value < frames:
-            report.error(f'{label}: marker {name}={value} outside timeline 0…{frames - 1}')
+            report.error(f'{label}: маркер {name}={value} вне таймлайна 0…{frames - 1}')
             continue
         markers[name] = value
 
     if project:
         for name in REQUIRED_MARKERS:
             if name not in raw_markers:
-                report.error(f'{label}: missing required marker {name}')
+                report.error(f'{label}: нет обязательного маркера {name}')
 
         chain = ['hook'] + [name for name in ('proof', 'development') if name in markers] + ['payoff', 'end']
         for left, right in zip(chain, chain[1:]):
@@ -130,26 +130,26 @@ def validate_timing(data, label: str, report: Report, *, project: bool = True):
             if right == 'payoff':
                 if markers[left] >= markers[right]:
                     report.error(
-                        f'{label}: {left} ({markers[left]}) must precede payoff ({markers[right]})'
+                        f'{label}: {left} ({markers[left]}) должен идти раньше payoff ({markers[right]})'
                     )
             elif markers[left] > markers[right]:
                 report.error(
-                    f'{label}: {left} ({markers[left]}) cannot follow {right} ({markers[right]})'
+                    f'{label}: {left} ({markers[left]}) не может идти позже {right} ({markers[right]})'
                 )
 
         if 'hook' in markers and markers['hook'] != 0:
             report.warn(
-                f"{label}: hook starts on frame {markers['hook']} instead of 0 — "
-                'start the story on the first frame'
+                f"{label}: hook начинается с кадра {markers['hook']}, а не с 0 — "
+                'первый кадр должен сразу начинать содержание'
             )
         if 'payoff' in markers and 'end' in markers and markers['payoff'] == markers['end']:
             report.warn(
-                f"{label}: payoff and end coincide on frame {markers['end']} — "
-                'consider a separate closing beat'
+                f"{label}: payoff и end совпадают на кадре {markers['end']} — "
+                'проверь, нужен ли отдельный финальный бит'
             )
 
     if frames is not None and fps is not None:
-        report.note(f'{label}: {frames} frames at {float(fps):g} fps ≈ {frames / float(fps):.1f} s')
+        report.note(f'{label}: {frames} кадров × {float(fps):g} fps ≈ {frames / float(fps):.1f} с')
 
     return {
         'frames': frames,
@@ -163,7 +163,7 @@ def validate_plan(path: Path, report: Report):
     try:
         text = path.read_text(encoding='utf-8-sig')
     except (OSError, UnicodeDecodeError) as exc:
-        report.error(f'Plan: could not read file — {exc}')
+        report.error(f'План: не удалось прочитать файл — {exc}')
         return None
 
     lines = text.splitlines()
@@ -195,13 +195,13 @@ def validate_plan(path: Path, report: Report):
             field = FIELD_RE.match(line)
             if field:
                 fields[field.group(1).strip().lower()] = (lineno, field.group(2).strip())
-            elif stripped.startswith('|') and 'story beats' in current_section.lower():
+            elif stripped.startswith('|') and 'смысловые биты' in current_section.lower():
                 cells = [cell.strip() for cell in stripped.strip('|').split('|')]
                 if cells:
                     first = cells[0].strip('`').strip()
                     if (
                         first
-                        and first.lower() != 'marker'
+                        and first.lower() != 'маркер'
                         and not TABLE_SEPARATOR_RE.fullmatch(first)
                         and re.fullmatch(r'[a-z][a-z0-9_-]*', first)
                     ):
@@ -216,11 +216,11 @@ def validate_plan(path: Path, report: Report):
                 continue
             if not re.search(r'[A-Za-zА-Яа-яЁё]', content):
                 continue
-            report.error(f'Plan, line {lineno}: unfilled placeholder [{content}]')
+            report.error(f'План, строка {lineno}: не заполнена заглушка [{content}]')
 
     for required in REQUIRED_SECTIONS:
         if not any(required.lower() in section.lower() for section in sections):
-            report.error(f'Plan: missing section “{required}”')
+            report.error(f'План: нет раздела «{required}»')
 
     for required in REQUIRED_FIELDS:
         found = None
@@ -229,30 +229,30 @@ def validate_plan(path: Path, report: Report):
                 found = (label, value)
                 break
         if found is None:
-            report.error(f'Plan: missing field “{required}”')
+            report.error(f'План: нет поля «{required}»')
         else:
             label, (lineno, value) = found
             if not value:
-                report.error(f'Plan, line {lineno}: empty field “{label}”')
+                report.error(f'План, строка {lineno}: пустое поле «{label}»')
 
     if not checkboxes:
-        report.error('Plan: no pre-edit checklist items')
+        report.error('План: в разделе «Проверка перед монтажом» нет пунктов')
     for lineno, mark, text in checkboxes:
         if mark == ' ':
-            report.error(f'Plan, line {lineno}: unchecked item — {text}')
+            report.error(f'План, строка {lineno}: не отмечен пункт проверки — {text}')
 
     plan_markers: set[str] = set()
     seen: set[str] = set()
     for lineno, name in marker_rows:
         if name in seen:
-            report.error(f'Plan, line {lineno}: duplicate marker “{name}” in table')
+            report.error(f'План, строка {lineno}: маркер «{name}» указан в таблице повторно')
             continue
         seen.add(name)
         plan_markers.add(name)
 
     for required in REQUIRED_MARKERS:
         if required not in plan_markers:
-            report.error(f'Plan: missing required marker “{required}” in Story beats')
+            report.error(f'План: в таблице «Смысловые биты» нет обязательного маркера «{required}»')
 
     return {'markers': plan_markers}
 
@@ -262,20 +262,20 @@ def validate_cues(path: Path, base_timing_path: Path | None, timing_info, report
     if data is None:
         return
     if not isinstance(data, dict):
-        report.error('cues.json: expected a JSON object')
+        report.error('cues.json: ожидается JSON-объект')
         return
 
     tinfo = None
     if 'timing' in data:
         if any(key in data for key in ('fps', 'frames', 'markers')):
-            report.error('cues.json: do not specify fps, frames or markers alongside timing')
+            report.error('cues.json: при наличии timing не задавай fps, frames и markers')
         timing_value = data['timing']
         if not isinstance(timing_value, str) or not timing_value.strip():
-            report.error('cues.json: timing must be a path string')
+            report.error('cues.json: timing должен быть строкой с путём к файлу тайминга')
         else:
             timing_path = (path.parent / timing_value).resolve()
             if not timing_path.is_file():
-                report.error(f'cues.json: timing file not found: {timing_value}')
+                report.error(f'cues.json: не найден файл тайминга {timing_value}')
             elif base_timing_path is not None and timing_path == base_timing_path.resolve():
                 tinfo = timing_info
             else:
@@ -287,7 +287,7 @@ def validate_cues(path: Path, base_timing_path: Path | None, timing_info, report
 
     cues = data.get('cues')
     if not isinstance(cues, list) or not cues:
-        report.error('cues.json: expected a nonempty cues list')
+        report.error('cues.json: ожидается непустой список cues')
         cues = []
 
     frames = tinfo.get('frames') if tinfo else None
@@ -295,49 +295,49 @@ def validate_cues(path: Path, base_timing_path: Path | None, timing_info, report
 
     for index, raw in enumerate(cues, 1):
         if not isinstance(raw, dict):
-            report.error(f'cues.json: event {index} must be an object')
+            report.error(f'cues.json: событие {index} должно быть объектом')
             continue
         has_frame = 'frame' in raw
         has_marker = 'marker' in raw
         if has_frame == has_marker:
-            report.error(f'cues.json: event {index} — specify either frame or marker, not both')
+            report.error(f'cues.json: событие {index} — укажи ровно одно из frame или marker')
         if ('id' in raw) == ('file' in raw):
-            report.error(f'cues.json: event {index} — specify either id or file, not both')
+            report.error(f'cues.json: событие {index} — укажи ровно одно из id или file')
 
         if has_marker:
             marker = raw['marker']
             if not isinstance(marker, str):
-                report.error(f'cues.json: event {index} — marker must be a string')
+                report.error(f'cues.json: событие {index} — marker должен быть строкой')
             else:
                 offset = raw.get('offset_frames', 0)
                 if type(offset) is not int:
-                    report.error(f'cues.json: event {index} — offset_frames must be an integer')
+                    report.error(f'cues.json: событие {index} — offset_frames должен быть целым числом')
                     offset = 0
                 if markers is not None:
                     if marker not in markers:
-                        report.error(f'cues.json: event {index} — unknown marker “{marker}”')
+                        report.error(f'cues.json: событие {index} — неизвестный маркер «{marker}»')
                     else:
                         frame = markers[marker] + offset
                         if frames is not None and not 0 <= frame < frames:
                             report.error(
-                                f'cues.json: event {index} — frame {frame} outside timeline 0…{frames - 1}'
+                                f'cues.json: событие {index} — кадр {frame} вне таймлайна 0…{frames - 1}'
                             )
         elif has_frame:
             if 'offset_frames' in raw:
-                report.error(f'cues.json: event {index} — offset_frames requires marker')
+                report.error(f'cues.json: событие {index} — offset_frames можно использовать только с marker')
             frame = raw['frame']
             if type(frame) is not int:
-                report.error(f'cues.json: event {index} — frame must be an integer')
+                report.error(f'cues.json: событие {index} — frame должен быть целым числом')
             elif frames is not None and not 0 <= frame < frames:
-                report.error(f'cues.json: event {index} — frame {frame} outside timeline 0…{frames - 1}')
+                report.error(f'cues.json: событие {index} — кадр {frame} вне таймлайна 0…{frames - 1}')
 
     speech = data.get('speech', [])
     if not isinstance(speech, list):
-        report.error('cues.json: speech must be a list of frame or marker pairs')
+        report.error('cues.json: speech должен быть списком пар кадров или маркеров')
         speech = []
     for index, span in enumerate(speech, 1):
         if not isinstance(span, list) or len(span) != 2:
-            report.error(f'cues.json: speech interval {index} — expected a pair [start, end)')
+            report.error(f'cues.json: интервал речи {index} — нужна пара [начало, конец)')
             continue
         resolved: list[int] = []
         valid = True
@@ -347,7 +347,7 @@ def validate_cues(path: Path, base_timing_path: Path | None, timing_info, report
                     valid = False
                     resolved.append(0)
                 elif point not in markers:
-                    report.error(f'cues.json: speech interval {index} — unknown marker “{point}”')
+                    report.error(f'cues.json: интервал речи {index} — неизвестный маркер «{point}»')
                     valid = False
                     resolved.append(0)
                 else:
@@ -355,30 +355,30 @@ def validate_cues(path: Path, base_timing_path: Path | None, timing_info, report
             elif type(point) is int:
                 resolved.append(point)
             else:
-                report.error(f'cues.json: speech interval {index} — expected frames or marker names')
+                report.error(f'cues.json: интервал речи {index} — ожидаются кадры или имена маркеров')
                 valid = False
                 resolved.append(0)
         if not valid:
             continue
         start, end = resolved
         if not 0 <= start < end:
-            report.error(f'cues.json: speech interval {index} — require 0 ≤ start < end')
+            report.error(f'cues.json: интервал речи {index} — нужно 0 ≤ начало < конец')
         elif frames is not None and end > frames:
-            report.error(f'cues.json: speech interval {index} — end {end} exceeds {frames} frames')
+            report.error(f'cues.json: интервал речи {index} — конец {end} выходит за {frames} кадров')
 
-    report.note(f'cues.json: {len(cues)} events, {len(speech)} speech intervals')
+    report.note(f'cues.json: {len(cues)} событий, {len(speech)} интервалов речи')
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         'project', type=Path, nargs='?', default=Path.cwd(),
-        help='Project root (containing src/) or the src directory itself',
+        help='Корень проекта (папка с src/) или сама папка src',
     )
-    parser.add_argument('--plan', type=Path, help='Path to hook-plan.md')
-    parser.add_argument('--timing', type=Path, help='Path to timing.json')
-    parser.add_argument('--cues', type=Path, help='Path to cues.json')
-    parser.add_argument('--strict', action='store_true', help='Treat warnings as errors')
+    parser.add_argument('--plan', type=Path, help='Путь к hook-plan.md')
+    parser.add_argument('--timing', type=Path, help='Путь к timing.json')
+    parser.add_argument('--cues', type=Path, help='Путь к cues.json')
+    parser.add_argument('--strict', action='store_true', help='Считать предупреждения ошибками')
     args = parser.parse_args(argv)
 
     project = args.project.resolve()
@@ -398,12 +398,12 @@ def main(argv=None) -> int:
     timing_info = None
 
     if not plan_path.is_file():
-        report.error(f'Plan not found: {plan_path}. Copy assets/hook-plan.md to src/hook-plan.md.')
+        report.error(f'Не найден план {plan_path}. Скопируй assets/hook-plan.md в src/hook-plan.md.')
     else:
         plan_info = validate_plan(plan_path, report)
 
     if not timing_path.is_file():
-        report.error(f'Timing not found: {timing_path}. Add the Scissors markers to src/timing.json.')
+        report.error(f'Не найден тайминг {timing_path}. Добавь маркеры по инструкции scissors (src/timing.json).')
     else:
         timing_data, _ = load_json(timing_path, timing_path.name, report)
         if timing_data is not None:
@@ -413,25 +413,25 @@ def main(argv=None) -> int:
         timing_names = timing_info.get('names', timing_info['markers'])
         for name in sorted(plan_info['markers']):
             if name not in timing_names:
-                report.error(f'Markers: “{name}” from hook-plan.md is missing from timing.json')
+                report.error(f'Маркеры: «{name}» из hook-plan.md отсутствует в timing.json')
 
     if cues_path.is_file():
         validate_cues(cues_path, timing_path if timing_path.is_file() else None, timing_info, report)
 
     for line in report.errors:
-        print('Error:', line)
+        print('Ошибка:', line)
     for line in report.warnings:
-        print('Warning:', line)
+        print('Предупреждение:', line)
     for line in report.notes:
         print(line)
 
     failed = bool(report.errors) or (args.strict and bool(report.warnings))
     if failed:
         if args.strict and report.warnings:
-            print('--strict mode: warnings count as errors.')
-        print(f'Summary: {len(report.errors)} errors, {len(report.warnings)} warnings. Resolve the issues above.')
+            print('Режим --strict: предупреждения считаются ошибками.')
+        print(f'Итог: ошибок {len(report.errors)}, предупреждений {len(report.warnings)}. Есть что исправить.')
         return 1
-    print(f'Summary: 0 errors, {len(report.warnings)} warnings. Plan and timing agree.')
+    print(f'Итог: ошибок 0, предупреждений {len(report.warnings)}. План и тайминг согласованы.')
     return 0
 
 

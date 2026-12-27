@@ -1,6 +1,6 @@
 # Media-led openings
 
-Use this reference after deciding that an image or film carries the opening. If the visitor benefits more from seeing the task, use `art-direction.md` and let the task lead. For a live model, choose the frame together with `apple-modern-ui-3d`.
+Use this reference after deciding that an image or film carries the opening. If the visitor benefits more from seeing the task, use `art-direction.md` and let the task lead. For a live model, use `scene-direction.md` to frame the subject alongside the actual copy and controls, then `3d.md` for delivery.
 
 ## Compose around the actual frame
 

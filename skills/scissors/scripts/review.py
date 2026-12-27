@@ -5,6 +5,7 @@ import json
 import math
 import re
 import subprocess
+from contextlib import ExitStack
 from fractions import Fraction
 from pathlib import Path
 
@@ -169,7 +170,7 @@ def contact_sheet(source, stream, fps, sample, markers):
     size = 480 if stream['width'] >= stream['height'] else 270
     cols = min(len(sample), 3)
     filt = "select='" + '+'.join(f'eq(n,{n})' for n in sample) + f"',scale={size}:-2"
-    raw = execute('ffmpeg', '-nostdin', '-v', 'error', '-i', str(source), '-map', '0:v:0', '-an',
+    raw = execute('ffmpeg', '-nostdin', '-v', 'error', '-i', str(source), '-map', f"0:{stream['index']}", '-an',
                   '-vf', filt, '-fps_mode', 'passthrough', '-frames:v', str(len(sample)),
                   '-f', 'image2pipe', '-c:v', 'png', 'pipe:1')
     signature = b'\x89PNG\r\n\x1a\n'
@@ -188,17 +189,24 @@ def contact_sheet(source, stream, fps, sample, markers):
         if num in markers.values():
             label += '   [marker]'
         draw.text((x + 7, y + h + 5), label, font=font, fill='#FFFFFF')
-    dest = source.with_suffix('.frames.png')
-    target.save(dest)
-    return dest
+    return target
 
 
 def review(args):
     source = args.video.resolve(strict=True)
+    out_dir = getattr(args, 'out_dir', None)
+    base = source if out_dir is None else out_dir.resolve() / source.name
+    sheet, dest = base.with_suffix('.frames.png'), base.with_suffix('.review.json')
+    if out_dir is not None:
+        for path in (sheet, dest):
+            if path.exists() or path.is_symlink():
+                raise ValueError(f'{path} already exists. Choose a different --out-dir')
     info = json.loads(execute('ffprobe', '-v', 'error', '-show_entries',
-        'stream=codec_type,codec_name,avg_frame_rate,r_frame_rate,width,height,nb_frames,'
-        'start_time,duration,sample_rate,channels:format=duration', '-of', 'json', str(source)))
-    video = next((s for s in info['streams'] if s['codec_type'] == 'video'), None)
+        'stream=index,codec_type,codec_name,avg_frame_rate,r_frame_rate,width,height,nb_frames,'
+        'start_time,duration,sample_rate,channels:stream_disposition=attached_pic:format=duration',
+        '-of', 'json', str(source)))
+    video = next((s for s in info['streams'] if s['codec_type'] == 'video'
+                  and not s.get('disposition', {}).get('attached_pic')), None)
     audio = next((s for s in info['streams'] if s['codec_type'] == 'audio'), None)
     if not video:
         raise ValueError('No video stream')
@@ -207,7 +215,7 @@ def review(args):
     rate = video.get('avg_frame_rate')
     fps = fps_value(video.get('r_frame_rate') if rate in (None, '0/0') else rate, 'video')
     count = int(video.get('nb_frames') or execute('ffprobe', '-v', 'error', '-count_frames',
-        '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of',
+        '-select_streams', str(video['index']), '-show_entries', 'stream=nb_read_frames', '-of',
         'default=nokey=1:noprint_wrappers=1', str(source)))
     duration, tolerance = float(count / fps), max(.05, 1 / float(fps))
     markers, warnings = {}, []
@@ -234,12 +242,25 @@ def review(args):
                 warnings.append(f"f{row['frame']}: insufficient evidence for a reliable SFX timing match")
             elif row['status'] == 'shifted':
                 warnings.append(f"f{row['frame']}: SFX lag {row['lag_ms']} ms exceeds half a frame")
-    sheet = contact_sheet(source, video, fps, sample, markers if args.markers else {})
+    image = contact_sheet(source, video, fps, sample, markers if args.markers else {})
     report = dict(width=video['width'], height=video['height'], fps=str(fps), frames=count,
                   sampled_frames=sample, markers=markers, audio=levels,
                   placements_checked=checked, audio_matches=measured, warnings=warnings)
-    dest = source.with_suffix('.review.json')
-    dest.write_text(json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2) + '\n', encoding='utf-8')
+    payload = json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2) + '\n'
+    if out_dir is None:
+        image.save(sheet)
+        dest.write_text(payload, encoding='utf-8')
+    else:
+        # Another review may have claimed either name while we were decoding.
+        base.parent.mkdir(parents=True, exist_ok=True)
+        with ExitStack() as rollback:
+            with sheet.open('xb') as png:
+                rollback.callback(sheet.unlink, missing_ok=True)
+                with dest.open('x', encoding='utf-8') as output:
+                    rollback.callback(dest.unlink, missing_ok=True)
+                    image.save(png, format='PNG')
+                    output.write(payload)
+            rollback.pop_all()
     summary = f"{video['width']}x{video['height']} | {count} frames @ {fps} fps"
     if levels:
         value = levels['integrated_lufs']
@@ -262,6 +283,7 @@ def review(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('video', type=Path)
+    parser.add_argument('--out-dir', type=Path, help='Write PNG and JSON here without overwriting existing reports')
     parser.add_argument('--expect', type=Path, help='Check width, height, frames and fps in a timing JSON')
     parser.add_argument('--frames', help='Comma-separated zero-based decoded frame indices')
     parser.add_argument('--markers', action='store_true', help='Add each --expect marker with its neighbors (falls back to marker and next frame above 24)')

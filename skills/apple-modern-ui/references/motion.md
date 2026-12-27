@@ -1,4 +1,4 @@
-> **apple-modern-ui** skill · `references/motion.md` · holds §9. See **Resources** in `SKILL.md` for related files. Cite headings rather than section numbers.
+> **apple-modern-ui** skill · `references/motion.md` · holds §9. Section numbering (§) is canonical across the package; the file map in `SKILL.md` resolves cross-references.
 
 ## 9. Motion (Motion + anime.js)
 

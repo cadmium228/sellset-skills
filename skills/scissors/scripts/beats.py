@@ -25,22 +25,22 @@ def main():
     a = ap.parse_args()
 
     if not Path(a.music).is_file():
-        ap.error(f"Music file not found: {a.music}")
+        ap.error(f"Файл музыки не найден: {a.music}")
     if a.start < 0 or (a.end is not None and a.end <= a.start):
-        ap.error("Require 0 <= start < end")
+        ap.error("Нужно 0 <= start < end")
     if a.fps <= 0:
-        ap.error("fps must be positive")
+        ap.error("fps должен быть положительным")
     if not 0 <= a.hit_threshold <= 1:
-        ap.error("hit-threshold must be in 0..1")
+        ap.error("hit-threshold должен быть в диапазоне 0..1")
     try:
         import librosa
     except ImportError as exc:
-        raise SystemExit("librosa required: pip install librosa numpy soundfile") from exc
+        raise SystemExit("Нужен librosa: pip install librosa numpy soundfile") from exc
 
     dur = None if a.end is None else a.end - a.start
     y, sr = librosa.load(a.music, sr=22050, mono=True, offset=a.start, duration=dur)
     if len(y) == 0:
-        raise SystemExit("No audio in the selected window")
+        raise SystemExit("В выбранном окне нет аудио")
 
     hop = 512
     oenv = librosa.onset.onset_strength(y=y, sr=sr, hop_length=hop)

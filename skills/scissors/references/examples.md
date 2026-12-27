@@ -1,29 +1,29 @@
-# Fully Worked Examples
+# Полные разобранные примеры
 
-All examples below are instructional. The people, numbers, results, and names are fictional and illustrate structure only; use confirmed data in a real video. Frame numbers show how markers relate to the timeline and do not prescribe a required length or rhythm. Marker names in the beat tables are unique: a repeated narrative stage gets its own event name (`check`, `turn`, `escalation`), and that name must appear in `timing.json`.
+Все примеры ниже — учебные. Герои, числа, результаты и названия в них вымышлены для иллюстрации структуры; в реальном ролике используй только подтверждённые данные. Числа кадров показывают связь маркеров с хронометражем и не задают норматив длины или ритма. В таблицах битов имена маркеров уникальны: повторяющийся смысловой этап получает отдельное имя события (`check`, `turn`, `escalation`), и оно должно быть в `timing.json`.
 
-## Example 1. Screencast tutorial: remove duplicates from a spreadsheet
+## Пример 1. Скринкаст-туториал: убрать дубли в таблице
 
-**Task:** a vertical video for beginner spreadsheet users. You have a screen recording and one test file containing a list with duplicate rows.
+**Задача:** вертикальный ролик для начинающих пользователей таблиц. Есть запись экрана и один тестовый файл со списком, где строки повторяются.
 
-- **Viewer:** someone who keeps a small list in a spreadsheet and has already encountered duplicates.
-- **Takeaway:** the viewer can find repeated rows and get a clean list while preserving the source file.
-- **Promise:** I’ll show beginners how to get a clean list with no duplicates using a single file, then verify the result with a before-and-after comparison.
-- **First frame:** a close-up of the same spreadsheet, with duplicate rows highlighted and the cursor on one of them. No logo, desktop, or empty window.
-- **First line:** “Here’s a list where every other row is a duplicate. I’ll remove them in one pass and leave the original beside it.”
-- **Early proof:** the real screen and the same file before and after; the row count and absence of duplicates are visible.
-- **Main question:** how do you remove duplicates without losing the rows you need?
-- **Payoff:** show the clean list again and state the conditions under which the method is appropriate.
-- **Do not promise:** “works in every spreadsheet” or “will never delete a row you need” without checking.
+- **Зритель:** человек, который ведёт небольшой список в таблице и уже сталкивался с повторами.
+- **Вывод:** зритель может найти повторяющиеся строки и получить чистый список, сохранив исходник.
+- **Обещание:** для начинающего пользователя покажу чистый список без повторов на одном файле и подтвержу результатом «до / после».
+- **Первый кадр:** та же таблица крупно, повторяющиеся строки подсвечены, курсор стоит на одной из них. Без логотипа, рабочего стола и пустого окна.
+- **Первая реплика:** «Вот список, где каждая вторая строка — дубль. Убираю их за один проход, исходник оставляю рядом».
+- **Раннее доказательство:** реальный экран и один и тот же файл до и после; видно число строк и отсутствие повторов.
+- **Главный вопрос:** каким действием убрать дубли, не потеряв нужные строки.
+- **Расплата:** повторный показ чистого списка и условия, при которых способ уместен.
+- **Что нельзя обещать:** «работает в любой таблице» и «никогда ничего не удалит лишнего» без проверки.
 
-| Marker | What happens | Line or action | Visible proof | Why keep watching |
+| Маркер | Что происходит | Реплика или действие | Видимое доказательство | Зачем смотреть дальше |
 |---|---|---|---|---|
-| `hook` | Table with highlighted duplicates | “Here’s a list where every other row is a duplicate...” | Original file and problem rows | How to remove them in one pass |
-| `proof` | Result shown in the same file or a prepared comparison | “The result is the same list without duplicates” | Row count and clean list | What action produced this |
-| `development` | First step: select the required range or column | Short instruction without jargon | Cursor and selection in the interface | What will happen after the command |
-| `check` | Apply the action and explain the warning | “It’s important to keep the original here” | Dialog and mode selection | Whether the result will match |
-| `payoff` | Compare against the original file again | “Let’s compare: no duplicates, and the original is still here” | Two files side by side, clean list | Promise fulfilled |
-| `end` | Condition and a short next step | “If the rows mean different things, don’t delete them” | Final clean list | When this method is not appropriate |
+| `hook` | Таблица с подсвеченными дублями | «Вот список, где каждая вторая строка — дубль...» | Исходный файл и проблемные строки | Как именно убрать их за один проход |
+| `proof` | Показан результат на том же файле или подготовленное сравнение | «На выходе тот же список без повторов» | Счётчик строк и чистый список | Какое действие к этому привело |
+| `development` | Первый шаг: выделение нужного диапазона или столбца | Короткая инструкция без терминов | Курсор и выделение в интерфейсе | Что произойдёт после команды |
+| `check` | Применение действия и разбор предупреждения | «Здесь важно сохранить исходник» | Диалог и выбор режима | Совпадёт ли результат |
+| `payoff` | Повторная проверка на исходном файле | «Сравниваем: дублей нет, исходник на месте» | Два файла рядом, список чистый | Обещание закрыто |
+| `end` | Условие и короткий следующий шаг | «Если строки разные по смыслу — не удаляй» | Итоговый чистый список | Когда способ не подходит |
 
 ```json
 {
@@ -32,31 +32,31 @@ All examples below are instructional. The people, numbers, results, and names ar
 }
 ```
 
-**CTA:** skip it unless the follow-up offers something useful in its own right. If there is a template, add one short step after the payoff.
+**CTA:** не нужен, если продолжение не даёт отдельной пользы. Если есть шаблон — один короткий шаг после расплаты.
 
-**Hypothesis:** if viewers leave before `proof`, the first frame does not clearly show the difference between the original, messy list and the clean one. The next version changes only the composition of the first frame: use a before-and-after split screen or zoom in on the duplicates.
+**Гипотеза:** если зрители уходят до `proof`, первый кадр недостаточно ясно показывает разницу между «грязным» и чистым списком. Следующая версия меняет только композицию первого кадра: добавляет разделение «до / после» или более крупный акцент на дублях.
 
-## Example 2. Visual experiment: light-source size and the shadow edge
+## Пример 2. Визуальный опыт: размер источника света и край тени
 
-**Task:** a vertical video about how the size of a light source affects the edge of a shadow. You can film the same object under two different light sources.
+**Задача:** вертикальный ролик о влиянии размера источника света на край тени. Есть возможность снять один предмет под двумя источниками.
 
-- **Viewer:** a novice creator who films objects at home.
-- **Takeaway:** all else being equal, the larger the light source appears relative to the subject, the wider the transition from light to shadow.
-- **Promise:** I’ll show new creators how the shadow edge changes on a single object and back it up with footage of a test in which only the size of the light source changes.
-- **First frame:** a synchronized side-by-side comparison of both real takes, with matching framing and exposure.
-- **First line:** “One object, two shadow edges. We’re changing only the size of the light source.”
-- **Early proof:** the experiment itself, not a claim on a title card.
-- **Main question:** how does the size of the light source affect the shadow under these conditions?
-- **Payoff:** repeat the comparison and state the conditions of the experiment.
-- **Do not promise:** a universal result for every lamp and distance without checking.
+- **Зритель:** начинающий автор, который снимает предметы дома.
+- **Вывод:** при прочих равных больший относительный размер источника света даёт более широкую переходную область тени.
+- **Обещание:** для начинающего автора покажу разницу краёв тени на одном предмете и подтвержу съёмкой с изменением только размера источника.
+- **Первый кадр:** синхронное сравнение двух реально снятых состояний, одинаковые кадр и экспозиция.
+- **Первая реплика:** «Один предмет, два края тени. Меняем только размер источника света».
+- **Раннее доказательство:** сама съёмка опыта, а не утверждение на плашке.
+- **Главный вопрос:** как размер источника меняет наблюдаемую тень в этих условиях.
+- **Расплата:** повторное сравнение и условие опыта.
+- **Что нельзя обещать:** универсальный результат для любых ламп и расстояний без проверки.
 
-| Marker | What happens | Line | Visible proof | Why keep watching |
+| Маркер | Что происходит | Реплика | Видимое доказательство | Зачем смотреть дальше |
 |---|---|---|---|---|
-| `hook` | Two shadow edges side by side | “One object, two shadow edges...” | Actual footage of both shadows before the explanation | Why they differ |
-| `proof` | Wide shot of the setup | “Here’s the whole setup: object, lamp, screen” | Actual setup on camera | What exactly changes |
-| `development` | Replace only the source | “We’re changing the source size; distance and power stay the same” | One changed element shown close up | How the edge will change |
-| `payoff` | Comparison repeated | “The transition is narrower on the left and wider on the right” | Same frame and scale | Conclusion confirmed |
-| `end` | Practical conclusion | “This is what changing the source size does” | Final diagram or final take | How to apply it |
+| `hook` | Два края тени рядом | «Один предмет, два края тени...» | Реальные состояния до объяснения | Почему они разные |
+| `proof` | Общий план установки | «Вот вся схема: предмет, лампа, экран» | Реальная съёмочная сцена | Что именно меняем |
+| `development` | Замена только источника | «Меняем размер источника, расстояние и мощность не трогаем» | Один изменённый элемент крупно | Как изменится край |
+| `payoff` | Повторное сравнение | «Слева переход уже, справа шире» | Тот же кадр и масштаб | Вывод подтверждён |
+| `end` | Практический вывод | «Вот что меняет размер источника» | Итоговая схема или финальный дубль | Как применить |
 
 ```json
 {
@@ -65,32 +65,32 @@ All examples below are instructional. The people, numbers, results, and names ar
 }
 ```
 
-**CTA:** not needed if the next step provides no additional benefit.
+**CTA:** не нужен, если следующий шаг не даёт дополнительной пользы.
 
-**Hypothesis:** if viewers leave before `proof`, the first frame does not clearly show the difference; in the next version, change only the composition of the comparison.
+**Гипотеза:** если зрители уходят до `proof`, первый кадр недостаточно ясно показывает разницу; в следующей версии изменить только композицию сравнения.
 
-## Example 3. Personal story: failure, choice, result
+## Пример 3. Личная история: провал, выбор, результат
 
-**Task:** a case-study video about how a creator rebuilt their portfolio after a series of rejections. All events and numbers here are instructional; in a real video, mention only what you can confirm.
+**Задача:** ролик-кейс о том, как автор переделал портфолио после серии отказов. Все события и цифры здесь учебные; в реальном ролике упоминай только то, что можешь подтвердить.
 
-- **Viewer:** a freelancer who sends applications and receives rejections.
-- **Takeaway:** the viewer sees which single part of the portfolio the creator changed and what came of it.
-- **Promise:** I’ll tell freelancers what I changed after ten rejections and show the result with real before-and-after screenshots.
-- **First frame:** open rejection emails alongside the original opening screen of the portfolio; the creator points to a specific spot.
-- **First line:** “Ten rejections in a row. I didn’t change the whole portfolio; I changed one screen. Here’s what happened.”
-- **Early proof:** real emails and before/after screenshots with personal data redacted.
-- **Main question:** what changed, and did it actually work?
-- **Payoff:** what changed in the applications, with an honest caveat that the cause may not have been the portfolio alone.
-- **Do not promise:** “clients will come to you after this” or guaranteed numbers.
+- **Зритель:** фрилансер, который отправляет заявки и получает отказы.
+- **Вывод:** зритель видит, какую одну часть портфолио автор изменил и что из этого вышло.
+- **Обещание:** для фрилансера расскажу, что я изменил после десяти отказов, и покажу результат на реальных экранах до и после.
+- **Первый кадр:** экран с открытыми письмами-отказами и рядом старый первый экран портфолио; автор показывает на конкретное место.
+- **Первая реплика:** «Десять отказов подряд. Я поменял не портфолио целиком, а один экран — вот что получилось».
+- **Раннее доказательство:** реальные письма и скриншоты до/после с закрытыми персональными данными.
+- **Главный вопрос:** какое изменение сработало и сработало ли оно вообще.
+- **Расплата:** что изменилось в заявках и честная оговорка, что причина может быть не только в портфолио.
+- **Что нельзя обещать:** «после этого клиенты пойдут к вам» и гарантированные цифры.
 
-| Marker | What happens | Line or action | Visible proof | Why keep watching |
+| Маркер | Что происходит | Реплика или действие | Видимое доказательство | Зачем смотреть дальше |
 |---|---|---|---|---|
-| `hook` | Rejections and old screen side by side | “Ten rejections in a row. I changed one screen...” | Emails and old version | What exactly changed |
-| `proof` | Close-up of the original opening screen | “This is what the client saw in the first few seconds” | Actual screenshot of the old version | What is wrong here |
-| `development` | The creator explains the decision | “I removed the bio and put the result there instead” | Screen edited in real time | Did it get better |
-| `turn` | New screen and applications sent | Short line without retelling the process | New screen and subsequent emails | How it ended |
-| `payoff` | Result and limitation | “Applications went up, but the wording of the email might have helped too” | The actual trend, with no false guarantees | An honest answer |
-| `end` | One piece of advice for the viewer | “Show the result on the first screen” | Final screen | What to do yourself |
+| `hook` | Отказы и старый экран рядом | «Десять отказов подряд. Я поменял один экран...» | Письма и старый вариант | Что именно изменилось |
+| `proof` | Показан старый первый экран крупно | «Вот что видел заказчик в первые секунды» | Реальный старый скриншот | Что здесь не так |
+| `development` | Автор называет выбор | «Я убрал описание о себе и поставил результат» | Правка экрана в реальном времени | Стало ли лучше |
+| `turn` | Показ нового экрана и отправка заявок | Короткая реплика без пересказа процесса | Новый экран и следующие письма | Чем закончилось |
+| `payoff` | Результат и ограничение | «Заявок стало больше, но дело могло быть и в тексте письма» | Динамика без выдуманных гарантий | Честный ответ получен |
+| `end` | Один совет зрителю | «Покажи результат в первом экране» | Итоговый экран | Что сделать самому |
 
 ```json
 {
@@ -99,31 +99,31 @@ All examples below are instructional. The people, numbers, results, and names ar
 }
 ```
 
-**CTA:** one step after the payoff: “Look at your opening screen. Tell me what a client sees in the first two seconds” — if the creator is ready to answer comments.
+**CTA:** один шаг после расплаты: «Посмотри свой первый экран и скажи, что там видит заказчик за две секунды» — если автор готов отвечать в комментариях.
 
-**Hypothesis:** if viewers leave in the middle, the setup takes too long. The next version reduces the context to one sentence and shows the new screen earlier.
+**Гипотеза:** если зрители уходят в середине, история слишком долго объясняет предысторию. Следующая версия сокращает контекст до одной фразы и раньше показывает новый экран.
 
-## Example 4. Humor: a sketch without proof
+## Пример 4. Юмор: сценка без доказательств
 
-**Task:** a short sketch about a friend who asks, “Can you help me move? It’ll only take five minutes.” Everything is fictional; no sources or facts are needed.
+**Задача:** короткий скетч о том, как друг просит «помочь с переездом на пять минут». Всё вымышлено; источники и факты не нужны.
 
-- **Viewer:** someone who recognizes the situation from their own life.
-- **Takeaway:** the viewer recognizes a familiar type of friend and laughs at the twist.
-- **Promise:** show a recognizable request, its escalation, and an unexpected resolution.
-- **First frame:** the friend is already standing in the doorway with a box and a wide smile; a truck is visible in the background.
-- **First line:** “He said it would take five minutes.”
-- **Setup:** an ordinary request and the age-old myth that it’ll “only take five minutes.”
-- **Main question:** how long will this take, and when will the creator realize they’ve been had?
-- **Payoff:** a punchline delivered through a scene, not an explanation.
-- **Claims to avoid:** none. This is fiction, not a tutorial or a factual claim.
+- **Зритель:** человек, который узнаёт ситуацию из собственной жизни.
+- **Вывод:** зритель узнаёт знакомый тип друга и смеётся над поворотом.
+- **Обещание:** покажу узнаваемую просьбу, её эскалацию и неожиданную развязку.
+- **Первый кадр:** друг уже стоит в дверях с коробкой и широко улыбается; на заднем плане виден грузовик.
+- **Первая реплика:** «Он сказал, что это займёт пять минут».
+- **Setup:** обычная просьба и один городской миф о «пяти минутах».
+- **Главный вопрос:** сколько это продлится и когда автор поймёт, что его развели.
+- **Расплата:** панчлайн сценой, а не объяснением.
+- **Что нельзя обещать:** ничего; это вымысел, а не инструкция и не факт.
 
-| Marker | What happens | Line or action | Visible proof | Why keep watching |
+| Маркер | Что происходит | Реплика или действие | Видимое доказательство | Зачем смотреть дальше |
 |---|---|---|---|---|
-| `hook` | Friend with a box in the doorway | “He said it would take five minutes” | Friend's smile and the truck | What happens next |
-| `development` | First escalation: more boxes | “Five minutes” repeated with a new detail | Truck and growing pile of boxes | When will it end |
-| `escalation` | Second escalation: a piano appears | Creator's wordless reaction or a short line | An object that should not fit | How will they get out of this |
-| `payoff` | Punchline | Short line or action | Unexpected resolution of the scene | Joke complete |
-| `end` | Brief closing beat | No moral and no explanation | Return to the first frame if the loop feels natural | Laugh or replay |
+| `hook` | Друг с коробкой в дверях | «Он сказал, что это займёт пять минут» | Улыбка друга и грузовик | Что будет дальше |
+| `development` | Первая эскалация: коробок больше | «Пять минут» повторяется с новой деталью | Грузовик и растущая гора коробок | Когда это закончится |
+| `escalation` | Вторая эскалация: появляется пианино | Реакция автора без слов или короткая фраза | Предмет, который не должен влезть | Как он выкрутится |
+| `payoff` | Панчлайн | Короткая реплика или действие | Неожиданная развязка сцены | Шутка закрыта |
+| `end` | Короткий хвост | Без морали и объяснений | Возврат к первому кадру, если петля естественна | Смех или повтор |
 
 ```json
 {
@@ -132,27 +132,27 @@ All examples below are instructional. The people, numbers, results, and names ar
 }
 ```
 
-**CTA:** not needed; several calls to action in a row break the ending of a sketch.
+**CTA:** не нужен; для скетча несколько призывов подряд ломают финал.
 
-**Hypothesis:** if viewers leave before the second beat of the `development` phase (the piano reveal), the first joke is too obvious too soon. The next version makes the first escalation less predictable without changing the punchline.
+**Гипотеза:** если зрители уходят до `escalation`, первая шутка может быть предсказуемой. Следующая версия делает первую эскалацию менее предсказуемой, не меняя панчлайн.
 
-## Example 5. Redesigning a weak video
+## Пример 5. Редизайн слабого ролика
 
-**Original (instructional):** 18 seconds. The first 4 seconds are “Hi everyone, today I’ll explain...”, followed by a 2-second logo shot and a slow talking-head segment; only at the 12-second mark does a useful demonstration with a real result appear.
+**Исходник (учебный):** 18 секунд. Первые 4 секунды — «Всем привет, сегодня расскажу...», затем 2 секунды логотипа, затем медленный разговор на камеру и только на 12-й секунде появляется полезная демонстрация с реальным результатом.
 
-**What works:** the demonstration itself at the end and the honest result on screen. Keep those.
+**Что работает:** сама демонстрация в конце и честный результат на экране. Их сохраняем.
 
-**Where the viewer is lost:** the opening frame shows neither the subject nor what’s at stake; the greeting, logo, and announcement all come before the first useful information. Viewers start dropping off in the opening seconds, not because of the editing in the middle.
+**Где теряется зритель:** в нулевом кадре нет предмета и ставки; приветствие, логотип и анонс находятся до первой пользы. Первое место потери — первые секунды, а не монтаж в середине.
 
-**Minimum edits:**
+**Минимальные правки:**
 
-1. Cut the greeting and logo without reshooting the rest.
-2. Start with the result frame from the demonstration (the 12-second point of the original) or the first frame of the demonstration itself.
-3. Replace the first line with something specific: “Here’s [result] under [condition]. All you need is [step]” — with no greeting or announcement.
-4. Put proof before explanation: result → short demonstration → explanation of the step → result shown again.
-5. Reduce the ending to one conclusion; remove the long CTA if the next step provides no benefit.
+1. Вырезать приветствие и логотип, не переснимая остальное.
+2. Начать с кадра результата из демонстрации (12-я секунда исходника) или с первого кадра самой демонстрации.
+3. Первую реплику заменить на конкретную: «Вот [результат] за [условие]. Всё, что нужно — [шаг]» — без приветствия и анонса.
+4. Поставить доказательство раньше объяснения: результат → короткая демонстрация → объяснение шага → повторный результат.
+5. Финал сократить до одного вывода; длинный CTA убрать, если следующий шаг не даёт пользы.
 
-**New beat sequence:** `hook` (0) — result close-up; `proof` — the same demonstration without an intro; `development` — the one step that changes the result; `payoff` — result shown again and condition stated; `end` — short conclusion.
+**Новая последовательность битов:** `hook` (0) — результат крупно; `proof` — та же демонстрация без вступления; `development` — единственный шаг, который меняет результат; `payoff` — повторный результат и условие; `end` — короткий вывод.
 
 ```json
 {
@@ -161,6 +161,6 @@ All examples below are instructional. The people, numbers, results, and names ar
 }
 ```
 
-In this example, `proof` and `hook` can share one frame because the opening frame already shows the result. If the project requires separate events, move `proof` to the first frame of the demonstration rather than stretching the video.
+В этом примере `proof` и `hook` могут делить один кадр, потому что стартовый кадр уже показывает результат. Если проект требует раздельных событий, сдвинь `proof` на первый кадр демонстрации, а не растягивай ролик.
 
-**Hypothesis:** if the available metrics show a drop in early exits, the problem was a mismatch between the first frame and the promise, not the length or editing style. The next iteration changes only the first “frame + line” pair and leaves the payoff and demonstration untouched.
+**Гипотеза:** если доступный ранний уход уменьшится, дело было в несовпадении первого кадра и обещания, а не в длине или стиле монтажа. Следующая итерация меняет только первую пару «кадр + реплика», расплату и демонстрацию не трогает.

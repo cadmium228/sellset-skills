@@ -1,4 +1,4 @@
-"""Token consistency checks. Run: python -I -B <skill-dir>/tests/test_tokens.py"""
+"""Token consistency checks. Run: python -I -B <skill-dir>/tests/tokens.test.py"""
 import re
 from pathlib import Path
 import unittest

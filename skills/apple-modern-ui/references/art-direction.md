@@ -21,15 +21,24 @@ For an open brief, consider two competing approaches using the same copy, brand,
 
 The relationships can combine. A gallery can turn into a comparison when a second item is selected. Preserve the anchor, selection and focus throughout that change. Stop the page when the visitor has what they came for.
 
-## How one set of assets yields different work
+## When a page feels generic
 
-Imagine an audio archive with licensed tracks, covers and transcripts. Keep the same type family, controls and colors throughout.
+Mentally replace the product name and photo. If the opening still fits almost any business, find the first place where a visitor can actually judge the offer or start work. Bring that detail forward within the allowed scope. Keep familiar navigation and controls.
 
-- **Listening** can open on one playable excerpt. The track title sits close to its transport. A quiet track list takes over below. On a phone the current track and controls stay together without covering the next selection.
-- **Research** can open on a searchable transcript. A time column follows the text baseline, and activating a timestamp seeks to that passage. On a phone the time moves inline with the passage. The player keeps the current selection.
-- **Browsing editions** can open on equally scaled covers with aligned release details. An enlarged sleeve reveals the credits. On a phone preserve the titles and return position when closing the detail.
+| Before | A focused revision | What the visitor gains |
+|---|---|---|
+| A desk lamp page opens with “Made for every moment” over a studio shot. Photos of the two lighting modes sit far below the finish selector. | Pair the lamp name with the supplied views of the same desk under each mode. Keep the framing consistent and attach each label to its photo when the pair stacks. | Buyers can judge where the light falls before choosing a finish. |
+| An invoice queue opens with four equal summary tiles. Overdue items are buried in the list. | For collections work, bring the queue forward. Right-align balances, keep currencies visible and place due dates beside them. Retain totals in a compact summary. | Staff can identify which invoice needs attention and open it directly. |
+| A fixed product grid feels uneven despite identical image boxes. | For a styling-only request, adjust whitespace inside each image box to align the visible bases. Preserve relative scale, order and hit areas. | The eye can compare silhouettes without jumping between baselines. |
 
-These are separate intents. Do not add the three views to an unrelated project. For the **same listening brief**, another direction could open on the playable index with inline transport on the selected row. The choice depends on whether the visitor wants a curated starting point or already knows the title. Neither requires a different accent or more motion.
+## Two directions for the same brief
+
+An audio archive wants visitors to play a recording. Both versions use the same licensed tracks, covers, copy and controls.
+
+- **For discovery**, open on a curated excerpt with its cover, title and playback controls together. Follow with the track list.
+- **For a known title**, open on the searchable track list. Place playback controls in the selected row. On a phone, let the title wrap above those controls and preserve the scroll position.
+
+Choose by how people arrive. A link from an editor’s feature suggests the excerpt. A return visit to a saved search favors the list.
 
 ## Give the page its character
 
