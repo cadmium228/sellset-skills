@@ -2,24 +2,23 @@
 """Rendered anti-slop audit for landing pages (Playwright + Chromium).
 
 Usage:
-    python scripts/slop_audit.py <url> [--shots <dir>] [--width 1440] [--height 900] [--mobile-width 390]
+    python scripts/slop_audit.py <url> [--shots <dir>] [--width 1440] [--height 900]
+        [--mobile-width 390] [--cta-selector "main .book"]
 
-Exit codes: 0 clean (notes allowed), 1 review findings, 2 setup/runtime error.
-
-Checks computed styles in Chromium: display vs body type, banned default fonts,
-Tailwind indigo/violet/blue defaults, purple/violet hues, gradient text / gradient chrome,
-glass count, colored glow, colored card stripes, all-caps headings, centered hero + badge,
-identical icon-card rows, placeholder media, emoji, low-contrast text, hero fold fit
-(prominent action + H1 inside the first screen at 1440×900 and 390×844), plus notes on
-section mass (head + paragraph), uniform section padding, universal reveals and a single
-shared radius. This is a pattern review, not an accessibility certificate; inspect
-reversed/photo-overlay context manually.
+Both widths get the same rendered checks. Mark the primary control with
+data-primary-cta or pass a CSS selector. Otherwise the opening block must
+contain one unambiguous action. Same-document anchor targets are checked
+without following links. Bounds do not establish clickability. Use
+data-hero-lead on the supporting text to include it in each viewport's
+geometry check. Absent markup is NOT RUN, hidden markup needs REVIEW.
+Contrast is sampled on flat backgrounds. Inspect overlays and media manually.
+Exit codes: 0 no review findings (style signals allowed), 1 review or missing
+contrast evidence, 2 setup/runtime error.
 """
 from __future__ import annotations
 
 import argparse
 import colorsys
-import json
 import re
 import sys
 from pathlib import Path
@@ -30,7 +29,7 @@ try:
 except Exception:
     pass
 
-BANNED_FONTS = {
+COMMON_FONTS = {
     "inter", "roboto", "space grotesk", "instrument serif", "geist",
     "poppins", "montserrat", "open sans", "lato",
 }
@@ -63,11 +62,29 @@ EXTRACT_JS = r"""
     return f.split(',')[0].trim().replace(/^["']|["']$/g, '');
   };
   const txt = (el) => (el.innerText || '').trim().replace(/\s+/g, ' ');
+  // Chromium keeps modern computed colors (e.g. oklch) in their original
+  // color space. Ask the browser to paint each distinct color into sRGB.
+  const colors = new Map();
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const ctx = canvas.getContext('2d', { colorSpace: 'srgb', willReadFrequently: true });
+  const srgb = (value) => {
+    if (!value || /^rgba?\(/.test(value)) return value;
+    if (colors.has(value)) return colors.get(value);
+    let result = null;
+    if (ctx && CSS.supports('color', value)) {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = value;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+      result = 'rgba(' + [r, g, b, a / 255].join(', ') + ')';
+    }
+    colors.set(value, result);
+    return result;
+  };
   const alphaOf = (c) => {
-    if (!c) return 0;
-    if (c === 'transparent') return 0;
-    const m = c.match(/^rgba?\(([^)]+)\)$/);
-    if (!m) return 0;
+    const m = (srgb(c) || '').match(/^rgba?\(([^)]+)\)$/);
+    if (!m) return NaN;
     const parts = m[1].split(/[,\s/]+/).filter(Boolean);
     return parts.length >= 4 ? parseFloat(parts[3]) : 1;
   };
@@ -96,7 +113,8 @@ EXTRACT_JS = r"""
 
   const colorMap = {};
   const addColor = (val, prop, el) => {
-    if (!val || val === 'rgba(0, 0, 0, 0)' || val === 'transparent') return;
+    val = srgb(val);
+    if (!val || val === 'rgba(0, 0, 0, 0)') return;
     if (!colorMap[val]) colorMap[val] = { count: 0, prop, samples: [] };
     colorMap[val].count += 1;
     if (colorMap[val].samples.length < 3) colorMap[val].samples.push(desc(el));
@@ -114,12 +132,15 @@ EXTRACT_JS = r"""
     }
     if (s.backdropFilter && s.backdropFilter !== 'none') glass.push({ el: desc(el), filter: s.backdropFilter });
     if (s.boxShadow && s.boxShadow !== 'none') {
-      if (shadows.length < 80) shadows.push({ el: desc(el), shadow: s.boxShadow.slice(0, 180) });
+      if (shadows.length < 80) {
+        const shadow = s.boxShadow.replace(/(?:oklch|oklab|lch|lab|color)\([^()]+\)/g, v => srgb(v) || v);
+        shadows.push({ el: desc(el), shadow: shadow.slice(0, 180) });
+      }
     }
     for (const side of ['Left', 'Top']) {
       const w = parseFloat(s['border' + side + 'Width']) || 0;
       if (w >= 3) {
-        const c = s['border' + side + 'Color'];
+        const c = srgb(s['border' + side + 'Color']);
         if (alphaOf(c) > 0.1) stripes.push({ el: desc(el), side, width: w, color: c });
       }
     }
@@ -178,32 +199,36 @@ EXTRACT_JS = r"""
     }
   }
 
-  // Text-over-flat-background contrast samples (elements over images/gradients are skipped).
+  // Sample elements that actually own visible text. Avoid counting an
+  // ancestor's text color when only its children draw text.
   const contrast = [];
-  const textEls = [...document.querySelectorAll('p,li,a,button,label,span,small,strong,dt,dd,figcaption,summary,h1,h2,h3,h4')].filter((el) => {
-    if (!vis(el)) return false;
-    const t = (el.innerText || '').trim();
-    return t.length >= 2 && t.length <= 320 && el.children.length <= 2;
-  }).slice(0, 420);
-  for (const el of textEls) {
+  const skipped = {};
+  const skip = (reason) => { skipped[reason] = (skipped[reason] || 0) + 1; };
+  const textEls = all.filter(el => el instanceof HTMLElement &&
+    [...el.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim()));
+  const limit = 420;
+  if (textEls.length > limit) skipped['sample limit'] = textEls.length - limit;
+  for (const el of textEls.slice(0, limit)) {
     const s = getComputedStyle(el);
-    const c = s.color;
-    if (alphaOf(c) < 0.9) continue;
-    if (el.closest('dialog') && !el.closest('dialog[open]')) continue;
-    if (el.closest('[aria-hidden="true"]')) continue;
-    if ((s.webkitTextFillColor || '') === 'rgba(0, 0, 0, 0)' || c === 'rgba(0, 0, 0, 0)') continue;
-    let bg = null, blocked = false, node = el;
-    while (node && node !== document.documentElement) {
+    const c = srgb(s.webkitTextFillColor || s.color);
+    if (!c) { skip('unsupported color'); continue; }
+    if (alphaOf(c) !== 1) { skip('transparent text'); continue; }
+    let bg = null, blocked = null;
+    for (let node = el; node; node = node.parentElement) {
       const ns = getComputedStyle(node);
-      if (ns.backgroundImage && ns.backgroundImage !== 'none') { blocked = true; break; }
-      const a = alphaOf(ns.backgroundColor);
-      if (a >= 0.95) { bg = ns.backgroundColor; break; }
-      if (a > 0.05) { blocked = true; break; }
-      // Fixed/absolute transparent layer (e.g. header over media): background is not the ancestor's solid color.
-      if (a < 0.95 && (ns.position === 'fixed' || ns.position === 'absolute')) { blocked = true; break; }
-      node = node.parentElement;
+      if (Number(ns.opacity) < 1 || ns.mixBlendMode !== 'normal' || ns.filter !== 'none') {
+        blocked = 'opacity/filter/blend'; break;
+      }
+      if (bg) continue;  // Ancestor effects above the solid surface still matter.
+      if (ns.backgroundImage !== 'none') { blocked = 'image/gradient'; break; }
+      const color = srgb(ns.backgroundColor);
+      const a = alphaOf(color);
+      if (!Number.isFinite(a)) { blocked = 'unsupported color'; break; }
+      if (a === 1) { bg = color; continue; }
+      if (a > 0) { blocked = 'translucent background'; break; }
+      if (ns.position === 'fixed' || ns.position === 'absolute') { blocked = 'overlay'; break; }
     }
-    if (blocked || !bg) continue;
+    if (blocked || !bg) { skip(blocked || 'unknown background'); continue; }
     contrast.push({
       el: desc(el), text: txt(el).slice(0, 44), color: c, bg,
       size: parseFloat(s.fontSize) || 16, weight: parseInt(s.fontWeight, 10) || 400,
@@ -213,7 +238,7 @@ EXTRACT_JS = r"""
   const emojiRe = /[\u{1F000}-\u{1FAFF}\u2728\u26A1\u2705\u274C]/gu;
   const emojis = new Set((document.body.innerText.match(emojiRe) || []));
   const images = [...document.images];
-  // Section mass and padding: a head + a paragraph is unfinished; one repeated padding is a template tell.
+  // Section composition and spacing are optional editorial signals.
   const secEls = [...document.querySelectorAll('main section, main > div > section')].filter(vis);
   const sectionInfo = secEls.map((s) => {
     const st = getComputedStyle(s);
@@ -239,7 +264,7 @@ EXTRACT_JS = r"""
   });
   return {
     fonts, bodyStyle, buttonStyle, colorMap, gradients, glass, shadows, stripes,
-    headings, cardRows, heroBadge, contrast,
+    headings, cardRows, heroBadge, contrast, skipped,
     emoji: [...emojis],
     placeholders: images.filter((i) => /placehold\.co|via\.placeholder|picsum\.photos|dummyimage|placekitten|loremflickr/i.test(i.currentSrc || i.src || '')).map((i) => i.currentSrc || i.src),
     reveals: document.querySelectorAll('[data-reveal],[data-aos],[class*=reveal],[class*=fade-up]').length,
@@ -251,28 +276,101 @@ EXTRACT_JS = r"""
 """
 
 FOLD_JS = r"""
-() => {
+(selector) => {
   const vw = innerWidth, vh = innerHeight;
-  const cands = [...document.querySelectorAll('a[href],button')].filter((el) => {
+  // Keep off-screen controls in the candidate set. A primary action below
+  // the fold must not be silently replaced with a visible secondary action.
+  const shown = (el) => {
     const r = el.getBoundingClientRect();
-    const s = getComputedStyle(el);
-    if (r.width < 70 || r.height < 36) return false;
-    if (r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) return false;
-    if (s.visibility === 'hidden' || s.display === 'none' || parseFloat(s.opacity || '1') < 0.05) return false;
-    if (el.closest('dialog:not([open])')) return false;
-    if (/^\s*skip\b/i.test(el.innerText || '') || /skip/i.test(String(el.className || ''))) return false;
+    if (r.width <= 0 || r.height <= 0 || getComputedStyle(el).visibility !== 'visible') return false;
+    for (let p = el; p; p = p.parentElement) {
+      if (Number(getComputedStyle(p).opacity) === 0) return false;
+    }
     return true;
-  });
-  cands.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-  const h1 = [...document.querySelectorAll('h1')].find((e) => e.getBoundingClientRect().width > 0);
-  const hr = h1 ? h1.getBoundingClientRect() : null;
-  const c = cands[0];
-  const cr = c ? c.getBoundingClientRect() : null;
-  return {
-    vw, vh,
-    cta: c ? { text: (c.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 50), top: Math.round(cr.top), bottom: Math.round(cr.bottom) } : null,
-    h1Bottom: hr ? Math.round(hr.bottom) : null,
   };
+  const problems = [];
+  const bounds = (el, name) => {
+    const r = el.getBoundingClientRect();
+    if (r.left < 0 || r.top < 0 || r.right > vw || r.bottom > vh) {
+      problems.push(name + ' extends beyond the viewport');
+    }
+    for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+      const s = getComputedStyle(p), b = p.getBoundingClientRect();
+      if ((s.overflowX !== 'visible' && (r.left < b.left || r.right > b.right)) ||
+          (s.overflowY !== 'visible' && (r.top < b.top || r.bottom > b.bottom))) {
+        problems.push(name + ' may be clipped by an ancestor');
+        break;
+      }
+    }
+    const text = (el.innerText || el.getAttribute('aria-label') || el.getAttribute('value') || el.tagName);
+    const box = [r.left, r.top, r.right, r.bottom].map(n => +n.toFixed(1)).join(', ');
+    return text.trim().replace(/\s+/g, ' ').slice(0, 60) + ' [' + box + ']';
+  };
+  const main = document.querySelector('main, [role="main"]') || document.body;
+  const h1 = [...main.querySelectorAll('h1')].find(shown) || [...document.querySelectorAll('h1')].find(shown);
+  if (!h1) problems.push('No rendered H1');
+  const namedHero = '[data-hero], .hero, #hero';
+  const block = 'section, article, header';
+  const hero = h1 ? h1.closest(namedHero) || h1.closest(block) || (main.contains(h1) ? main : document.body)
+                  : main.querySelector(namedHero) || main.querySelector(block) || main;
+  const control = 'a[href], button, input[type="submit"], input[type="button"], input[type="image"], [role="button"], [role="link"]';
+  let source = selector || '[data-primary-cta]';
+  let candidates = [...document.querySelectorAll(source)];
+  if (selector || candidates.length) {
+    candidates = candidates.filter(shown);
+  } else if (h1) {
+    source = 'opening block';
+    const after = (a, b) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const end = [...hero.querySelectorAll('h2, section, article, footer')]
+      .find(el => shown(el) && (!h1 || after(h1, el)));
+    candidates = [...hero.querySelectorAll(control)].filter(el =>
+      shown(el) && !el.closest('nav, [role="navigation"], footer, dialog, [inert]') &&
+      (!h1 || after(h1, el)) && (!end || after(el, end)) &&
+      !/^\s*skip\b/i.test(el.innerText || '') && !/skip/i.test(String(el.className || '')));
+  }
+  const action = candidates.length === 1 ? candidates[0] : null;
+  if (!action) {
+    problems.push(source + ': ' + candidates.length + ' rendered candidates. Identify one primary control with --cta-selector or data-primary-cta.');
+  } else if (!action.matches(control)) {
+    problems.push(source + ' does not select a link or button');
+  } else if (action.closest('[inert], [aria-disabled="true"]') || action.matches(':disabled')) {
+    problems.push('Primary action is currently disabled. Check whether this is intentional.');
+  } else if (action.matches('a[href]')) {
+    const href = action.getAttribute('href').trim();
+    if (href === '' || href === '#') {
+      problems.push('Primary link has an empty destination');
+    } else {
+      try {
+        const target = new URL(href, document.baseURI);
+        const here = new URL(document.URL);
+        const fragment = target.hash.slice(1).split(':~:')[0];
+        target.hash = here.hash = '';
+        if (fragment && target.href === here.href) {
+          // Browsers can match the literal or percent-decoded fragment.
+          let key = fragment;
+          try { key = decodeURIComponent(fragment); } catch { /* literal only */ }
+          const exists = (name) => document.getElementById(name) ||
+            [...document.getElementsByName(name)].some(node => node.matches('a[name]'));
+          if (!exists(fragment) && !exists(key) && key.toLowerCase() !== 'top') {
+            problems.push('Primary link has no matching anchor in the current document: #' + key);
+          }
+        }
+      } catch {
+        problems.push('Primary link has an invalid destination');
+      }
+    }
+  }
+  const leads = [...hero.querySelectorAll('[data-hero-lead]')];
+  const visibleLeads = leads.filter(shown);
+  let leadStatus = 'NOT RUN (no data-hero-lead in opening block)';
+  if (leads.length && visibleLeads.length !== 1) {
+    leadStatus = visibleLeads.length ? 'multiple visible elements' : 'marked but hidden';
+    problems.push('Hero lead: ' + leadStatus);
+  }
+  const heading = h1 ? bounds(h1, 'H1') : null;
+  const description = visibleLeads.length === 1 ? bounds(visibleLeads[0], 'Hero lead') : leadStatus;
+  const cta = action ? bounds(action, 'CTA') : null;
+  return { vw, vh, source, problems, h1: heading, description, cta };
 }
 """
 
@@ -303,7 +401,7 @@ def hls(rgb):
 def luminance(rgb):
     def lin(c):
         c = c / 255.0
-        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
     r, g, b = rgb[:3]
     return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
 
@@ -320,14 +418,44 @@ def hex_distance(h1: str, h2: str) -> float:
     return sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5
 
 
+def inspect_view(browser, args, label: str, width: int, height: int) -> int:
+    page = browser.new_page(viewport={"width": width, "height": height})
+    try:
+        response = page.goto(args.url, wait_until="networkidle", timeout=45000)
+        if response is not None and not response.ok:
+            raise RuntimeError(f"{label}: HTTP {response.status}")
+        page.wait_for_timeout(900)
+        fold = page.evaluate(FOLD_JS, args.cta_selector)
+        if args.shots:
+            out = Path(args.shots)
+            out.mkdir(parents=True, exist_ok=True)
+            suffix = "-mobile" if label == "mobile" and width == args.width else ""
+            page.screenshot(path=str(out / f"slop-audit-{width}{suffix}.png"))
+
+        # Trigger lazy media and reveals after observing the opening state.
+        length = min(page.evaluate("document.documentElement.scrollHeight"), 9000)
+        for y in range(800, length + 800, 800):
+            page.evaluate("(y) => window.scrollTo({top:y, behavior:'instant'})", y)
+            page.wait_for_timeout(90)
+        page.evaluate("window.scrollTo({top:0, behavior:'instant'})")
+        page.wait_for_timeout(500)
+        data = page.evaluate(EXTRACT_JS)
+        return report_view(label, data, fold)
+    finally:
+        page.close()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Rendered anti-slop audit (Playwright).")
     ap.add_argument("url")
-    ap.add_argument("--shots", help="directory for 1440 and 390 screenshots")
+    ap.add_argument("--shots", help="directory for screenshots at both widths")
+    ap.add_argument("--cta-selector", help="CSS selector for the primary control, overrides [data-primary-cta]")
     ap.add_argument("--width", type=int, default=1440)
     ap.add_argument("--height", type=int, default=900)
     ap.add_argument("--mobile-width", type=int, default=390)
     args = ap.parse_args()
+    if min(args.width, args.height, args.mobile_width) <= 0:
+        ap.error("viewport dimensions must be positive")
 
     try:
         from playwright.sync_api import sync_playwright
@@ -338,46 +466,23 @@ def main() -> int:
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()
-            page = browser.new_page(viewport={"width": args.width, "height": args.height})
-            page.goto(args.url, wait_until="networkidle", timeout=45000)
-            page.wait_for_timeout(900)
-            # Scroll through once so lazy media and reveals settle, then return to top.
-            height = page.evaluate("document.documentElement.scrollHeight")
-            y = 0
-            while y < min(height, 9000):
-                y += 800
-                page.evaluate("(y) => window.scrollTo(0, y)", y)
-                page.wait_for_timeout(90)
-            page.evaluate("window.scrollTo(0, 0)")
-            page.wait_for_timeout(500)
-            data = page.evaluate(EXTRACT_JS)
-            fold = {"desktop": page.evaluate(FOLD_JS)}
-            if args.shots:
-                out = Path(args.shots)
-                out.mkdir(parents=True, exist_ok=True)
-                page.set_viewport_size({"width": args.width, "height": args.height})
-                page.evaluate("window.scrollTo(0, 0)")
-                page.wait_for_timeout(300)
-                page.screenshot(path=str(out / "slop-audit-1440.png"))
-                page.set_viewport_size({"width": args.mobile_width, "height": 844})
-                page.goto(args.url, wait_until="networkidle", timeout=45000)
-                page.wait_for_timeout(600)
-                fold["mobile"] = page.evaluate(FOLD_JS)
-                page.screenshot(path=str(out / "slop-audit-390.png"))
-            else:
-                page.set_viewport_size({"width": args.mobile_width, "height": 844})
-                page.goto(args.url, wait_until="networkidle", timeout=45000)
-                page.wait_for_timeout(600)
-                fold["mobile"] = page.evaluate(FOLD_JS)
+            print(f"slop_audit: {args.url}")
+            desktop = inspect_view(browser, args, "desktop", args.width, args.height)
+            mobile = inspect_view(browser, args, "mobile", args.mobile_width, 844)
             browser.close()
+            print("Computed styles and bounds only. Confirm action, occlusion, media contrast, type rendering and keyboard access manually.")
+            return max(desktop, mobile)
     except Exception as exc:
         print(f"slop_audit.py runtime error: {exc}", file=sys.stderr)
         return 2
 
+
+def report_view(label: str, data: dict, fold: dict) -> int:
     issues: list[tuple[str, list[str]]] = []
+    style: list[tuple[str, list[str]]] = []
     notes: list[str] = []
 
-    # 1. Typography pairing / defaults
+    # Typography, palette and decorative patterns need brand context.
     fonts = data["fonts"]
     body = data["bodyStyle"]
     h1s = [v for v in fonts.values() if v["tag"] == "h1"]
@@ -386,13 +491,11 @@ def main() -> int:
     body_family = (body.get("paragraphFamily") or body.get("family") or "").strip()
     used_families = [body.get("family"), body.get("paragraphFamily")] + [v["family"] for v in fonts.values()]
     used_families = [f for f in used_families if f]
-    banned_used = sorted({f for f in used_families if f.strip().lower() in BANNED_FONTS})
-    if banned_used:
-        issues.append(("Default LLM typeface used", [f"Found: {', '.join(banned_used)} — choose a deliberate display face and keep Onest body/UI."]))
+    common = sorted({f for f in used_families if f.strip().lower() in COMMON_FONTS})
+    if common:
+        style.append(("Common typeface", [", ".join(common)]))
     if display and body_family and display["family"].strip().lower() == body_family.lower():
-        issues.append(("Headings and body share one family", [
-            f"Display {display['family']} == body {body_family}. Pair a display face with Onest body, or record the one-family exception in DESIGN.md."
-        ]))
+        style.append(("Headings and body share one family", [f"{body_family}, check scale and weight hierarchy"]))
 
     # 2. Palette / purple / Tailwind defaults
     color_entries = []
@@ -403,17 +506,17 @@ def main() -> int:
     tw_hits, purple_hits = [], []
     for val, rgb, meta in color_entries:
         hx = hex_of(rgb)
-        for default_hex, label in TAILWIND_DEFAULTS.items():
+        for default_hex, swatch_name in TAILWIND_DEFAULTS.items():
             if hex_distance(hx, default_hex) <= 10:
-                tw_hits.append(f"{hx} (~{label}) on {meta['samples'][0]} x{meta['count']}")
+                tw_hits.append(f"{hx} (~{swatch_name}) on {meta['samples'][0]} x{meta['count']}")
                 break
         h, l, s = hls(rgb)
         if 248 <= h <= 300 and s >= 0.35 and 0.18 <= l <= 0.86:
             purple_hits.append(f"{hx} hsl({h:.0f} {s*100:.0f}% {l*100:.0f}%) on {meta['samples'][0]} x{meta['count']}")
     if tw_hits:
-        issues.append(("Default Tailwind indigo/violet/blue palette", sorted(set(tw_hits))[:8]))
+        style.append(("Colors near common Tailwind values", sorted(set(tw_hits))[:8]))
     if purple_hits:
-        issues.append(("Purple / violet hue in palette", sorted(set(purple_hits))[:8]))
+        style.append(("Purple / violet hue in palette", sorted(set(purple_hits))[:8]))
 
     # 3. Gradients, glass, shadow glow, card stripes
     text_clip, grad_chrome, grad_other = [], [], []
@@ -428,18 +531,18 @@ def main() -> int:
         elif not ALLOWED_GRADIENT_HINTS.search(blob) and not g["img"].startswith("repeating-"):
             grad_other.append(g["el"])
     if text_clip:
-        issues.append(("Gradient text", [f"{e}: background-clip:text with a gradient" for e in text_clip[:6]]))
+        style.append(("Gradient text", [f"{e}: background-clip:text with a gradient" for e in text_clip[:6]]))
     if grad_chrome:
-        issues.append(("Gradient on buttons/cards/headings", grad_chrome[:6]))
+        style.append(("Gradient on buttons/cards/headings", grad_chrome[:6]))
     decor_grads = [g for g in grad_other if "(pattern)" not in g]
     if len(decor_grads) > 3:
-        issues.append(("Gradient chrome everywhere", [f"{len(decor_grads)} non-media gradient backgrounds: {', '.join(decor_grads[:8])}"]))
+        style.append(("Repeated gradients", [f"{len(decor_grads)} non-media gradient backgrounds: {', '.join(decor_grads[:8])}"]))
     elif decor_grads:
         notes.append(f"{len(decor_grads)} decorative gradient background(s) outside controls/media: {', '.join(decor_grads[:5])}")
     if grad_other:
         notes.append(f"{len(grad_other)} gradient/texture background(s) total (including repeating patterns)")
     if len(data["glass"]) > 1:
-        issues.append(("Glassmorphism on multiple elements", [f"{g['el']} ({g['filter'][:40]})" for g in data["glass"][:8]]))
+        style.append(("Glassmorphism on multiple elements", [f"{g['el']} ({g['filter'][:40]})" for g in data["glass"][:8]]))
 
     glow_hits = []
     for sh in data["shadows"]:
@@ -452,7 +555,7 @@ def main() -> int:
                 glow_hits.append(f"{sh['el']}: {sh['shadow'][:90]}")
                 break
     if glow_hits:
-        issues.append(("Colored shadow / glow", glow_hits[:6]))
+        style.append(("Colored shadow / glow", glow_hits[:6]))
     stripe_hits = []
     for st in data["stripes"]:
         rgb = parse_rgb(st["color"])
@@ -462,58 +565,51 @@ def main() -> int:
         if sat >= 0.25 and 0.12 <= l <= 0.8:
             stripe_hits.append(f"{st['el']} border-{st['side'].lower()} {st['width']}px {st['color']}")
     if stripe_hits:
-        issues.append(("Colored left/top border stripe", stripe_hits[:6]))
+        style.append(("Colored left/top border stripe", stripe_hits[:6]))
 
     # 4. Headings, hero badge, card rows
     caps = [f"{h['tag']}: {h['text']}" for h in data["headings"] if h["transform"] == "uppercase"]
     if caps:
-        issues.append(("All-caps headings", caps[:6]))
+        style.append(("All-caps headings", caps[:6]))
     if data["heroBadge"]:
         b = data["heroBadge"]
-        issues.append(("Pill/badge above a centered H1", [f"{b['badge']} (“{b['text']}”) before “{b['h1']}”"]))
+        style.append(("Pill/badge above a centered H1", [f"{b['badge']} (“{b['text']}”) before “{b['h1']}”"]))
     if data["cardRows"]:
-        issues.append(("Identical icon-card row", [
+        style.append(("Identical icon-card row", [
             f"{r['parent']}: {r['count']} equal cards, e.g. “{r['sample']}”" for r in data["cardRows"][:5]
         ]))
 
-    # 4b. Hero fold: a prominent action must be visible in the first screen at desktop and mobile.
-    fold_hits = []
-    for label, key in (("desktop", "desktop"), ("mobile", "mobile")):
-        f = fold.get(key) or {}
-        if not f.get("cta"):
-            fold_hits.append(f"{label} {f.get('vw', '?')}×{f.get('vh', '?')}: no button/link ≥ 70×36 px visible in the first screen")
-        elif f.get("h1Bottom") is not None and f["h1Bottom"] > f.get("vh", 900):
-            fold_hits.append(f"{label} {f.get('vw', '?')}×{f.get('vh', '?')}: H1 ends at {f['h1Bottom']} px, below the fold ({f['vh']} px)")
-    if fold_hits:
-        issues.append(("Hero does not fit its first screen", fold_hits))
+    if fold["problems"]:
+        issues.append(("First screen", fold["problems"]))
 
     # 5. Placeholder media / emoji / contrast
     if data["placeholders"]:
         issues.append(("Placeholder images", data["placeholders"][:6]))
     if data["emoji"]:
-        issues.append(("Emoji in UI text", [f"Found: {' '.join(data['emoji'][:10])}"]))
+        style.append(("Emoji in UI text", [f"Found: {' '.join(data['emoji'][:10])}"]))
     contrast_hits = []
+    measured = 0
+    skipped = data["skipped"]
     for c in data["contrast"]:
         fg, bg = parse_rgb(c["color"]), parse_rgb(c["bg"])
         if not fg or not bg:
+            skipped["unsupported color"] = skipped.get("unsupported color", 0) + 1
             continue
-        large = c["size"] >= 24 or (c["size"] >= 18.66 and c["weight"] >= 700)
+        measured += 1
+        large = c["size"] >= 24 or (c["size"] >= 14 * 96 / 72 and c["weight"] >= 700)
         ratio = contrast(fg, bg)
         if ratio < (3.0 if large else 4.5):
             contrast_hits.append(f"{c['el']} “{c['text']}” {ratio:.2f}:1 ({c['color']} on {c['bg']}, {c['size']:.0f}px/{c['weight']})")
     if contrast_hits:
         issues.append(("Low-contrast text on flat backgrounds", sorted(set(contrast_hits))[:10]))
+    if not measured:
+        issues.append(("Contrast NOT RUN", ["No measurable text/background pairs. Inspect the rendered text manually."]))
 
     # Notes (non-blocking, still worth review)
     if data["reveals"] >= 8 and data["reveals"] >= data["sections"] * 1.5:
         notes.append(f"{data['reveals']} reveal-on-scroll elements across {data['sections']} sections — check that not every section fades up.")
-    radii = {}
-    for sel in ("button", "input", "select", "textarea", "article"):
-        pass
-    if data["sections"] > 12:
-        notes.append(f"{data['sections']} sections — check the composition map; long pages need pace changes, not repeated blocks.")
     if data["imagesTotal"] == 0:
-        notes.append("No <img> elements found — confirm the page is type/illustration-led on purpose (and has a signature asset).")
+        notes.append("No <img> elements found. Check whether the opening explains the offer clearly.")
     sec_info = data.get("sectionInfo") or []
     thin = [s for s in sec_info if s.get("thin")]
     if thin:
@@ -528,25 +624,30 @@ def main() -> int:
             tops[key] = tops.get(key, 0) + 1
         common, count = max(tops.items(), key=lambda kv: kv[1])
         if count / len(sec_info) >= 0.8:
-            notes.append(f"Uniform section padding: {count}/{len(sec_info)} sections use padding-top {common}px — vary the rhythm by mass.")
-    if len(sec_info) and len(sec_info) < 5:
-        notes.append(f"{len(sec_info)} <section> elements under <main> — check the 6–9 section floor.")
+            notes.append(f"Uniform section padding: {count}/{len(sec_info)} sections use padding-top {common}px.")
 
-    print(f"slop_audit: {args.url}")
+    print(f"\n{label} {fold['vw']}×{fold['vh']}")
+    print(f"  H1: {fold['h1'] or 'not found'}")
+    print(f"  Lead: {fold['description']}")
+    print(f"  CTA ({fold['source']}): {fold['cta'] or 'unresolved'}")
     print(f"  display={display['family'] if display else 'n/a'} ({display['size'] if display else 'n/a'}) | body={body_family or 'n/a'}")
-    if issues:
-        print(f"REVIEW {len(issues)} finding group(s):")
-        for title, details in issues:
+    print(f"  Contrast: measured={measured}, skipped={sum(skipped.values())}, below threshold={len(contrast_hits)}")
+    if skipped:
+        print("    Skipped: " + ", ".join(f"{reason}={count}" for reason, count in skipped.items()))
+    if not issues:
+        print("CLEAR  no review findings in measured checks")
+    for group, entries in (("REVIEW", issues), ("STYLE (advisory)", style)):
+        if not entries:
+            continue
+        print(f"{group} {len(entries)} finding group(s):")
+        for title, details in entries:
             print(f"  - {title}")
             for d in details:
                 print(f"      {d}")
-    else:
-        print("CLEAR  no anti-slop issues found")
     if notes:
-        print("NOTES (review, non-blocking):")
+        print("NOTES (advisory):")
         for n in notes:
             print(f"  - {n}")
-    print("slop_audit.py: computed-style scan only; confirm contrast over media, keyboard/a11y and visual craft by eye.")
     return 1 if issues else 0
 
 

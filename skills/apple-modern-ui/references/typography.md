@@ -1,13 +1,11 @@
-> **apple-modern-ui** skill · `references/typography.md` · holds §4. Section numbering (§) is canonical across the package; the file map in `SKILL.md` resolves cross-references.
-
-## 4. Typography
+# Typography
 
 Use Onest for all new and redesigned UI unless the user explicitly requests another family. Vary hierarchy using the type scale, weights and spacing. Keep comparison values aligned. Reserve monospace for code. Check glyph coverage, weights and features in the shipped files.
 
 ### 4.1 Onest: what matters
 
 - **Variable, `wght` axis 100–900**, one upright style. No italic: don't fake it (`font-synthesis: none`). Emphasis is weight 600, not italic.
-- **Full Latin and Cyrillic coverage**, including guillemets, quotes, dashes, ellipsis, currency and numero signs.
+- **Latin and Cyrillic**. Verify the actual characters in the supplied font for each shipped language, including punctuation, symbols and currency.
 - **OpenType:** `tnum`, `pnum`, `case`, `calt`, `locl`, `ordn`, `sups`, `salt`, `ss01`, `ss02`.
   - `ss01` changes the forms of `a` (Latin and Cyrillic), `f`, `g`, `l`, `t`, `y` and the figure `1`; `ss02` changes `a` (Latin and Cyrillic), `l`, `t`, `y`. Enable only after a visual check at display size, and project-wide at once: `font-feature-settings: "ss01"`.
   - `tnum` for prices, tables, timers, counters (`font-variant-numeric: tabular-nums`).
@@ -22,7 +20,7 @@ Use Onest for all new and redesigned UI unless the user explicitly requests anot
 
 ### 4.2 Loading
 
-**Next.js (recommended):** self-hosting, subsetting and a metric fallback out of the box.
+**Next.js.** Reuse the project’s working font setup. If using `next/font/google`, check the installed version’s supported subsets for each family and whether build-time downloads are permitted. For offline builds use the bundled face with `next/font/local` or the local CSS below. The optional monospace face applies only to code.
 
 ```ts
 // app/fonts.ts
@@ -35,7 +33,7 @@ export const onest = Onest({
 });
 
 export const geistMono = Geist_Mono({
-  subsets: ["latin", "cyrillic"],
+  subsets: ["latin"],
   display: "swap",
   variable: "--font-geist-mono",
 });
@@ -43,7 +41,7 @@ export const geistMono = Geist_Mono({
 // app/layout.tsx → <html lang="en" className={`${onest.variable} ${geistMono.variable}`}>
 ```
 
-**Vite, Astro, SvelteKit, Nuxt:** Fontsource.
+**Vite, Astro, SvelteKit, Nuxt.** Use Fontsource when it fits the existing project. Skip the mono package when no code needs it.
 
 ```bash
 npm i @fontsource-variable/onest @fontsource-variable/geist-mono
@@ -118,6 +116,8 @@ Rules: load only the weight range in use; preload only the critical file (the ac
 
 ### 4.6 Line breaks and measure
 
+- Avoid fixed-height text boxes, clipped essential text and nonbreaking headlines. Keep long body paragraphs aligned to a stable edge. Avoid weight changes on hover, synthetic styles and decorative gradient type. Check intentional breaks against narrow widths, enlarged text and real translations.
+
 - **h1:** prefer a concise headline and roughly `20ch` measure. Two desktop lines are a useful starting point, not a mobile limit. Allow additional lines for real content, translation and enlarged text; never clip or shrink essential wording to meet a quota. h2 around `30ch`, h3 around `40ch` are starting measures.
 - **Paragraph:** 45–75 characters (`max-inline-size: 65ch`), 35–60 on mobile.
 - `text-wrap: balance` for h2–h4, short centered blocks and captions; `text-wrap: pretty` for paragraphs (no one-word last lines). h1: an authored `<br>` by meaning, verified at all widths, or `balance` (see the core typography guardrails).
@@ -162,11 +162,7 @@ kbd { font-family: system-ui, -apple-system, sans-serif; font-size: 0.92em; }   
 
 ### 4.8.1 Labels, numbering and eyebrows
 
-- **No leading-zero labels.** `01`, `02`, `03` are banned as eyebrows, section indices, card labels, list markers and slide numbers. Plain `1`, `2`, `3` are valid numerals, but do not add numbering merely to make a layout look designed; use it only when the content is genuinely ordered.
-- Do not number slides or sections unless the user explicitly needs navigation by number. Even then write `1`, not `01`.
-- **No filler eyebrows.** Strings like "Interactive concept · 2026", "01 · Roast profile demo" stacked above "Medium roast", "Slide 03" or "Section 02" are banned. They repeat the heading, invent a taxonomy or add a meaningless year.
-- An eyebrow must carry a real fact the heading does not: a verified status, category or date that helps the reader. If it cannot, delete the eyebrow and let the heading start the block.
-- If a date is real and useful, write it normally ("Updated March 12, 2026"); do not decorate it with "concept", "demo" or a middle dot.
+Use [UI copy](copy.md) to decide whether a label adds information. Preserve leading zeros in real identifiers and dates. For useful numbered navigation use plain numerals such as `1`, `2`, `3`.
 
 ### 4.9 Verify Onest coverage
 

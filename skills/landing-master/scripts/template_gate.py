@@ -2,7 +2,7 @@
 """Anti-template scan for landing source (markup/components).
 
 Usage: template_gate.py <source-dir>
-Exit: 0 clean, 1 review findings, 2 setup/error.
+Exit: 0 no actionable matches (STYLE hints possible), 1 REVIEW, 2 setup/error.
 
 This is a pattern review, not a rendering/accessibility certificate.
 """
@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import re
 import sys
+from pathlib import Path
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -30,33 +31,46 @@ SKIP_DIRS = {
 SKIP_FILE = re.compile(r"(\.test\.|\.spec\.|\.stories\.|\.config\.|credentials?\.|licen[cs]e)", re.I)
 
 
-def rules() -> list[tuple[str, re.Pattern[str]]]:
+def review_rules() -> list[tuple[str, re.Pattern[str]]]:
+    return [
+        (
+            "Placeholder media / lorem ipsum (resolve before release)",
+            re.compile(r"""placehold\.co|via\.placeholder\.com|picsum\.photos|dummyimage\.com|placekitten|loremflickr|lorem\s+ipsum|\b(?:рыба\s+текста|здесь\s+будет\s+текст)\b""", re.I),
+        ),
+        (
+            "Empty navigation target (verify the destination or use a button)",
+            re.compile(r"""\bhref\s*=\s*(?:"\s*#?\s*"|'\s*#?\s*')""", re.I),
+        ),
+    ]
+
+
+def style_rules() -> list[tuple[str, re.Pattern[str]]]:
     return [
         (
             "Demo pill / chip / badge (use plain fine print instead)",
             re.compile(
                 r"""(?:class|className)\s*=\s*["'][^"']*\b(?:demo-badge|demo-pill|demo-chip|demo-tag|demo-label)\b"""
-                r"""|>\s*(?:DEMO|Demo|Demo data)\s*<""",
+                r"""|>\s*(?:demo|demo data|демо|демоданные|демо[- ]данные)\s*<""", re.I,
             ),
         ),
         (
             "Bracketed / tracked micro-label eyebrow (heading should carry the section)",
             re.compile(
-                r"""(?:>\s*|["'`]\s*|:\s*["'`]\s*)\[\s*[A-Z][A-Za-z\s\-–—·]{2,}\]\s*(?:<|["'`])"""
+                r"""[>"'`]\s*\[\s*[A-ZА-ЯЁ][A-Za-zА-Яа-яЁё\s\-–—·]{2,}\]\s*[<"'`]"""
             ),
         ),
         (
             "Initials avatar (use a licensed portrait photo or no avatar)",
             re.compile(
-                r"""(?:class|className)\s*=\s*["'][^"']*\bavatar\b[^"']*["'][^>]*>\s*[A-Z]{1,2}\s*<"""
+                r"""(?:class|className)\s*=\s*["'][^"']*\bavatar\b[^"']*["'][^>]*>\s*[A-ZА-ЯЁ]{1,2}\s*<"""
             ),
         ),
         (
             "Initials avatar data (derive faces/photos or omit the avatar, not initials)",
-            re.compile(r"""\binitials\s*[:=]\s*["'`][A-Z]{1,2}["'`]""", re.I),
+            re.compile(r"""\binitials\s*[:=]\s*["'`][A-ZА-ЯЁ]{1,2}["'`]""", re.I),
         ),
         (
-            "Stock/font credits in visible markup (move to assets/credits.md)",
+            "Stock/font reference (retain required attribution, check what is visible)",
             re.compile(r"""Pexels|Unsplash|Pixabay|SIL\s+OFL|Onest\s+font""", re.I),
         ),
         (
@@ -68,12 +82,15 @@ def rules() -> list[tuple[str, re.Pattern[str]]]:
                 r"""|unlock\s+(?:the\s+)?(?:full\s+)?potential|unleash|elevate\s+your|empower\s+your|transform\s+your\s+business"""
                 r"""|take\s+it\s+to\s+the\s+next\s+level|next[-\s]level|seamless(?:ly)?|cutting[-\s]edge|next[-\s]gen"""
                 r"""|revolutionary|game[-\s]chang|supercharg|world[-\s]class|industry[-\s]leading|trusted\s+by\s+thousands"""
-                r"""|the\s+future\s+of\s+\w+|we\s+deliver\s+excellence|we\s+make\s+your\s+business\s+better""",
+                r"""|the\s+future\s+of\s+\w+|we\s+deliver\s+excellence|we\s+make\s+your\s+business\s+better"""
+                r"""|\b(?:индивидуальный\s+подход|команда\s+профессионалов|широкий\s+спектр\s+услуг"""
+                r"""|высокое\s+качество|лидер\s+рынка|лучшие\s+цены|быстро\s+и\s+качественно"""
+                r"""|инновационные\s+решения|от\s+идеи\s+до\s+реализации)\b""",
                 re.I,
             ),
         ),
         (
-            "Default LLM typefaces (choose a display face for DESIGN.md §3; Onest stays body/UI)",
+            "Common typefaces (check brand fit and hierarchy)",
             re.compile(
                 r"""(?:font-family\s*:\s*["']?|family=["']|font-\[["'])(?:Inter|Roboto|Space Grotesk|Instrument Serif|Geist|Poppins|Montserrat|Open Sans|Lato)\b"""
                 r"""|\bfont-(?:inter|roboto|poppins|montserrat)\b""",
@@ -99,10 +116,6 @@ def rules() -> list[tuple[str, re.Pattern[str]]]:
         (
             "Colored left/top border stripe on cards (remove the decorative stripe)",
             re.compile(r"""\bborder-[ltb]r?-(?:4|8)\b|\bborder-(?:left|top)\s*:\s*(?:[3-9]|\d{2,})px""", re.I),
-        ),
-        (
-            "Placeholder media / lorem ipsum (use real media or a marked gap)",
-            re.compile(r"""placehold\.co|via\.placeholder\.com|picsum\.photos|dummyimage\.com|placekitten|loremflickr|lorem\s+ipsum""", re.I),
         ),
         (
             "Emoji in UI markup or copy (use a custom inline SVG or nothing)",
@@ -141,40 +154,38 @@ def main() -> int:
         print(f"No eligible markup/component files under {root}", file=sys.stderr)
         return 2
 
-    checks = rules()
-    findings = 0
-    for name, rx in checks:
-        hits: list[str] = []
-        for path in files:
-            try:
-                text = open(path, encoding="utf-8", errors="ignore").read()
-            except OSError as exc:
-                print(f"ERROR reading {path}: {exc}", file=sys.stderr)
-                return 2
-            for lineno, line in enumerate(text.splitlines(), 1):
-                if rx.search(line):
-                    snippet = line.strip()
-                    if len(snippet) > 180:
-                        snippet = snippet[:180] + "…"
-                    hits.append(f"{path}:{lineno}: {snippet}")
-        if hits:
-            findings += 1
-            print(f"REVIEW {name}")
-            print("\n".join(hits[:40]))
-            if len(hits) > 40:
-                print(f"… and {len(hits) - 40} more")
-        else:
-            print(f"CLEAR  {name}")
+    checks = [("REVIEW", *rule) for rule in review_rules()]
+    checks.extend(("STYLE", *rule) for rule in style_rules())
+    counts = [0] * len(checks)
+    examples: list[list[str]] = [[] for _ in checks]
+    for path in files:
+        try:
+            source = Path(path).read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeError) as exc:
+            print(f"ERROR reading {path}: {exc}", file=sys.stderr)
+            return 2
+        for lineno, line in enumerate(source.splitlines(), 1):
+            for i, (_, _, pattern) in enumerate(checks):
+                match = pattern.search(line)
+                if not match:
+                    continue
+                counts[i] += 1
+                if counts[i] <= 40:
+                    start = max(0, match.start() - 60)
+                    snippet = line[start:start + 180].strip()
+                    examples[i].append(f"{path}:{lineno}:{match.start() + 1}: {snippet}")
 
-    print(f"Scanned {len(files)} files, {len(checks)} checks.")
-    if findings:
-        print(
-            f"template_gate.py: {findings}/{len(checks)} checks have review findings. "
-            "Inspect context."
-        )
-        return 1
-    print("template_gate.py: no pattern findings. Visual and content review still required.")
-    return 0
+    totals = {"REVIEW": 0, "STYLE": 0}
+    for (level, name, _), count, hits in zip(checks, counts, examples):
+        if count:
+            totals[level] += count
+            print(f"{level} {name}")
+            print("\n".join(hits))
+            if count > len(hits):
+                print(f"… and {count - len(hits)} more")
+    print(f"Scanned {len(files)} files, {len(checks)} checks. "
+          f"REVIEW {totals['REVIEW']}, STYLE {totals['STYLE']}. Inspect context.")
+    return 1 if totals["REVIEW"] else 0
 
 
 if __name__ == "__main__":

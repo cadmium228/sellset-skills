@@ -7,8 +7,8 @@ Read only the sections relevant to the changed behavior. Prefer the project's te
 For each interactive component, identify trigger → pending → result → recovery. Specify which states actually apply; a plain link need not implement every form state.
 
 - Buttons inside forms declare `type`. A toggle communicates its state; a disclosure uses `aria-expanded` and points to its controlled region. Avoid redundant or conflicting ARIA on native elements.
-- An async operation has bounded feedback, a visible error and a retry path. Disable duplicate submission while pending where needed; server-side idempotency, not CSS, prevents duplicate transactions.
-- Optimistic UI is suitable only when failure can be recovered honestly. Do not announce saved, paid or submitted before the system has durably accepted that operation.
+- Give timely progress and a safe recovery path. Block duplicate submits while pending. Use optimistic updates only for reversible changes and roll them back on confirmed failure. Wait for durable acceptance before announcing saved, paid or submitted.
+- **Unknown outcome.** A timed-out order may already exist. Replace the spinner with a message such as “We couldn't confirm your order.” Check the existing status endpoint or offer a link to order history. An empty history may reflect a delay. While the outcome remains uncertain, repeat only if the service guarantees safe replay, reusing the same operation key and payload where required. If the outcome cannot be checked or safely retried, explain this and offer an existing support route if available.
 - Clipboard actions can fail due to permissions/security context. Announce success only after success; offer manual selection/copy on failure.
 - Preserve a person's input after validation/network failure. Do not clear a form until acceptance. Do not retain sensitive fields in local storage merely for convenience.
 - Loading placeholders preserve geometry and have an accessible status without an infinite chorus of live-region announcements. A loading state is not an excuse for an unbounded request.
@@ -19,12 +19,12 @@ For each interactive component, identify trigger → pending → result → reco
 - Client validation improves feedback; server validation remains authoritative. Match constraints and normalize deliberately, without silently changing names, phone numbers or locale-sensitive values.
 - Associate instructions/errors using `aria-describedby`, mark invalid fields using `aria-invalid`, and provide a focused error summary for multi-field failures when appropriate. Link summary items to their fields.
 - Announce important async results once. Avoid moving focus on every keystroke. On submission failure, focus the summary or first invalid field according to the form's established pattern.
-- Test pending, invalid input, timeout/offline, server error, duplicate click and successful retry using synthetic data. Do not send a real lead or payment as a UI test without approval.
+- When allowed, use synthetic data to exercise pending, invalid input, timeout after acceptance, offline, server error, duplicate click and safe recovery. Do not send a real lead or payment as a UI test without approval.
 
 ## 21.3 Dialogs, drawers and navigation
 
 - Prefer native `dialog` or an established accessible primitive. Label the dialog, set useful initial focus, keep background inert while modal, contain focus and return it to the opener when closed. If the opener vanished, use the next logical location.
-- Drive open/close side effects (scroll lock, cleanup, reveals) from the `toggle` event: it fires for both opening and closing, including Escape. `close` alone is not enough; in some embedded Chromium builds it has been observed not to fire. Escape dispatches `cancel` first.
+- Synchronize scroll locking and cleanup with the dialog’s actual `open` state. After `showModal()`, handle `close` and, where available, `toggle` with an idempotent handler (see `static-starter.md`). A canceled `cancel` event may leave the dialog open. For stacked dialogs release the lock only when the last modal closes.
 - Close with Escape when safe; closing/canceling must not silently discard important work. A nondismissible flow needs an accessible deliberate exit/recovery design.
 - Position popovers against the viewport and trigger; test collision, scroll, zoom and long text. A popover is not automatically modal.
 - Do not use `role="menu"` for ordinary site-navigation links. Use a disclosure button and real links unless an application-menu keyboard model is actually needed.
@@ -37,7 +37,7 @@ Test actual content plus 30–50% longer sample labels; expansion is a stress te
 
 Use logical CSS (`margin-inline`, `padding-block`, `inset-inline-start`) when layouts need locale flexibility. Test RTL when supported; mirror directional arrows appropriately but not brand marks or media indiscriminately. Format dates/numbers with the actual locale, currency and timezone. Translation and legal text require approved wording, not invented certainty.
 
-Keep headings and CTA meaning intact at small widths. Prefer wrapping and content-driven heights. Use `min-inline-size: 0` on shrinkable flex/grid children and `minmax(0, 1fr)` where appropriate. Do not hide horizontal overflow globally.
+Keep headings and CTA meaning intact at small widths. Prefer wrapping and content-driven heights. Use `min-inline-size: 0` on shrinkable flex/grid children and `minmax(0, 1fr)` where appropriate. Trace overflow to the media, long string or minimum track width. Global `overflow-x: hidden` can change the scroll container for sticky content. Fix the source first. Keep clipping local to intentional media effects.
 
 ## 21.5 Resilience and resource discipline
 
@@ -50,7 +50,7 @@ Keep headings and CTA meaning intact at small widths. Prefer wrapping and conten
 
 ## 21.6 Evidence capture
 
-Use the host's browser tools for web pages and the host's launching skill when starting the app. Keep test servers on loopback; stop only processes started for this task. Do not install a global browser/testing stack just to fill a checklist.
+When browser verification is permitted and relevant, use the available host tools. Keep test servers on loopback; stop only processes started for this task. Do not install a global browser/testing stack just to fill a checklist.
 
 Record route, build, viewport, shipped theme, interaction and output/screenshot path. A screenshot proves only that captured state. An automated accessibility result is separate from keyboard and screen-reader observations. Do not copy a reference's claimed measurements into a new project's report.
 

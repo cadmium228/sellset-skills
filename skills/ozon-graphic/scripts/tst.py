@@ -5,11 +5,10 @@
     python tst.py --dest cards/<slug>  -> also copies every .css / .js and LICENSE next to the card
     python tst.py --cached             -> offline: use the cached copy, no network
 
-The repository is alive: the author ships changes and new effects (tilt shift, sand dissolve, ...), so the
-skill never vendors a frozen copy. Run this first, read the README it prints (file names, attributes and the
-JS API change between updates), then wire the files into the card source with <link data-embed> and
-<script data-embed> — build.py inlines both. The file list comes from the GitHub contents API, so a new
-effect added to the repo is downloaded automatically.
+For offline projects, copy the required CSS/JS and LICENSE from assets/vendor/tilt-shift/.
+Use this helper for upstream updates. Review the fetched files and README before embedding
+the selected pair with <link data-embed> and <script data-embed>. Use a fresh destination
+to avoid overwriting an earlier project version.
 """
 from __future__ import annotations
 
@@ -17,7 +16,6 @@ import argparse
 import io
 import json
 import os
-import re
 import shutil
 import sys
 
@@ -27,8 +25,8 @@ from common import Fail, cache_dir, fail_from, http_get, http_json, reconfigure_
 
 REPO = "cadmium228/tilt-shift-text"
 BRANCHES = ("main", "master")
-FALLBACK_FILES = ("README.md", "LICENSE", "index.html", "tilt-shift-text.css", "tilt-shift-text.js", "sand-text.css", "sand-text.js")
-KEEP = ("README.md", "LICENSE", "index.html")
+KEEP = ("README.md", "LICENSE")
+FALLBACK_FILES = (*KEEP, "tilt-shift-text.css", "tilt-shift-text.js", "sand-text.css", "sand-text.js")
 
 
 def raw_url(branch: str, name: str) -> str:
@@ -86,21 +84,6 @@ def refresh(dest_dir: str) -> dict:
     raise last or Fail(f"could not fetch {REPO}")
 
 
-def print_presets(cache: str) -> None:
-    """Presets live in the demo page (index.html), not in the README: pull them out for the agent."""
-    page = os.path.join(cache, "index.html")
-    if not os.path.isfile(page):
-        return
-    html = io.open(page, encoding="utf-8", errors="replace").read()
-    hits = re.findall(r"\{\s*id:\s*'([^']+)',\s*label:\s*'([^']+)',\s*params:\s*\{([^}]*)\}\s*\}", html)
-    if not hits:
-        return
-    print("-" * 72)
-    print("presets (from the demo page index.html; it is the source of truth):")
-    for pid, label, params in hits:
-        print(f"  {label} ({pid}): {params.strip()}")
-
-
 def main() -> None:
     reconfigure_stdio()
     ap = argparse.ArgumentParser(description="Fetch cadmium228/tilt-shift-text and print its README.")
@@ -139,7 +122,6 @@ def main() -> None:
             print('wire   : <link data-embed href="<file>.css"> in <head>, <script data-embed src="<file>.js"></script> before </body>, then the data-* attribute from the README on the heading')
         print("=" * 72)
         print(readme)
-        print_presets(cache)
     except Fail as e:
         fail_from(e, "check the network, or run with --cached if the repo was fetched before")
 

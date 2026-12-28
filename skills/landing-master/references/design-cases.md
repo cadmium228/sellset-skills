@@ -7,7 +7,7 @@ Research base for the anti-slop layer: 16 sites curated by Godly.design (`godly.
 - dev.to / James Anderson — "The Purple Gradient Problem": https://dev.to/james_anderson_h/the-purple-gradient-problem-why-ai-ui-all-looks-alike-and-how-to-fix-it-3j65
 - Technium / Andrey Ivashev — "Neural-network website design without neural slop": https://technium.ru/blog/tutorial/dizajn-sajta-nejrosetyu-bez-nejroslopa/
 
-The rulebook distilled from these sources lives in `anti-template.md`; the required pre-code decisions live in `design-contract.md`. This file is the evidence and the well of moves to steal.
+See `anti-template.md` for common pitfalls and `design-contract.md` for documenting decisions. These examples illustrate composition and typography. They do not establish conversion effects.
 
 ## 1. Why slop happens
 
@@ -17,9 +17,9 @@ Three practical consequences for an agent:
 
 1. **A ban list alone fails.** Ban purple and the model picks cream + terracotta (already an Anthropic-skill default tell) or black + acid green. The fix is a recorded decision for *this* business, not a different default.
 2. **The tell is a constellation, not one feature.** One pill or one serif is nothing; four together (Inter + lavender gradient + centered hero + three icon cards) are a confession.
-3. **The cure is a contract plus eyes.** Write explicit decisions before code (`design-contract.md`), then actually look at the rendered result and compare it with the contract and references — at least two rounds. Habr's pipeline adds a screenshot loop for exactly this reason; the model has no eyes unless the workflow gives it some.
+3. **Compare the result with the intended decision.** Record key choices before coding (`design-contract.md`). Use available evidence within the project's verification limits. Report visual observations only for views actually inspected.
 
-Tension between the articles — resolve it this way: Habr recommends gradients, layered shadows and two fonts to escape flatness; Krebs and dev.to ban gradients, glows, colored shadows and glass. Do not trade one slop for another. Prefer matte surfaces, hairlines and strong composition; allow **one** authored gradient/texture/depth moment per page if the subject earns it (a media scrim, a product spotlight, a dot/stripe texture), never a gradient system on every component.
+The sources disagree on gradients and shadows. Use a texture, scrim or spotlight where it makes the subject clearer. Test the actual contrast and keep decoration subordinate to the action.
 
 ## 2. The 16 cases, stripped to what transfers
 
@@ -57,9 +57,9 @@ Sample sites are re-checked on each research pass; treat the mechanics as inspir
 9. **Copy is short, specific and unafraid.** "Agents that connect where APIs don't", "Backgrounds nobody else has, in seconds", "The retention engine", "EVERY LEG OF THE JOURNEY", "Human Interest", "Public URLs for developers, designers and agents". No "unlock the potential of your business".
 10. **Chrome recedes.** Navigation is sparse, labels are tiny or absent, one CTA at most; the work, product or typography dominates. Dense SaaS pages stay dense with real UI, not padding.
 
-## 4. Composition primitives (pick one as the page's signature, repeat it 3+ times)
+## 4. Composition primitives
 
-These are layout moves seen in the cases. A page should commit to one primitive and vary its sections *within* that language, not alternate unrelated templates. ASCII is a wireframe, not a covenant.
+Choose a relationship that belongs to this subject. Repeat it where it helps recognition or comparison. A brief subscription page can end after a sample and author credit. A technical page may keep comparable specification rows across many sections. Treat the diagrams as sketches.
 
 **P1 · Editorial split** (Make Good, Rerun, LocalCan)
 ```text
@@ -107,7 +107,7 @@ HEADING
 Rows on a single field with hairlines, aligned columns, tabular numerals. Replaces the 3-column service-card grid in Pulse; also works for pricing, specs and FAQ.
 
 **P5 · Colour block chapter** (Huts, Vessa, Rerun)
-A full-bleed section in the deep brand colour, one huge statement + one visual or one interactive control, then back to paper. One or two per page, never alternating stripes.
+A full-width field in a deep brand colour can mark a change in the argument. Let a significant statement, visual or interactive control lead before returning to the main surface.
 
 **P6 · Image mosaic** (Pryzm, Minifundi, Make Good)
 A deliberate grid of 4–7 images at 2–3 different ratios with captions on a baseline; one image can break the grid edge. Works for Vitrine gallery and Contour work.
@@ -130,35 +130,37 @@ Sticky display heading on the left, plain `<details>` list on the right; no card
 **P12 · Contact colour field** (all styles)
 The closing CTA repeats the signature move (giant wordmark, cutout, type) on the deep/accent field; no new card template.
 
-## 5. Type pairings that do not read as default
+## 5. Type choices by reading task
 
-Use **Onest** for body/UI. Add **one** display face with a reason, self-hosted with its licence file (most Google Fonts families are OFL 1.1 — open the family's folder and confirm before shipping).
+Preserve approved brand and project faces. For an open brief, try the actual headline, a representative paragraph, a price and the longest control label in the available licensed fonts. Let character width, texture and the intended hierarchy guide the choice. Introduce a second face when it serves a distinct role. The bundled **Onest** is a fallback if the project has no suitable text or interface face. Include the required licence notices.
 
-**Check script coverage before choosing.** Half of the "tasteful" display faces have no Cyrillic and drop to the system fallback mid-word on a Russian page. The table was verified on 2026-12-20 with `<skill-dir>/scripts/font_coverage.py` (subsets from the Google Fonts CSS API, axes from the fonts metadata endpoint); re-run it for the face you pick:
+### Examples for Cyrillic
 
-```bash
-python "<skill-dir>/scripts/font_coverage.py" --require latin,cyrillic "Playfair Display" "Anton" "JetBrains Mono"
-# exit 0 = every family has both scripts; 1 = a family lacks a required subset; 2 = request/usage error
-```
+| Material | Treatment to consider | Reason to change it |
+|---|---|---|
+| A studio journal, «Как обжиг меняет цвет глины» | Literata for the article title and excerpt, a plain sans such as Golos Text for dates and actions | If captions crowd the image, shorten the measure or move them below it. A tiny high-contrast serif loses its hairlines. |
+| A theatre poster, «ЛЁД И СВЕТ» | Unbounded for a short wide title, PT Sans for the programme and ticket controls | A longer title may need a narrower cut or a new line. Avoid compressing the letters with a horizontal transform. |
+| A service price list, «Настройка пианино», «от 4 500 ₽» | A single family such as Golos Text, bold service names, regular descriptions and right-aligned amounts | If prices are hard to scan, align units and amounts and check tabular figures before adding another face. |
+| A technical guide with Russian explanations and commands | IBM Plex Sans for headings and prose, IBM Plex Mono for literal input and output | If code includes Cyrillic paths, verify them in the mono file too. Keep copied characters intact. |
 
-A listed subset means the script's glyph range exists, not that every glyph of the real copy does — spot-check the rendered page for tofu at 320 px and 200 % zoom.
+These are candidates subject to availability and rights. Check each shipped file against the text it renders, including currency, punctuation and numbers. See [quality.md](quality.md) for local coverage checks and [visual-language.md](visual-language.md) §2 for problems with spacing, clipping and wrapping. Family metadata cannot establish coverage of a delivered subset.
 
-**Latin + Cyrillic** (brackets: variable weight range, other axes):
+**Latin and Cyrillic candidates** (brackets indicate possible variable axes and ranges, subject to the chosen file):
 
 | Direction | Faces | Used by |
 |---|---|---|
 | Text & warm serif | Literata [200–900, opsz], Lora [400–700], Source Serif 4 [200–900, opsz], Alegreya [400–900], Merriweather [300–900, opsz, wdth], Bitter (slab) [100–900], Piazzolla [100–900, opsz], EB Garamond [400–800], Spectral, PT Serif, Gentium Plus | Pulse example (Literata) |
-| High-contrast display serif | Playfair Display [400–900], Prata [400], Cormorant / Cormorant Garamond [300–700], Oranienbaum [400], Playfair Display SC | Vitrine (Playfair) and Contour (Cormorant Garamond) demos |
+| High-contrast display serif | Playfair Display [400–900], Prata [400], Cormorant / Cormorant Garamond [300–700], Oranienbaum [400], Playfair Display SC | Vitrine (Playfair) and Contour (Cormorant Garamond) pairings |
 | Wide, heavy or condensed grotesque | Unbounded [200–900], Golos Text [400–900], Sofia Sans Extra Condensed [1–1000], Oswald [200–700], Tektur [400–900, wdth 75–100], Rubik [300–900], Dela Gothic One [400], Russo One, Days One, Jost [100–900], Commissioner, Geologica, Advent Pro [wdth 100–200], Wix Madefor Display [400–800], Tenor Sans [400] | — |
 | Rounded & playful | Comfortaa [300–700], Nunito [200–1000], Shantell Sans, M PLUS Rounded 1c, Caveat (handwriting) [400–700], Neucha [400] | — |
 | Pixel & retro display | Press Start 2P, Pixelify Sans [400–700], Handjet, Tiny5, Rubik Mono One, Rubik Glitch, Stalinist One | — |
 | Mono / technical voice | JetBrains Mono [100–800], IBM Plex Mono, Source Code Pro [200–900], Martian Mono [100–800, wdth 75–112.5], Fira Code [300–700], Ubuntu Sans Mono [400–700], Overpass Mono, Anonymous Pro; Cascadia Mono (Microsoft, OFL, not on Google Fonts) | LocalCan, Rerun, United (class) |
 
-**Latin only — never on a Cyrillic page:** Bodoni Moda, DM Serif Display, Fraunces, Newsreader, Cinzel, Marcellus, Italiana, Libre Caslon Display · Bricolage Grotesque, Syne, Archivo / Archivo Black, Anton, Bebas Neue, League Gothic, Host Grotesk, Schibsted Grotesk, Familjen Grotesk, Gabarito · Baloo 2, Quicksand, Varela Round, Lilita One, Chango, Permanent Marker, Bungee · Space Mono, Red Hat Mono, Azeret Mono, Chivo Mono, Spline Sans Mono, Reddit Mono. (The fictional SAINT capsule in `../SKILL.md` uses Bodoni Moda because its copy is English-only.) Hanken Grotesk and Fjalla One carry `cyrillic-ext` only — no plain Cyrillic.
+**When the reference uses a Latin-only face.** Preserve an approved Latin wordmark in its original face. For Cyrillic headings, match the feature doing the work. A tall condensed poster title might lead to Oswald, a serif with fine hairlines to Prata, a wide geometric title to Unbounded. Recompose with the actual words. A `cyrillic-ext` label alone cannot confirm coverage of basic Russian letters.
 
-Rules: two families maximum (display + Onest); display applies to H1, H2, giant lines, price or wordmark; body, buttons, nav and fields stay Onest; no third font; no Inter/Roboto/Space Grotesk/Instrument Serif/Geist/Geist Mono/Poppins/Montserrat/Open Sans/Lato as the default choice (the same list `template_gate.py` flags); no serif-italic accent word dropped into a sans headline; no all-caps headings unless the wordmark is the concept. The display face must contrast in *structure* (serif vs grotesque, width, x-height), not just weight.
+Use a clear difference in structure such as width, serif construction or x-height for headings, display prices and wordmarks. Keep body, controls and captions consistent and legible. A typographic poster may use short uppercase lines when wrapping permits.
 
-Onest alone is a documented exception, allowed only when the brand legally owns only Onest: then push contrast to extremes (e.g. 200 vs 800, 56–226 px display, custom wordmark, uppercase display wall) and record the exception in `DESIGN.md`. Never ship Onest 600 at 36 px as the whole type system.
+If using one family, create hierarchy with size, weight, spacing and alignment. For example, a heavy compact headline above a regular-weight timetable can make a local offer clear with no additional font download.
 
 ## 6. Palette recipes taken from the cases (starting points, not defaults)
 
@@ -177,14 +179,14 @@ Do not ship these as a new kit of six themes; derive the palette from the client
 
 ## 7. How to use a case without copying it
 
-1. Pick **two** cases maximum per project whose *subject* or *mood* matches (not whose colours you like).
-2. From each, write **three concrete mechanics** you take: e.g. "display serif on a 96 px left-aligned H1", "photo tiles with a thin caption baseline", "one deep-green chapter before the form". No "vibes like this".
-3. Change at least two axes: own palette, own type pairing, own layout primitive, own assets, own copy. If your plan still needs the reference's logo, photos, text or exact grid, you are cloning — stop.
-4. Record the steals in `DESIGN.md` §2. During visual QA, compare your render to those mechanics, not to the reference's brand.
+1. Choose relevant cases by subject, audience or composition problem. A supplied brand system may already resolve the choice.
+2. Identify concrete mechanics worth using, such as a display serif on a left-aligned H1, photo tiles with a common caption baseline or a deep-green chapter before the form.
+3. Build the composition from the project's own copy, imagery, controls and typography. Preserve the rights of the original creators.
+4. Record significant choices in `DESIGN.md` when in scope. Compare the result with the intended mechanics and the needs of this visitor.
 
 ## 8. Sources
 
-- Research digest with sources — how galleries classify styles and what curators reward, conversion evidence, eighteen offer types, 2025–2026 trends, regulation: `best-practices.md`.
+- [Gallery observations, conversion evidence and trends](best-practices.md), [offer examples](offer-types.md) and [regulatory context](regulation.md).
 
 - Godly — best website inspiration: https://godly.design/websites/ (24 current picks at capture; 16 sites above inspected live)
 - Lapa Ninja — Business websites: https://www.lapa.ninja/category/business/ (2,462 business sites indexed at capture)

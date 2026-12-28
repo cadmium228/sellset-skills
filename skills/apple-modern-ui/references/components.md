@@ -89,7 +89,7 @@ Without the provider, CSS is enough: `.lucide { stroke-width: 1.75; }` (CSS beat
 
 ### 10.1 States and base rules
 
-- Design the states each control can actually enter. Cover default, hover where applicable, focus-visible and active. For asynchronous actions cover pending, failure and completion. Distinguish a first visit, a filtered empty result and a disconnected service. Mark the current page with `aria-current="page"`.
+- Design the states each control can actually enter. Cover default, hover where applicable, focus-visible and active. For asynchronous actions distinguish pending, confirmed failure, unknown outcome and completion where relevant. Distinguish a first visit, a filtered empty result and a disconnected service. Mark the current page with `aria-current="page"`.
 - Hover, active and focus never rely on color alone: background tone, contrast, underline or icon changes.
 
 ```css
@@ -235,13 +235,13 @@ Check the ring against the field's actual fill (at least 3:1). Keep it clear of 
 
 - Something appears immediately: the skeleton mirrors the final layout (no jump on swap).
 - Spinner with a 150–300 ms show delay and a 300–500 ms minimum display (no flicker).
-- Optimistic updates with rollback on error. Longer than 2–3 s: progress with percentages if they can be computed.
+- Roll back reversible optimistic updates on confirmed failure. For longer waits, show progress as a percentage only if it can be computed.
 - Skeleton shimmer is soft (opacity 0.6 ↔ 1, ~1.6 s), off under reduced motion, and stops right after loading.
 
 ### 10.11 Empty states and errors
 
 - Match the empty state to the cause. A new workspace can offer "Create project". A filter with no matches can offer "Clear filters". If a service is disconnected, explain the missing connection and offer only an available action. Keep unconnected prototypes clearly labeled and avoid simulated success.
-- Error: what happened, why (if known) and what to do. No "Oops", no apologies or exclamations. There is a "Retry", and input is never lost.
+- Explain what happened, why if known and the next safe action. Preserve input. Offer "Retry" only when repeating the action is safe. If a submission may have succeeded, follow the [interaction contract](production-ui.md#211-interaction-contract).
 - 404: a short phrase, search and a link home.
 
 ### 10.12 Cards
@@ -258,10 +258,10 @@ Check the ring against the field's actual fill (at least 3:1). Keep it clear of 
 
 - Keep equal cards consistent when users compare. A genuinely different priority may warrant a larger image, earlier position or a separate feature.
 
-### 10.13 Tables and data (Operate mode)
+### 10.13 Tables and data
 
 - Figures are tabular and right-aligned, text left-aligned. Column headers 13 px / 500 `--ink-2`, sentence case.
-- Rows 44–52 px, `--hairline` dividers between rows (never zebra and borders together). Sticky header with an edge (§7.6).
+- Rows 44–52 px, `--hairline` dividers between rows (never zebra and borders together). For sticky headers see Header edge on scroll in `layout-glass.md`.
 - A chart title states a question or a conclusion ("Failures by hour, last 24 h"). No decorative sparklines. A chart has a table alternative and data contrast of at least 3:1.
 
 ### 10.14 Footer

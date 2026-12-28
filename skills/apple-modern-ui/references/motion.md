@@ -1,4 +1,4 @@
-> **apple-modern-ui** skill · `references/motion.md` · holds §9. Section numbering (§) is canonical across the package; the file map in `SKILL.md` resolves cross-references.
+# Motion and interaction
 
 ## 9. Motion (Motion + anime.js)
 
@@ -23,7 +23,7 @@ Motion explains: what changed, where it came from, what happens on press. If an 
 
 | Task | Tool |
 |---|---|
-| hover, focus, press, color, background | CSS `transition` |
+| hover, press, color, background | CSS `transition` on the specific properties. Keep focus immediate. |
 | Popover, dialog, toast entry | CSS `@starting-style` + `transition-behavior: allow-discrete` |
 | Hero first load, loading indicators | CSS `@keyframes` |
 | Programmatic animation without a library | WAAPI `element.animate()` |
@@ -133,7 +133,7 @@ The following techniques are optional. Pick one only if it makes the change easi
 
 ### 9.5 Recipes
 
-**R1. JS gate and safety net.** Hide before animating only when JS is present and reduced motion is off. If scripts haven't loaded within 2.5 s, everything is shown.
+**R1. JS gate and safety net.** Reserve reveals for optional noninteractive detail. Keep the heading, reading text, controls and primary subject visible. The timeout restores visibility if initialization stalls.
 
 ```html
 <html lang="en" class="no-js">
@@ -150,10 +150,10 @@ The following techniques are optional. Pick one only if it makes the change easi
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal] { opacity: 0; transform: translateY(24px); }
 }
-.motion-failsafe [data-reveal] { opacity: 1 !important; transform: none !important; }
+.motion-failsafe [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
 ```
 
-After animations initialize: `window.__motionReady = true`. In Next.js, put the inline script in the root layout's `<head>`.
+Set `window.__motionReady = true` after all reveal observers are attached. In Next.js, use the project's approved pre-hydration script mechanism and CSP.
 
 **R2. Optional opening gesture in CSS.** Use sparingly when a short title benefits from a change of emphasis. Keep meaningful text visible from first paint. Let real copy wrap naturally. For a product-led opening, a small settling motion on a cropped image can serve the same purpose. Choose the relevant element. Keep the action immediately usable.
 
@@ -172,23 +172,18 @@ After animations initialize: `window.__motionReady = true`. In Next.js, put the 
 
 Check that the crop still protects the subject, focus and legibility during the transition. Leave a comparison, a reading flow or an already moving 3D view still in the DOM. For an explicitly requested masked display sequence, see R9 and test wrapping at zoom.
 
-**R3. Reveal on scroll.**
+**R3. Reveal on scroll.** Both variants use the CSS below with R1. Mark each item visible individually so a short final section can appear even at the end of the page. Reduced motion leaves every item visible, including when the preference changes.
+
 Vanilla (Motion):
 
 ```js
-import { animate, inView, stagger } from "motion";
+import { inView } from "motion";
 
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  inView("[data-reveal-group]", (group) => {
-    animate(
-      group.querySelectorAll("[data-reveal]"),
-      { opacity: [0, 1], y: [24, 0] },
-      { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: stagger(0.06) }
-    );
-    // callback returns nothing → fires once
-  }, { margin: "0px 0px -12% 0px" });
-}
+const stop = inView("[data-reveal]", (item) => {
+  item.setAttribute("data-inview", "");
+});
 window.__motionReady = true;
+// For routed pages, call stop() on unmount.
 ```
 
 React (SSR-safe: content is visible without JS because only CSS under `.js` hides it):
@@ -200,7 +195,7 @@ import { useInView } from "motion/react";
 
 export function Reveal({ children, index = 0 }: { children: React.ReactNode; index?: number }) {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "0px 0px -12% 0px" });
+  const inView = useInView(ref, { once: true });
   return (
     <div ref={ref} data-reveal data-inview={inView || undefined} style={{ "--i": index } as React.CSSProperties}>
       {children}
@@ -213,7 +208,7 @@ export function Reveal({ children, index = 0 }: { children: React.ReactNode; ind
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal] {
     transition: opacity var(--dur-reveal) var(--ease-out-expo), transform var(--dur-reveal) var(--ease-out-expo);
-    transition-delay: calc(var(--i, 0) * var(--stagger-item));
+    transition-delay: calc(clamp(0, var(--i, 0), 5) * var(--stagger-item));
   }
   .js [data-reveal][data-inview] { opacity: 1; transform: none; }
 }
@@ -225,47 +220,57 @@ export function Reveal({ children, index = 0 }: { children: React.ReactNode; ind
 
 ```css
 .btn {
-  transition: transform var(--dur-press) var(--ease-out),
-              background-color var(--dur-hover) ease, color var(--dur-hover) ease;
-  -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-.btn:active:not(:disabled) { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) {
-  .btn--primary:hover { background-color: var(--accent-hover); }
-  .btn--secondary:hover { background-color: var(--fill-2); }
+  .btn--primary:enabled:hover { background-color: var(--accent-hover); }
+  .btn--secondary:enabled:hover { background-color: var(--fill-2); }
+}
+.btn--primary:enabled:active { background-color: var(--accent-pressed); }
+.btn--secondary:enabled:active { background-color: var(--fill-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: transform var(--dur-press) var(--ease-out); }
+  .btn:enabled:active { transform: scale(0.97); }
 }
 ```
 
-In Motion: `whileTap={{ scale: 0.97 }}` on elements that are already `motion`. No `whileHover` with scale.
+For a Motion button, use `whileTap={reduce ? undefined : { scale: 0.97 }}` with `useReducedMotion()`. Keep the pressed state visible without scale. Link variants need their own link selectors.
 
 **R5. Optional copy feedback for a verified CLI command.**
 
 ```tsx
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, Copy } from "lucide-react";
 
 const swap = {
-  initial: { opacity: 0, scale: 0.25, filter: "blur(4px)" },
-  animate: { opacity: 1, scale: 1, filter: "blur(0px)" },
-  exit:    { opacity: 0, scale: 0.25, filter: "blur(4px)" },
+  initial: { opacity: 0, scale: 0.95 },
+  animate: { opacity: 1, scale: 1 },
+  exit:    { opacity: 0, scale: 0.95 },
 };
 
 export function CommandField({ command }: { command: string }) {
+  const reduce = useReducedMotion();
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const request = useRef(0);
+  useEffect(() => () => {
+    request.current++;
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
 
   async function copy() {
+    const id = ++request.current;
+    if (timer.current) clearTimeout(timer.current);
+    setStatus("idle");
     try {
       await navigator.clipboard.writeText(command);
+      if (id !== request.current) return;
       setStatus("copied");
-      if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setStatus("idle"), 1800);
     } catch {
-      setStatus("error");
+      if (id === request.current) setStatus("error");
     }
   }
 
@@ -276,15 +281,16 @@ export function CommandField({ command }: { command: string }) {
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={status === "copied" ? "check" : "copy"}
-            {...swap}
-            transition={{ type: "spring", bounce: 0, visualDuration: 0.3 }}
+            aria-hidden="true"
+            {...(reduce ? {} : swap)}
+            transition={{ duration: reduce ? 0 : 0.16 }}
             style={{ display: "inline-flex" }}
           >
             {status === "copied" ? <Check size={18} strokeWidth={2} /> : <Copy size={18} strokeWidth={1.75} />}
           </motion.span>
         </AnimatePresence>
       </button>
-      <span role="status" aria-live="polite" className="sr-only">
+      <span role="status" className={status === "error" ? undefined : "sr-only"}>
         {status === "copied" ? "Command copied" : status === "error" ? "Could not copy. Select the command manually" : ""}
       </span>
     </div>
@@ -292,9 +298,12 @@ export function CommandField({ command }: { command: string }) {
 }
 ```
 
-**R6. Menu and popover** (origin at the trigger, 180 ms enter, 120 ms exit, interruptible).
+If the command can change, render `<CommandField key={command} command={command} />` so a past copy result cannot describe another command.
+
+**R6. Menu and popover** (origin at the trigger, 180 ms enter, 120 ms exit, interruptible). Keep the opening instant when it would hide or delay keyboard focus.
 
 ```css
+@media (prefers-reduced-motion: no-preference) {
 /* Native popover */
 .menu {
   transform-origin: top center;
@@ -311,6 +320,7 @@ export function CommandField({ command }: { command: string }) {
 
 /* Radix */
 .radix-menu { transform-origin: var(--radix-dropdown-menu-content-transform-origin); }
+}
 ```
 
 - Modal dialogs are the exception: they appear centered, origin not at the trigger.
@@ -318,35 +328,52 @@ export function CommandField({ command }: { command: string }) {
 
 **R7. Segmented control** (shared element via `layoutId`, unique per instance).
 
+Place this group in a `fieldset` with a descriptive `legend`. Use the radio styles from Segmented control in `components.md`. The checked border remains immediate even while the optional thumb moves.
+
 ```tsx
 "use client";
 import { useId } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 export function Segmented({ options, value, onChange }: {
   options: { id: string; label: string }[]; value: string; onChange: (id: string) => void;
 }) {
   const uid = useId();
+  const reduce = useReducedMotion();
   return (
-    <div role="radiogroup" className="segmented">
+    <div className="segmented">
       {options.map((o) => (
-        <button key={o.id} type="button" role="radio" aria-checked={value === o.id}
-          className="segmented__item" onClick={() => onChange(o.id)}>
-          {value === o.id && (
-            <motion.span layoutId={`${uid}-thumb`} className="segmented__thumb"
+        <label key={o.id} className="segmented__item">
+          {value === o.id && !reduce && (
+            <motion.span aria-hidden="true" layoutId={`${uid}-thumb`} className="segmented__thumb"
               transition={{ type: "spring", bounce: 0, visualDuration: 0.3 }} />
           )}
+          <input type="radio" name={uid} value={o.id} checked={value === o.id}
+            onChange={() => onChange(o.id)} />
           <span className="segmented__label">{o.label}</span>
-        </button>
+        </label>
       ))}
     </div>
   );
 }
 ```
 
-Take keyboard behavior (arrows, roving tabindex) from a primitive (Radix Toggle Group, Base UI, React Aria) and add only the "thumb".
+```css
+.segmented__thumb {
+  display: none;
+  position: absolute; inset: 0; pointer-events: none;
+  border-radius: var(--radius-pill); background: light-dark(var(--surface), var(--fill-2));
+}
+.segmented__label { position: relative; }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .segmented__thumb { display: block; }
+  .segmented .segmented__thumb + input:checked + span { background: transparent; }
+}
+```
 
-**R8. Header turns to glass after scrolling starts** (cheap, no scroll handler).
+For an existing accessible primitive, retain its keyboard and selection logic. Add only the decorative thumb.
+
+**R8. Header turns to glass after scrolling starts.** Use the complete `.glass` rule from `layout-glass.md`. Keep an opaque header until the observer runs. Apply the effect only where the foreground remains legible.
 
 ```html
 <div id="top-sentinel" aria-hidden="true" style="position:absolute;top:0;width:1px;height:1px"></div>
@@ -354,25 +381,19 @@ Take keyboard behavior (arrows, roving tabindex) from a primitive (Radix Toggle 
 
 ```js
 const header = document.querySelector(".site-header");
-new IntersectionObserver(([entry]) => {
-  header.dataset.scrolled = String(!entry.isIntersecting);
-}).observe(document.getElementById("top-sentinel"));
+const sentinel = document.getElementById("top-sentinel");
+if (header && sentinel && "IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(([entry]) => {
+    header.dataset.scrolled = String(!entry.isIntersecting);
+    header.classList.toggle("glass", !entry.isIntersecting);
+  });
+  observer.observe(sentinel);
+  // For routed pages, call observer.disconnect() on unmount.
+}
 ```
 
 ```css
-.site-header {
-  background-color: transparent;
-  -webkit-backdrop-filter: blur(0) saturate(1);
-  backdrop-filter: blur(0) saturate(1);
-  transition: background-color var(--dur-ui) var(--ease-out),
-              -webkit-backdrop-filter var(--dur-ui) var(--ease-out),
-              backdrop-filter var(--dur-ui) var(--ease-out);
-}
-.site-header[data-scrolled="true"] {
-  background-color: color-mix(in srgb, var(--bg) 72%, transparent);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  backdrop-filter: blur(24px) saturate(1.5);
-}
+.site-header:not(.glass) { background-color: var(--surface); color: var(--ink); }
 ```
 
 In React the same via `useScroll` + `useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 8))`: state changes only when the threshold is crossed.
@@ -416,19 +437,24 @@ const scope = createScope({
 ```js
 import { animate, createDrawable } from "animejs";
 // <svg class="lucide lucide-check success-icon">…<path d="M20 6 9 17l-5-5"/></svg>
-animate(createDrawable(".success-icon path"), { draw: ["0 0", "0 1"], duration: 420, ease: "outExpo" });
+if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+  animate(createDrawable(".success-icon path"), { draw: ["0 0", "0 1"], duration: 420, ease: "outExpo" });
+}
 ```
 
 **R11. Optional media expansion on scroll.** Use when moving from a framed detail to the whole image explains something.
 
 ```tsx
 "use client";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useMotionTemplate, useReducedMotion, useScroll, useTransform } from "motion/react";
 
 export function OpeningWindow({ src, alt }: { src: string; alt: string }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
+  const [ready, setReady] = useState(false);
+  useEffect(() => { setReady(true); }, []);
+  const active = ready && reduce === false;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const inset = useTransform(scrollYProgress, [0, 0.6], [12, 0]);
   const radius = useTransform(scrollYProgress, [0, 0.6], [28, 0]);
@@ -436,10 +462,10 @@ export function OpeningWindow({ src, alt }: { src: string; alt: string }) {
   const clipPath = useMotionTemplate`inset(${inset}% round ${radius}px)`;
 
   return (
-    <section ref={ref} className="opening">              {/* height: 200svh */}
-      <div className="opening__stage">                     {/* position: sticky; top: 0; height: 100svh; overflow: clip */}
-        <motion.div className="opening__frame" style={reduce ? undefined : { clipPath }}>
-          <motion.img src={src} alt={alt} width={2400} height={1350} style={reduce ? undefined : { scale }} />
+    <section ref={ref} className="opening" data-scroll-active={active || undefined}>
+      <div className="opening__stage">
+        <motion.div className="opening__frame" style={active ? { clipPath } : { clipPath: "none" }}>
+          <motion.img src={src} alt={alt} width={2400} height={1350} style={active ? { scale } : { scale: 1 }} />
         </motion.div>
       </div>
     </section>
@@ -447,7 +473,17 @@ export function OpeningWindow({ src, alt }: { src: string; alt: string }) {
 }
 ```
 
-The scene runs at most one or two screens of scroll; no wheel hijacking.
+```css
+.opening img { display: block; width: 100%; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .opening[data-scroll-active] { min-height: 200svh; }
+  .opening[data-scroll-active] .opening__stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
+  .opening[data-scroll-active] .opening__frame,
+  .opening[data-scroll-active] .opening__frame img { height: 100%; object-fit: cover; }
+}
+```
+
+Keep the natural image in normal flow for reduced motion or disabled JS. If enabling the scene after hydration shifts visible content, keep the static composition. Preserve native scrolling.
 
 **R12. Running numbers** (real data only, tabular figures).
 
@@ -457,20 +493,31 @@ The scene runs at most one or two screens of scroll; no wheel hijacking.
 ```
 
 ```js
-import { animate, onScroll, utils } from "animejs";
-const fmt = new Intl.NumberFormat("en-US");
+import { animate, createScope, onScroll, utils } from "animejs";
+const fmt = new Intl.NumberFormat(document.documentElement.lang || undefined);
 
-document.querySelectorAll("[data-count]").forEach((el) => {
-  const state = { n: 0 };
-  animate(state, {
-    n: Number(el.dataset.count),
-    duration: 1200,
-    ease: "outExpo",
-    modifier: utils.round(0),
-    onUpdate: () => { el.textContent = fmt.format(state.n); },
-    autoplay: onScroll({ target: el, enter: "85% top", repeat: false }),
+const counters = createScope({
+  mediaQueries: { reduce: "(prefers-reduced-motion: reduce)" },
+}).add((self) => {
+  if (self?.matches.reduce) return;
+  const labels = new Map();
+  document.querySelectorAll("[data-count]").forEach((el) => {
+    const target = Number(el.dataset.count);
+    if (!Number.isFinite(target)) return;
+    labels.set(el, el.textContent);
+    const state = { n: 0 };
+    animate(state, {
+      n: target,
+      duration: 1200,
+      ease: "outExpo",
+      modifier: utils.round(0),
+      onUpdate: () => { el.textContent = fmt.format(state.n); },
+      autoplay: onScroll({ target: el, enter: "85% top", repeat: false }),
+    });
   });
+  return () => labels.forEach((text, el) => { el.textContent = text; });
 });
+// For routed pages, call counters.revert() on unmount.
 ```
 
 **R13. View Transitions.**
@@ -487,11 +534,11 @@ document.querySelectorAll("[data-count]").forEach((el) => {
 }
 ```
 
-In an SPA: `document.startViewTransition ? document.startViewTransition(update) : update()`.
+In an SPA, call `document.startViewTransition(update)` only if the API exists and `matchMedia("(prefers-reduced-motion: no-preference)").matches`. Otherwise call `update()` directly.
 
-### 9.6 Reduced motion: "less and softer", not zero
+### 9.6 Reduced motion
 
-- Remove movement, scale, parallax, scroll scenes and video autoplay (use a poster and a Play button instead). Keep opacity and color crossfades up to 200 ms.
+- Remove movement, scale, parallax, artificial scroll distance and video autoplay. Offer a poster and Play button. Show final states immediately. Optional color or opacity changes up to 200 ms must leave focus, status and actions available at once.
 - React: `<MotionConfig reducedMotion="user">` at the root (disables transform and layout, keeps opacity and color).
 - anime.js: `createScope({ mediaQueries: { reduce: "(prefers-reduced-motion: reduce)" } })`.
 - GSAP: `gsap.matchMedia()` with `(prefers-reduced-motion: no-preference)`.
@@ -501,11 +548,11 @@ In an SPA: `document.startViewTransition ? document.startViewTransition(update) 
 
 ### 9.7 Motion performance
 
-- **Animate cheap properties:** `transform` and `opacity`; `filter` and `clip-path` if smooth on target devices. `color`, `background-color`, `box-shadow`, `border-radius` repaint: only on small elements and briefly. Never animate layout properties (`width`, `height`, `padding`, `margin`, `top`, `left`); use Motion layout animations or FLIP instead.
-- In Motion, `x` and `y` are hardware-accelerated. `layout`, `layoutId`, `onUpdate` and `useTransform` with non-composited values run on the main thread: use sparingly.
+- Prefer `transform` and `opacity`. A short size transition can help explain a small accordion when surrounding content needs to reflow. Keep the affected subtree small, measure layout and paint on the target device, and use an immediate state change if cost is unknown or reduced motion is requested. Consider FLIP or Motion layout transitions when only the apparent position needs to change.
+- Compositing depends on the browser, property and animation path. Check frame cost before assuming acceleration. Limit `filter`, `clip-path`, shadows and other paint-heavy effects to small measured surfaces.
 - Set `will-change` only for the duration of the animation and only for `transform`, `opacity`, `filter`.
 - Don't update CSS variables on a parent every frame (restyles all children). Write per-frame values to `ref.style`, not React state.
 - Blur in animations at most 20 px (Safari). Don't animate `backdrop-filter` on large surfaces.
 - Infinite animations stop off-screen (IntersectionObserver). Long sections below the fold: `content-visibility: auto` + `contain-intrinsic-size`.
 - Correctness doesn't depend on `animationend` and `transitionend`: without animation the state is the same.
-- Test: 4× CPU slowdown, Safari on iPhone in Low Power Mode, 10 % playback speed in the Animations panel.
+- When relevant and permitted, use CPU throttling or slow playback to diagnose frame drops. Distinguish those observations from a real device in Low Power Mode.

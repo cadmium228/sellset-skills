@@ -54,7 +54,7 @@ class Report:
 
 
 def parse_fps(value) -> Fraction | None:
-    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+    if isinstance(value, bool) or not isinstance(value, (int, float, str, Fraction)):
         return None
     try:
         fps = Fraction(str(value))
@@ -125,6 +125,7 @@ def validate_timing(data, label: str, report: Report, *, project: bool = True):
             if name not in raw_markers:
                 report.error(f'{label}: missing required marker {name}')
 
+        # The final shot may itself deliver the answer. Its tail runs to frames.
         chain = ['hook'] + [name for name in ('proof', 'development') if name in markers] + ['payoff', 'end']
         for left, right in zip(chain, chain[1:]):
             if left not in markers or right not in markers:
@@ -144,7 +145,6 @@ def validate_timing(data, label: str, report: Report, *, project: bool = True):
                 f"{label}: hook starts at frame {markers['hook']} instead of 0 — "
                 'start the content on the very first frame'
             )
-        # The final shot may itself deliver the answer. Its tail runs to frames.
 
     if frames is not None and fps is not None:
         report.note(f'{label}: {frames} frames at {float(fps):g} fps ≈ {frames / float(fps):.1f} s')
@@ -255,7 +255,26 @@ def validate_plan(path: Path, report: Report):
     return {'markers': plan_markers}
 
 
-def validate_cues(path: Path, base_timing_path: Path | None, timing_info, report: Report):
+def sound_alignment(project, audio, names):
+    """Compare only timing consumed by SoundLayer, including speech ducking markers."""
+    if any(not isinstance(t, dict) or not isinstance(t.get('markers', {}), dict) for t in (project, audio)):
+        return ['expected a project and audio timeline with named markers']
+    issues = []
+    project_fps, audio_fps = (parse_fps(t.get('fps')) for t in (project, audio))
+    if project_fps is None or project_fps != audio_fps:
+        issues.append(f"fps {audio.get('fps')} differs from project fps {project.get('fps')}")
+    if type(project.get('frames')) is not int or audio.get('frames') != project['frames']:
+        issues.append(f"frames {audio.get('frames')} differs from project frames {project.get('frames')}")
+    expected, actual = project.get('markers', {}), audio.get('markers', {})
+    for name in sorted(set(names), key=str):
+        if name not in expected or name not in actual:
+            issues.append(f'Unknown marker “{name}” in project or audio timing')
+        elif type(expected[name]) is not int or expected[name] != actual[name]:
+            issues.append(f'marker “{name}” at {actual[name]} differs from project frame {expected[name]}')
+    return issues
+
+
+def validate_cues(path: Path, base_timing_path: Path | None, timing_info, report: Report, *, linked=False):
     data, _ = load_json(path, 'cues.json', report)
     if data is None:
         return
@@ -290,6 +309,7 @@ def validate_cues(path: Path, base_timing_path: Path | None, timing_info, report
 
     frames = tinfo.get('frames') if tinfo else None
     markers = tinfo.get('markers', {}) if tinfo else None
+    used = set()
 
     for index, raw in enumerate(cues, 1):
         if not isinstance(raw, dict):
@@ -312,6 +332,7 @@ def validate_cues(path: Path, base_timing_path: Path | None, timing_info, report
                     report.error(f'cues.json: cue {index} — offset_frames must be an integer')
                     offset = 0
                 if markers is not None:
+                    used.add(marker)
                     if marker not in markers:
                         report.error(f'cues.json: cue {index} — unknown marker “{marker}”')
                     else:
@@ -341,6 +362,7 @@ def validate_cues(path: Path, base_timing_path: Path | None, timing_info, report
         valid = True
         for point in span:
             if isinstance(point, str):
+                used.add(point)
                 if markers is None:
                     valid = False
                     resolved.append(0)
@@ -364,6 +386,9 @@ def validate_cues(path: Path, base_timing_path: Path | None, timing_info, report
         elif frames is not None and end > frames:
             report.error(f'cues.json: speech interval {index} — end {end} exceeds the duration of {frames} frames')
 
+    if linked and timing_info and tinfo and timing_info is not tinfo:
+        for issue in sound_alignment(timing_info, tinfo, used):
+            report.error(f'SoundLayer: {issue}. Reference the project timing.json in cues.json.')
     report.note(f'cues.json: {len(cues)} cues, {len(speech)} speech intervals')
 
 
@@ -413,8 +438,12 @@ def main(argv=None) -> int:
             if name not in timing_names:
                 report.error(f'Markers: “{name}” from hook-plan.md is missing from timing.json')
 
+    linked = cues_path.resolve() == (src / 'cues.json').resolve() and (
+        (src / 'SoundLayer.tsx').is_file() or (src / 'sound-studio.json').is_file())
     if cues_path.is_file():
-        validate_cues(cues_path, timing_path if timing_path.is_file() else None, timing_info, report)
+        validate_cues(cues_path, timing_path if timing_path.is_file() else None, timing_info, report, linked=linked)
+    elif linked:
+        report.error(f'SoundLayer: missing cues file {cues_path}')
 
     for line in report.errors:
         print('Error:', line)

@@ -4,6 +4,7 @@
     python build.py card.src.html                      -> card.png, card.html, card.thumb.png
     python build.py card.src.html -o out/card.png
     python build.py card.src.html --size 1200x1600 --scale 2 --jpg
+    python build.py card.src.html --production         -> require a marked product, enforce ratio, isolate failures
     python build.py card.src.html --cover              -> card.cover.png: every [data-layer="info"] block hidden
 
 The source may reference assets that only exist online; the bundler inlines them as data: URIs, so the
@@ -15,6 +16,8 @@ final HTML needs no network and renders the same every time:
     <i data-icon="lucide:check"></i>              inline SVG from https://api.iconify.design/<set>/<name>.svg
     <i data-emoji="🔥" data-style="apple"></i>     PNG from https://emojicdn.elk.sh (styles: apple, google)
     <img data-product src="product.png">          mark the actual product; source-relative file or https URL
+    <img data-product data-required src="lid.png">  fail if this component is absent from the render
+    <img data-product data-required src="lid.png">  require this individual part in every rendered variant
     <aside data-zone-check>…</aside>              audit the full badge rectangle, including any padding
     background: url(bg.jpg)                       in <style> or style="" — same rule
 
@@ -22,7 +25,8 @@ The audit reads the rendered page: clipped or off-canvas text, text under market
 low contrast on solid backgrounds, tiny type, upscaled images, fonts that fell back, moderation wording
 (prices, promo, superlatives, contacts, calls to action).
 
-Failed audits exit 1 and keep diagnostics separate from any previous successful export.
+The starter's html[data-zcode-design] opts into production automatically. Failed audits exit 1
+and preserve previous exports. Only legacy sources can also write a first diagnostic PNG in place.
 """
 from __future__ import annotations
 
@@ -36,6 +40,7 @@ import sys
 import tempfile
 import urllib.parse
 import urllib.request
+from collections import Counter
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # keep the skill folder free of __pycache__
@@ -46,7 +51,7 @@ from publish import check_outputs, publish  # noqa: E402
 from zones import ZONES, WB_TOP  # noqa: E402
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageOps
 except ImportError:  # pragma: no cover
     Image = None  # type: ignore[assignment]
 
@@ -148,9 +153,10 @@ AUDIT_JS = r"""(cfg) => {
   const round = (r) => [Math.round(r.left), Math.round(r.top), Math.round(r.right - r.left), Math.round(r.bottom - r.top)];
   const skipTags = /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|TITLE|OPTION|TEXTAREA)$/;
   const hidden = (el) => {
-    for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+    for (let e = el; e; e = e.parentElement) {
       const cs = getComputedStyle(e);
-      if (cs.display === 'none' || ['hidden','collapse'].includes(cs.visibility) || parseFloat(cs.opacity) === 0) return true;
+      if (cs.display === 'none' || ['hidden','collapse'].includes(cs.visibility) || cs.contentVisibility === 'hidden' ||
+          parseFloat(cs.opacity) === 0 || cs.filter.includes('opacity(0)')) return true;
     }
     return false;
   };
@@ -236,7 +242,7 @@ AUDIT_JS = r"""(cfg) => {
         if (!line.text.includes(f.text)) line.text = (line.text + ' ' + f.text).trim();
         line.fontSize = Math.max(line.fontSize, f.fontSize);
       } else {
-        lines.push({ owner: f.owner, text: f.text, b: Object.assign({}, f.b), fontSize: f.fontSize, color: f.color, family: f.family, el: f.el, baseline: f.baseline });
+        lines.push({ owner: f.owner, text: f.text, b: Object.assign({}, f.b), fontSize: f.fontSize, el: f.el, baseline: f.baseline });
       }
     }
   }
@@ -258,12 +264,9 @@ AUDIT_JS = r"""(cfg) => {
       if (r.width >= W - 1 && r.height >= H - 1) continue;
       if (b.left < r.left - 1 || b.right > r.right + 1 || b.top < r.top - 1 || b.bottom > r.bottom + 1) { push('fail', 'clipped', { text: L.text, rect: round(b), by: label(a) }); break; }
     }
-    if (L.fontSize < cfg.min_font) push('warn', 'small-text', { text: L.text, px: Math.round(L.fontSize) });
     const ob = L.owner.getBoundingClientRect();
     if (L.owner !== document.body && (ob.width || ob.height) && (b.left < ob.left - 2 || b.right > ob.right + 2))
       push('warn', 'text-overflow-box', { text: L.text, rect: round(b), by: label(L.owner) });
-    const first = clean(L.family.split(',')[0]);
-    if (first && !faceFamilies.has(first.toLowerCase())) notEmbedded.add(first);
     if (!L.el.closest('[data-audit="overlay-ok"]')) {
       for (const z of cfg.zones) if (crosses(b, z)) push('warn', 'overlay-zone', { text: L.text, rect: round(b), zone: z.name });
       if (cfg.wb_top && crosses(b, cfg.wb_top)) inWbTop++;
@@ -318,28 +321,39 @@ AUDIT_JS = r"""(cfg) => {
     }
   }
 
-  // --- contrast of text on solid backgrounds (gradients and photos are reported as unverified)
+  // A large number and its small unit can share a baseline but not a font, colour or background.
+  // Keep line boxes for layout. Audit each styled fragment separately for readability.
   const parse = (s) => { const m = s.match(/^rgba?\(([^)]+)\)$/); if (!m) return null; const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
-  const over = (c, d) => ({ r: c.a * c.r + (1 - c.a) * d.r, g: c.a * c.g + (1 - c.a) * d.g, b: c.a * c.b + (1 - c.a) * d.b, a: 1 });
+  const over = (c, d) => {
+    const back = (1 - c.a) * d.a, a = c.a + back;
+    if (!a) return { r: 0, g: 0, b: 0, a: 0 };
+    return { r: (c.a * c.r + back * d.r) / a, g: (c.a * c.g + back * d.g) / a, b: (c.a * c.b + back * d.b) / a, a };
+  };
   const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
   let unverified = 0;
-  for (const L of lines) {
-    const fg = parse(L.color); if (!fg || fg.a === 0) { unverified++; continue; }  // alpha 0 = gradient text via background-clip
-    const layers = []; let unknown = false;
-    for (let e = L.el; e; e = e.parentElement) {
+  for (const f of frags) {
+    const first = clean(f.family.split(',')[0]);
+    if (first && !faceFamilies.has(first.toLowerCase())) notEmbedded.add(first);
+    const detail = { text: f.text.replace(/\s+/g, ' ').slice(0, 48), rect: round(f.b), px: Math.round(f.fontSize),
+                     thumb: cfg.thumb, thumbPx: Math.round(f.fontSize * cfg.thumb_scale * 10) / 10 };
+    if (f.fontSize < cfg.min_font) push('warn', 'small-text', detail);
+    let top = parse(f.color), base = { r: 0, g: 0, b: 0, a: 0 };
+    if (!top || top.a === 0) { unverified++; continue; }  // e.g. text filled with a gradient
+    // Composite the same stack with and without the glyph. CSS opacity affects both as a group.
+    for (let e = f.el; e; e = e.parentElement) {
       const cs = getComputedStyle(e);
-      if (cs.backgroundImage && cs.backgroundImage !== 'none') { unknown = true; break; }
+      if (cs.backgroundImage && cs.backgroundImage !== 'none') break;
       const bg = parse(cs.backgroundColor);
-      if (bg && bg.a > 0) { layers.push(bg); if (bg.a >= 0.999) break; }
-      if (e === document.documentElement) break;
+      if (!bg) break;
+      top = over(top, bg); base = over(base, bg);
+      top.a *= Number(cs.opacity); base.a *= Number(cs.opacity);
+      if (base.a >= 0.999) break;
     }
-    if (unknown || !layers.length || layers[layers.length - 1].a < 0.999) { unverified++; continue; }
-    let base = layers[layers.length - 1];
-    for (let i = layers.length - 2; i >= 0; i--) base = over(layers[i], base);
-    const top = over(fg, base), l1 = lum(top), l2 = lum(base);
+    if (base.a < 0.999) { unverified++; continue; }
+    const l1 = lum(top), l2 = lum(base);
     const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-    const large = L.fontSize >= 64 || (L.fontSize >= 48 && parseInt(getComputedStyle(L.el).fontWeight) >= 700);
-    if (ratio < (large ? 3 : 4.5)) push('warn', 'low-contrast', { text: L.text, px: Math.round(L.fontSize), ratio: Math.round(ratio * 10) / 10 });
+    const large = f.fontSize >= 64 || (f.fontSize >= 48 && parseInt(getComputedStyle(f.el).fontWeight) >= 700);
+    if (ratio < (large ? 3 : 4.5)) push('warn', 'low-contrast', { ...detail, ratio: Math.round(ratio * 10) / 10 });
   }
 
   // --- liquid glass (RefractGL): without WebGL2 the panes stay plain CSS
@@ -349,24 +363,24 @@ AUDIT_JS = r"""(cfg) => {
   // Product images. An empty text report alone cannot establish that the product survived --cover.
   // Ignore transparent padding and the spare area around an object-fit:contain image. A reduced
   // sample bounds memory even on a very large source. Exact contours still need visual review.
-  const visibleProduct = (im) => {
+  const visibleProduct = (im, name, required) => {
     const box = im.getBoundingClientRect();
-    if (hidden(im) || !box.width || !box.height || !im.naturalWidth) return false;
+    if (hidden(im) || !box.width || !box.height || !im.naturalWidth || !im.naturalHeight) return false;
     const w = im.naturalWidth, h = im.naturalHeight, s = Math.min(1, 1024 / Math.max(w, h));
     const mask = document.createElement('canvas');
     mask.width = Math.max(1, Math.round(w * s)); mask.height = Math.max(1, Math.round(h * s));
     const ctx = mask.getContext('2d');
-    let x0 = mask.width, y0 = mask.height, x1 = 0, y1 = 0;
+    let x0 = mask.width, y0 = mask.height, x1 = 0, y1 = 0, pixels;
     try {
       ctx.drawImage(im, 0, 0, mask.width, mask.height);
-      const pixels = ctx.getImageData(0, 0, mask.width, mask.height).data;
+      pixels = ctx.getImageData(0, 0, mask.width, mask.height).data;
       for (let y = 0, i = 3; y < mask.height; y++) for (let x = 0; x < mask.width; x++, i += 4) {
         if (pixels[i] <= 8) continue;
         x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1);
         y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1);
       }
     } catch {
-      push('warn', 'product-alpha', { text: 'Cannot read product pixels. Inspect the final image.' });
+      push('warn', 'product-alpha', { text: name + ': cannot read product pixels. Inspect the final image.' });
       x0 = y0 = 0; x1 = mask.width; y1 = mask.height;
     }
     if (x1 <= x0 || y1 <= y0) return false;
@@ -387,18 +401,47 @@ AUDIT_JS = r"""(cfg) => {
       if (ac.overflowX !== 'visible') { clip.left = Math.max(clip.left, r.left); clip.right = Math.min(clip.right, r.right); }
       if (ac.overflowY !== 'visible') { clip.top = Math.max(clip.top, r.top); clip.bottom = Math.min(clip.bottom, r.bottom); }
     }
-    if (Math.min(ink.right, clip.right) <= Math.max(ink.left, clip.left) ||
-        Math.min(ink.bottom, clip.bottom) <= Math.max(ink.top, clip.top)) return false;
-    if (cfg.cover && (ink.left < clip.left - 2 || ink.top < clip.top - 2 || ink.right > clip.right + 2 || ink.bottom > clip.bottom + 2))
-      push('warn', 'product-crop', { text: label(im) + ' may be clipped on the cover', rect: round(ink) });
+    const visible = { left: Math.max(ink.left, clip.left), top: Math.max(ink.top, clip.top),
+                      right: Math.min(ink.right, clip.right), bottom: Math.min(ink.bottom, clip.bottom) };
+    if (visible.right <= visible.left || visible.bottom <= visible.top) return false;
+    const crop = Math.max(visible.left - ink.left, visible.top - ink.top, ink.right - visible.right, ink.bottom - visible.bottom);
+    if (cfg.production || required) {
+      // A crop can leave only the transparent gap between two parts of a sparse cutout.
+      if (pixels && crop > 0) {
+        const left = Math.max(x0, Math.floor((visible.left - x) * mask.width / rw));
+        const right = Math.min(x1, Math.ceil((visible.right - x) * mask.width / rw));
+        const top = Math.max(y0, Math.floor((visible.top - y) * mask.height / rh));
+        const bottom = Math.min(y1, Math.ceil((visible.bottom - y) * mask.height / rh));
+        let found = false;
+        for (let row = top; row < bottom && !found; row++) {
+          for (let col = left; col < right; col++) {
+            if (pixels[4 * (row * mask.width + col) + 3] > 8) { found = true; break; }
+          }
+        }
+        if (!found) return false;
+      }
+      if (Math.min(visible.right - visible.left, visible.bottom - visible.top) * cfg.thumb_scale < 1)
+        push('warn', 'product-small', { text: name + ' spans less than one thumbnail pixel on one axis', rect: round(visible) });
+    }
+    if ((cfg.cover || required) && crop > 2)
+      push('warn', 'product-crop', { text: name + ' may be clipped', rect: round(ink) });
     return true;
   };
   const products = [...document.querySelectorAll('img[data-product]')];
+  for (const im of document.querySelectorAll('img[data-required]:not([data-product])'))
+    push('fail', 'missing-required-product', { text: label(im) + ' needs data-product to check this required image.' });
   if (products.length) {
-    if (!products.map(visibleProduct).some(Boolean))
+    let anyVisible = false;
+    for (const [i, im] of products.entries()) {
+      const name = label(im) + ' #' + (i + 1) + (im.alt ? ' (' + im.alt.slice(0, 60) + ')' : '');
+      const required = im.hasAttribute('data-required');
+      if (visibleProduct(im, name, required)) anyVisible = true;
+      else if (required) push('fail', 'missing-required-product', { text: name + ' is not visible.' });
+    }
+    if (!anyVisible)
       push('fail', 'missing-product', { text: 'All marked products are hidden, transparent, broken or outside the frame.' });
-  } else if (cfg.cover) {
-    push('warn', 'unmarked-product', { text: 'Add data-product to the product img and verify the cover visually.' });
+  } else if (cfg.production || cfg.cover) {
+    push(cfg.production ? 'fail' : 'warn', 'unmarked-product', { text: 'Mark the actual product with img[data-product] and verify it visually.' });
   }
 
   // --- images
@@ -413,7 +456,7 @@ AUDIT_JS = r"""(cfg) => {
   const loaded = {};
   for (const f of faces) if (f.status === 'loaded') { const k = clean(f.family); (loaded[k] = loaded[k] || new Set()).add(f.weight); }
   for (const k of Object.keys(loaded)) loaded[k] = [...loaded[k]].sort((a, b) => a - b).join(',');
-  const sizes = lines.map((l) => l.fontSize);
+  const sizes = frags.map((f) => f.fontSize);
   return {
     issues, unverified,
     stats: {
@@ -434,6 +477,15 @@ def parse_size(text: str) -> tuple[int, int]:
     return int(m.group(1)), int(m.group(2))
 
 
+def validate_ratio(size: tuple[int, int], out_size: tuple[int, int]) -> None:
+    """A proportional resize cannot change a designed composition into a different format."""
+    w, h = size
+    ow, oh = out_size
+    if w * oh != h * ow:
+        raise Fail(f"aspect-ratio: {w}×{h} → {ow}×{oh} would change the aspect ratio",
+                   hint="resize proportionally or compose a separate source with the intended --size")
+
+
 def cap_raster(data: bytes, mime: str, max_side: int) -> bytes:
     """Shrink huge photos to max_side on the long edge; a 6000px scan only bloats a 1200px card."""
     try:
@@ -443,6 +495,7 @@ def cap_raster(data: bytes, mime: str, max_side: int) -> bytes:
         return data
     if max(im.size) <= max_side or mime in ("image/gif", "image/svg+xml"):
         return data
+    im = ImageOps.exif_transpose(im)
     im.thumbnail((max_side, max_side), Image.LANCZOS)
     has_alpha = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
     buf = io.BytesIO()
@@ -460,6 +513,15 @@ class Bundler:
         self.src_dir = os.path.dirname(os.path.abspath(src))
         self.max_side = max_side
         self.cache: dict[str, bytes] = {}
+        self.inputs = {Path(src)}
+
+    def local_path(self, url: str) -> Path:
+        if url.lower().startswith("file:"):
+            path = Path(urllib.request.url2pathname(urllib.parse.urlparse(url).path))
+        else:
+            path = Path(self.src_dir) / urllib.parse.unquote(strip_query(url))
+        self.inputs.add(path)
+        return path
 
     def data_uri_for(self, url: str) -> str | None:
         """Local path (relative to the source HTML), file:// or https:// URL -> data: URI."""
@@ -470,10 +532,7 @@ class Bundler:
             name = os.path.basename(strip_query(url)) or "file"
             data = self._remote(url, cache_dir("http"), sha1(url))
         else:
-            if url.lower().startswith("file:"):
-                path = urllib.parse.url2pathname(urllib.parse.urlparse(url).path)
-            else:
-                path = os.path.normpath(os.path.join(self.src_dir, urllib.parse.unquote(strip_query(url))))
+            path = self.local_path(url)
             if not os.path.isfile(path):
                 raise Fail(f"file not found: {url}", hint=f"looked next to the source HTML ({self.src_dir}); fix the path relative to it")
             with open(path, "rb") as fh:
@@ -507,10 +566,7 @@ class Bundler:
         if re.match(r"^https?://", url, re.I):
             data = self._remote(url, cache_dir("http"), sha1(url))
         else:
-            if url.lower().startswith("file:"):
-                path = urllib.parse.url2pathname(urllib.parse.urlparse(url).path)
-            else:
-                path = os.path.normpath(os.path.join(self.src_dir, urllib.parse.unquote(strip_query(url))))
+            path = self.local_path(url)
             if not os.path.isfile(path):
                 raise Fail(f"script not found: {url}", hint="put the .js next to the source HTML (copy it from <skill-dir>/assets/vendor/)")
             with open(path, "rb") as fh:
@@ -553,10 +609,7 @@ class Bundler:
             if "@font-face" in css:
                 return self.font_css_from(css, href, text)
         else:
-            if href.lower().startswith("file:"):
-                path = urllib.parse.url2pathname(urllib.parse.urlparse(href).path)
-            else:
-                path = os.path.normpath(os.path.join(self.src_dir, urllib.parse.unquote(strip_query(href))))
+            path = self.local_path(href)
             if not os.path.isfile(path):
                 raise Fail(f"stylesheet not found: {href}", hint="put the .css next to the source HTML (or use an https URL)")
             with open(path, "r", encoding="utf-8", errors="replace") as fh:
@@ -617,7 +670,7 @@ class Bundler:
         return False
 
 
-def bundle(page, src: str, max_side: int) -> dict:
+def bundle(page, src: str, max_side: int, destinations: list[Path] | None = None) -> dict:
     """Read the source page and inline every asset it references. Returns counts for the report."""
     b = Bundler(src, max_side)
     d = page.evaluate(DISCOVER_JS)
@@ -640,6 +693,8 @@ def bundle(page, src: str, max_side: int) -> dict:
             new = b.inline_css(css)
             if new != css:
                 ops.append({"kind": kind, "index": i, "text": new})
+    if destinations:
+        check_outputs(destinations, b.inputs)
     page.evaluate(PATCH_JS, ops)
     return {"icons": len(d["icons"]), "emoji": len(d["emoji"]), "images": len(d["images"]), "fonts": len(d["links"]), "scripts": len(d["scripts"])}
 
@@ -659,18 +714,24 @@ def print_report(audit: dict, blocked: list[str], errors: list[str]) -> int:
         + [{"level": "fail", "type": "js-error", "text": e} for e in errors]
     fails = [i for i in issues if i["level"] == "fail"]
     warns = [i for i in issues if i["level"] == "warn"]
-    infos = [i for i in issues if i["level"] == "info"]
     print(f"audit   : {len(fails)} fail, {len(warns)} warn")
-    shown = 0
+    # Identical words may have different sizes or contrast in the same design.
+    def issue_key(issue):
+        return issue["type"], issue.get("text"), issue.get("px"), issue.get("ratio")
+
+    counts = Counter(map(issue_key, issues))
+    shown = set()
     for issue in sorted(issues, key=lambda i: {"fail": 0, "warn": 1, "info": 2}[i["level"]]):
-        key = (issue["type"], issue.get("text"))
-        if any((o["type"], o.get("text")) == key for o in issues[:issues.index(issue)]):
+        key = issue_key(issue)
+        if key in shown:
             continue
-        same = sum(1 for o in issues if (o["type"], o.get("text")) == key)
+        shown.add(key)
+        same = counts[key]
         extra = f"  (×{same})" if same > 1 else ""
         where = f" @ x{issue['rect'][0]} y{issue['rect'][1]} {issue['rect'][2]}×{issue['rect'][3]}" if issue.get("rect") else ""
-        if issue["type"] == "low-contrast":
-            note = f" ({issue['px']}px, contrast {issue['ratio']})"
+        if "thumbPx" in issue:
+            contrast = f", contrast {issue['ratio']}" if "ratio" in issue else ""
+            note = f" ({issue['px']}px, ~{issue['thumbPx']:.1f}px at {issue['thumb']}px{contrast})"
         elif issue["type"] == "banned-text":
             note = f' in "{issue["quote"]}"'
         elif issue.get("px"):
@@ -681,16 +742,15 @@ def print_report(audit: dict, blocked: list[str], errors: list[str]) -> int:
             note = ""
         by = f" wider than {issue['by']}" if issue["type"] == "text-overflow-box" and issue.get("by") else f" clipped by {issue['by']}" if issue.get("by") else ""
         print(f"  [{issue['level']}] {issue['type']}: {issue['text']}{where}{note}{by}{extra}")
-        shown += 1
-        if shown >= 16 and issue["level"] != "info":
-            print(f"  ... {len([o for o in issues if o['level'] != 'info']) - shown} more issues")
+        if len(shown) >= 16 and len(counts) > len(shown):
+            print(f"  ... {len(counts) - len(shown)} more distinct issues")
             break
     stats = audit["stats"]
     print(f"text    : {stats['lines']} lines, font sizes {stats['fontSizes'][0]}–{stats['fontSizes'][1]}px" if stats["fontSizes"] else "text    : none")
     print("fonts   : " + (", ".join(f"{fam} ({w})" for fam, w in stats["loadedFonts"].items()) or "no embedded fonts loaded"))
     if stats["notEmbedded"]:
         print(f"          system fonts in use (not embedded, may differ on another machine): {', '.join(sorted(set(stats['notEmbedded'])))}")
-    print(f"contrast: {audit['unverified']} text line(s) sit on a gradient or photo — check those by eye")
+    print(f"contrast: {audit['unverified']} text fragment(s) unverified (gradient, photo or complex colour) — check by eye")
     print("next    : fix the failures above, rebuild, then look at the PNG" if fails else
           "next    : open the PNG and the .thumb.png and run the visual checklist")
     return len(fails)
@@ -700,9 +760,9 @@ def main() -> None:
     reconfigure_stdio()
     ap = argparse.ArgumentParser(description="Bundle, render and audit a marketplace card.")
     ap.add_argument("source", help="source HTML (the one with data-icon / data-emoji / data-embed tokens)")
-    ap.add_argument("-o", "--out", help="output PNG path (default: next to the source, same base name)")
+    ap.add_argument("-o", "--out", help="output stem or PNG path; dotted variant names such as card.cover are kept")
     ap.add_argument("--size", default=SIZES["wb"], help="viewport WxH or a preset: " + ", ".join(SIZES))
-    ap.add_argument("--out-size", help="resize output without relayout; keep the canvas ratio, e.g. 900x1200")
+    ap.add_argument("--out-size", help="proportional resize; only legacy sources allow white padding for another ratio")
     ap.add_argument("--scale", type=int, default=2, help="supersampling factor, independent of output size (default 2)")
     ap.add_argument("--thumb", type=int, default=240, help="thumbnail width in px for the catalog-size check (default 240)")
     ap.add_argument("--market", default="all", choices=["all", "ozon", "yandex", "wb", "none"], help="which interface zones to check")
@@ -711,6 +771,9 @@ def main() -> None:
     ap.add_argument("--min-font", type=int, default=26, help="warn below this font size in px (default 26)")
     ap.add_argument("--max-side", type=int, default=3200, help="downscale embedded images larger than this (default 3200)")
     ap.add_argument("--jpg", action="store_true", help="also write a .jpg next to the PNG")
+    ap.add_argument("--production", action="store_true",
+                    help="require a visible img[data-product], preserve ratio and isolate failed files "
+                         "(automatic on html[data-zcode-design])")
     ap.add_argument("--cover", action="store_true", help='set html[data-cover], hide [data-layer="info"] and fail on remaining visible text')
     args = ap.parse_args()
     if Image is None:
@@ -726,18 +789,32 @@ def main() -> None:
     try:
         W, H = parse_size(args.size)
         out_size = parse_size(args.out_size) if args.out_size is not None else (W, H)
+        if args.production:
+            validate_ratio((W, H), out_size)
         for flag in ('scale', 'thumb', 'max_side'):
             if getattr(args, flag) < 1:
                 raise Fail(f"--{flag.replace('_', '-')} must be a positive integer")
-        base = os.path.splitext(os.path.abspath(args.out))[0] if args.out else re.sub(r"\.src$", "", os.path.splitext(src)[0]) + (".cover" if args.cover else "")
-        png_path, html_path, thumb_path = base + ".png", base + ".html", base + ".thumb.png"
+        if args.out:
+            base = re.sub(r"\.(png|jpe?g|html?)$", "", os.path.abspath(args.out), flags=re.I)
+        else:
+            base = re.sub(r"\.src$", "", os.path.splitext(src)[0], flags=re.I) + (".cover" if args.cover else "")
+        suffixes = [".html", ".png", ".thumb.png"] + ([".jpg"] if args.jpg else [])
+        targets = [Path(base + suffix) for suffix in suffixes]
+        check_outputs(targets, {Path(src)})
+        out = targets[0].parent
+        out.mkdir(parents=True, exist_ok=True)
         zones = [] if args.market == "none" else [
             {"name": n, "x0": z[0], "y0": z[1], "x1": z[2], "y1": z[3]} for n, z in ZONES.items()
             if args.market == "all" or args.market in ("ozon", "yandex")]
         wb_top = (args.market in ("all", "wb")) and {"x0": WB_TOP[0], "y0": WB_TOP[1], "x1": WB_TOP[2], "y1": WB_TOP[3]}
+        # Account for legacy letterboxing as well as proportional resizes.
+        thumb_scale = min(out_size[0] / W, out_size[1] / H) * args.thumb / out_size[0]
         cfg = {"margin": args.margin, "margin_bottom": args.margin_bottom, "min_font": args.min_font,
-               "zones": zones, "wb_top": wb_top, "cover": args.cover}
-        with sync_playwright() as p:
+               "zones": zones, "wb_top": wb_top, "cover": args.cover,
+               "thumb": args.thumb, "thumb_scale": thumb_scale}
+        with tempfile.TemporaryDirectory(prefix=".render-", dir=out) as stage, sync_playwright() as p:
+            files = [Path(stage) / target.name for target in targets]
+            html_path, png_path, thumb_path = files[:3]
             browser = launch(p)
             ctx = browser.new_context(viewport={"width": W, "height": H}, device_scale_factor=args.scale)
             blocked: list[str] = []
@@ -746,7 +823,11 @@ def main() -> None:
             errors: list[str] = []
             page.on("pageerror", lambda e: errors.append(str(e).splitlines()[0]))
             page.goto(Path(src).as_uri(), wait_until="load")
-            counts = bundle(page, src, args.max_side)
+            production = args.production or page.evaluate("() => document.documentElement.hasAttribute('data-zcode-design')")
+            if production and not args.production:
+                validate_ratio((W, H), out_size)
+            cfg["production"] = production
+            counts = bundle(page, src, args.max_side, targets)
             if args.cover:
                 layers = page.evaluate('''() => {
                   document.documentElement.setAttribute('data-cover', '');
@@ -769,34 +850,47 @@ def main() -> None:
             # heavy blur layers (tilt-shift text, big filters) raster slowly in software mode: allow two minutes
             frame = page.screenshot(type="png", animations="disabled", caret="hide", timeout=120000)
             browser.close()
-        im = Image.open(io.BytesIO(frame))
-        if im.size != (W, H):
-            im = im.resize((W, H), Image.LANCZOS)
-        im = im.convert("RGB")
-        if out_size != (W, H):
+            im = Image.open(io.BytesIO(frame)).convert("RGB")
             if W * out_size[1] != H * out_size[0]:
                 audit["issues"].append({"level": "warn", "type": "aspect-ratio", "text":
-                    f"{W}×{H} → {out_size[0]}×{out_size[1]} stretches the product; change the layout and --size instead"})
-            im = im.resize(out_size, Image.LANCZOS)
-        im.save(png_path, "PNG", optimize=True)
-        im.resize((args.thumb, max(1, round(im.height * args.thumb / im.width))), Image.LANCZOS).save(thumb_path, "PNG", optimize=True)
-        if args.jpg:
-            im.save(base + ".jpg", "JPEG", quality=92, subsampling=0, optimize=True, progressive=True)
-        size = os.path.getsize(png_path)
-        if size > (MAX_FILE_MB - 0.5) * 1024 * 1024:
-            audit["issues"].append({"level": "warn", "type": "file-size", "text": f"PNG is {human(size)}; WB, Ozon and Yandex Market accept up to {MAX_FILE_MB} MB — upload the .jpg (--jpg)"})
+                    f"{W}×{H} → {out_size[0]}×{out_size[1]}: white padding added to avoid stretching. "
+                    "Change the layout and --size for an edge-to-edge image."})
+                im = ImageOps.pad(im, out_size, method=Image.LANCZOS, color="white")
+            elif im.size != out_size:
+                im = im.resize(out_size, Image.LANCZOS)
+            im.save(png_path, "PNG", optimize=True)
+            thumb_size = (args.thumb, max(1, round(im.height * args.thumb / im.width)))
+            im.resize(thumb_size, Image.LANCZOS).save(thumb_path, "PNG", optimize=True)
+            if args.jpg:
+                im.save(files[3], "JPEG", quality=92, subsampling=0, optimize=True, progressive=True)
+            for artifact in files[1::2]:
+                size = artifact.stat().st_size
+                if args.market != "none" and size > MAX_FILE_MB * 1_000_000:
+                    audit["issues"].append({"level": "warn", "type": "file-size", "text":
+                        f"{artifact.name} is {size:,} bytes. Choose an export under {MAX_FILE_MB} MB."})
+            failed = bool(blocked or errors or any(i["level"] == "fail" for i in audit["issues"]))
+            folder = publish(files, out, failed, legacy_png=not production)
+        html_path, png_path, thumb_path = [folder / f.name for f in files[:3]]
         print("== ozon-graphic build ==")
         print(f"source  : {src}")
+        print("profile : " + ("production" if production else "legacy"))
+        if failed:
+            print(f"diagnostic files only: {folder}")
         print(f"html    : {html_path} ({human(os.path.getsize(html_path))}, standalone)")
         scripts = f", {counts['scripts']} script(s)" if counts["scripts"] else ""
         print(f"assets  : {counts['icons']} icon(s), {counts['emoji']} emoji, {counts['images']} image(s), {counts['fonts']} font stylesheet(s){scripts}")
-        print(f"png     : {png_path} ({im.width}×{im.height}, {human(size)})")
-        print(f"thumb   : {thumb_path} ({args.thumb}×{max(1, round(im.height * args.thumb / im.width))})")
+        print(f"png     : {png_path} ({im.width}×{im.height}, {png_path.stat().st_size:,} bytes)")
+        if args.jpg:
+            jpg_path = folder / files[3].name
+            print(f"jpg     : {jpg_path} ({im.width}×{im.height}, {jpg_path.stat().st_size:,} bytes)")
+        print(f"thumb   : {thumb_path} ({thumb_size[0]}×{thumb_size[1]})")
         fails = print_report(audit, blocked, errors)
         print(f"result  : {'FAIL' if fails else 'OK'}")
         sys.exit(1 if fails else 0)
     except Fail as e:
         fail_from(e)
+    except OSError as e:
+        die(f"cannot read or publish files: {e}")
 
 
 if __name__ == "__main__":

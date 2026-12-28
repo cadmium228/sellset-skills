@@ -2,11 +2,38 @@
 
 Use this when the page structure is open, an existing design looks interchangeable, or the user asks for a different take. For a specified composition, use the relevant checks and keep the brief intact. These examples describe decisions. Borrow only the relationships that fit the material.
 
+## Working from a reference
+
+Separate what the user specified from what the image happens to contain. A brief can lock the header layout, borrow the mood of a photograph and leave the rest open. Apply each instruction to its own region. If the distinction is unclear, use the wording and existing UI to make a narrow assumption. Ask only when the answer would materially change the result.
+
+| Request | What to take from the image | Where to stop |
+|---|---|---|
+| Match this layout | Map the main edges, proportions, type hierarchy, subject crop and control positions onto real components. Compare at the supplied width when a rendered view is available. | Preserve explicit constraints. State any important mismatch. A single desktop view leaves phone behavior open. |
+| Capture this feeling | Identify the relationship that creates it, such as a small caption against a large tactile detail. Rebuild that relationship with the actual words, brand and assets. | Stop carrying details across when they compete with the task. Keep unrelated navigation, copy and identity out. |
+| Fix the defect shown here | Use the screenshot to locate the failing component, content, state and width. Trace the underlying style or behavior. | Keep other regions intact. A visible neighboring component is context. |
+
+For example, a title occupies the empty left half of the reference photo. The supplied product fills the frame. For mood, put the title in an adjacent band, keeping the shared edge and scale contrast. For a specified overlay, look for an approved wider crop or a safe area within the frame. If the placement would hide the only view of the controls, disclose that conflict and the closest feasible adjustment.
+
 ## Find the strongest thing already there
 
 Look at the actual assets at their expected display size. Read the longest real title. Try the main task. A decisive detail can be the seam visible only in profile, a switch that changes the result, the line in a paragraph that explains the problem or the field that determines which record to open. If nothing visual is available, start from useful text, a true comparison or a working operation. Leave unsupported claims out.
 
-For an open brief, consider two competing approaches using the same copy, brand, destinations and facts. Change what the visitor encounters first and how they reach the next useful moment. When earlier work is visible, check whether you keep reaching for the same opening. If so, try a different starting point grounded in the material. Preserve shared navigation and predictable patterns across related pages. Prefer the approach that makes the important difference easier to see, survives a narrow viewport and works with the actual assets. Build one unless the user asks for more.
+For an open brief, compare two approaches for the same person doing the same task with the same copy, assets, brand, destinations and facts. Vary the first focus and the route to the decision. When earlier work is visible, notice repeated openings and try a different starting point grounded in the material. Preserve shared navigation and predictable patterns across related pages. Prefer the approach that makes the important difference easier to see, survives a narrow viewport and works with the actual assets. Build one unless the user asks for more.
+
+## Choose a direction from the material
+
+Use the visitor's question to choose a starting point. These are lenses for open briefs, never six mandatory versions or preset themes. Borrow one relationship at a time. Color alone cannot establish a direction. For a concrete comparison open just the relevant plate in [visual-examples.md](visual-examples.md).
+
+| Direction and reason | Wide composition, image and type | Phone adaptation and failure signal |
+|---|---|---|
+| **Product showcase** · recognize the object or finish | Give the silhouette the largest clear area. Align a short name with the object and keep its selector within a glance. Use a quieter label for the finish. | Fit the whole outline above the choice. If the decisive seam disappears, offer a detail view nearby. A giant wordmark that hides the seam defeats the shot. |
+| **Editorial** · follow a story or argument | Let the actual headline set the measure. Pair a narrow reading column with an off-axis image, quotation or diagram that explains the adjacent passage. Let a small caption do the rest. | Return the figure to the paragraph that needs it. If the reader must scroll back to interpret a caption, repair the reading order. |
+| **Precision** · judge a measurable difference | Fix the scale, viewpoint and units. Align tabular figures on a baseline. Give the distinguishing value stronger weight than its label. Show only verified geometry and measurements. | Keep the comparison key and units visible. Stack by attribute or preserve a labeled scrollable table when cross-reading matters. Avoid equal emphasis on every spec. |
+| **Quiet luxury** · inspect craft, finish or provenance | Match the surface to the light in an actual detail shot. Use restrained, legible type, deliberate margins and a close crop that reveals construction. | Place the detail and its short explanation together, retain a way to see the whole. If the source lacks texture, lead with an actual process or maker's note. Extra whitespace cannot supply missing evidence. |
+| **Immersive** · understand a spatial or temporal change | Compose a complete resting frame. Keep copy on a stable field and anchor one control to a meaningful state change. Use motion only to explain the transition. | Reframe for portrait, keep native scroll and immediate alternative states. If a still or reduced-motion visit loses the point, restore the missing content. |
+| **Productivity** · compare, triage or resume | Put the working object or queue first. Use aligned rows, weight for the next decision, and a persistent place for status and recovery. Images earn space through recognition. | Keep identity, priority and next action in the row. Move secondary details into a reversible view. Losing selection or scroll position costs more than an extra label. |
+
+For a radio, **product showcase** might open on the full body next to a finish switch. **Precision** might start with the same three units aligned for comparison. **Editorial** could lead with a close view of the tuning wheel if the story explains that part. Keep the same available finishes and destinations. Do not add a story, facts or 3D just to justify a direction.
 
 ## Reason from relationships
 
@@ -23,7 +50,7 @@ The relationships can combine. A gallery can turn into a comparison when a secon
 
 ## When a page feels generic
 
-Mentally replace the product name and photo. If the opening still fits almost any business, find the first place where a visitor can actually judge the offer or start work. Bring that detail forward within the allowed scope. Keep familiar navigation and controls.
+Trace what makes the product recognizable into the next state. For a clothing studio, the same knit texture and color names can connect the comparison, selected item and cart thumbnail. For a transcript tool, a timecode can connect a claim, the quoted sentence and playback. On a phone, preserve the relationship even when the side pane disappears. If a repeated motif no longer helps recognition or action, let it drop. Respect established brand assets and familiar controls.
 
 | Before | A focused revision | What the visitor gains |
 |---|---|---|
@@ -33,12 +60,12 @@ Mentally replace the product name and photo. If the opening still fits almost an
 
 ## Two directions for the same brief
 
-An audio archive wants visitors to play a recording. Both versions use the same licensed tracks, covers, copy and controls.
+A listener wants to compare two recordings of the same piece. Keep the catalog, order, credits, recordings and playback controls identical. Judge both options by how easily the listener can switch takes and tell which one is playing.
 
-- **For discovery**, open on a curated excerpt with its cover, title and playback controls together. Follow with the track list.
-- **For a known title**, open on the searchable track list. Place playback controls in the selected row. On a phone, let the title wrap above those controls and preserve the scroll position.
+- **Playback in the row.** Expand the active recording in place. Its credits stay next to playback. On a phone, keep the selected title and play button steady as the row expands. Controls can leave the screen when the listener scrolls to a distant take.
+- **Persistent player.** Keep rows compact with the active title and controls in a persistent player. The listener can pause while browsing distant takes. On a phone, reserve space so the player never covers the last row or keyboard focus.
 
-Choose by how people arrive. A link from an editor’s feature suggests the excerpt. A return visit to a saved search favors the list.
+Prefer inline playback when recordings are adjacent and credits distinguish them. A persistent player helps when the recordings sit far apart. For other tasks, inspect only the relevant [wide and phone comparison](visual-examples.md#same-task-two-directions).
 
 ## Give the page its character
 
@@ -54,6 +81,18 @@ At narrow widths, identify what must stay together. A result should remain near 
 
 ## When asked for another version
 
-Compare with the supplied screen, current implementation or earlier visible result. Preserve anything the user liked. When the brief leaves room, vary several choices together. Try changing the first focus, the relation of image to text, reading order, density or how someone explores a detail. Keep the same familiar controls for the same action. A palette-only request is a palette-only change. Without an earlier version, work from the current materials and avoid claims about unseen work.
+Use the supplied screen, code or visible previous result as the baseline. Preserve facts, available assets, destinations, familiar controls and what the user liked. Respect narrower requests such as a palette change. Without a baseline, work from available material and make no claims about earlier designs.
 
-Look at both versions as small grayscale thumbnails. If the dominant shapes and first action still occupy the same places, check whether the experience actually differs. If only styling changed, revisit the opening or the interaction. Also compare the next screen and the phone view. Keep useful repetition and explicitly requested symmetry. Avoid randomness and arbitrary alternation.
+For a genuinely different approach compare these choices internally. Keep the success criterion constant. If one option wins only by assuming a different audience or removing a difficult step, revisit it. When the user requests different audiences or goals, name the changed assumption.
+
+| Look at | Ask |
+|---|---|
+| First focus and optical balance | Where does the eye land, and which edge or axis anchors the composition? |
+| Image and type | Does the title, an image detail or a working value carry the point? What changes if the largest element shrinks? |
+| Rhythm and density | What is the next question, and does its answer deserve a row, a detail view or an entire section? |
+| Interaction | What can someone decide or do sooner? Does the result stay visible after the action? |
+| Narrow view | Which elements stay together when the layout collapses? Does the new idea still work on a phone? |
+
+When views are available and inspection is allowed, compare at thumbnail size or in grayscale. If the first focus, grouping and path to the decision remain identical, revisit the structure. Mirroring columns or changing a radius rarely creates a distinct alternative. Keep intentional repetition and requested symmetry.
+
+When several concepts are requested, describe each by what a visitor encounters, does and sees next, including the phone layout. Use the same constraints to state the trade-off. For implementation, select the direction with the clearest decision, best use of the actual assets and strongest recovery under narrow or adverse conditions. Stop when the visitor can make the decision.

@@ -140,6 +140,22 @@ class CheckPlanTests(unittest.TestCase):
         self.assertEqual(code, 1, output)
         self.assertIn('cannot come after end', output)
 
+    def test_linked_audio_checks_only_referenced_markers_and_project_rate(self):
+        self.write('hook-plan.md', filled_plan())
+        self.write('timing.json', TIMING)
+        self.write('SoundLayer.tsx', '// project component')
+        audio = dict(fps='30000/1001', frames=680, markers=dict(proof=42, payoff=520),
+                     speech=[['proof', 180]], cues=[dict(marker='payoff', id='x')])
+        self.write('cues.json', audio)
+        code, output = self.run_script('--strict')
+        self.assertEqual(code, 1, output)
+        for detail in ('project fps', 'project frames', 'proof'):
+            self.assertIn(detail, output)
+        audio.update(fps='30/1', frames=690, markers=dict(proof=45, payoff=520, end=590))
+        self.write('cues.json', audio)
+        code, output = self.run_script('--strict')
+        self.assertEqual(code, 0, output)
+
     def test_strict_promotes_warnings(self):
         self.write('hook-plan.md', filled_plan())
         self.write('timing.json', {

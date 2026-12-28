@@ -73,7 +73,7 @@ These starting values illustrate one two-theme system. Reuse the project's token
   --radius-xs: 6px;  --radius-sm: 10px;  --radius-field: 12px;  --radius-md: 16px;
   --radius-card: 22px;  --radius-panel: 28px;  --radius-pill: 999px;
 
-  /* Shadows: each layer's color depends on the theme (the §7.3 variant in one token) */
+  /* Shadows: each layer's color depends on the theme (see Shadows in layout-glass.md) */
   --shadow-float:
     0 0 0 1px light-dark(transparent, rgb(255 255 255 / .08)),
     0 1px 1px light-dark(rgb(0 0 0 / .04), transparent),

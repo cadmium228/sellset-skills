@@ -1,6 +1,4 @@
-> **apple-modern-ui** skill · `references/color.md` · holds §5. Section numbering (§) is canonical across the package; the file map in `SKILL.md` resolves cross-references.
-
-## 5. Color
+# Color and contrast
 
 ### 5.1 Proportions
 
@@ -26,6 +24,7 @@
 | `--accent` | `#0071e3` | `#0071e3` | primary fill | white text 4.70 |
 | `--accent-hover` | `#006edb` | `#006edb` | primary hover (darker, not lighter) | white text 4.94 |
 | `--accent-pressed` | `#0066cc` | `#0066cc` | primary pressed | white text 5.57 |
+| `--on-accent` | `#ffffff` | `#ffffff` | label on primary fill | check resting, hover and pressed colors in both themes |
 | `--accent-text` | `#0066cc` | `#2997ff` | links, text buttons | 5.57 on #fff, 5.11 on #f5f5f7 / 6.96 on #000, 5.58 on #1d1d1f, 4.94 on #272729 |
 | `--focus` | `#0071e3` | `#2997ff` | focus ring | 4.70 on #fff / 6.96 on #000 |
 | `--danger` | `#d70015` | `#ff6961` | error, delete | 5.38 on #fff, 4.94 on #f5f5f7 / 7.45 on #000, 5.97 on #1d1d1f |
@@ -90,14 +89,15 @@ Do not add a dark theme or a theme switch merely to satisfy this reference. Pres
 ::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); color: inherit; }
 ```
 
-Also style the focus ring (§13), link underlines (§4.7), `<meta name="theme-color">` and the favicon in both themes.
+Also style the focus ring (see `quality-passes.md`), link underlines (see `typography.md`), `<meta name="theme-color">` and the favicon in both themes.
 
 ### 5.7 Swapping the accent
 
-The accent is a small token family, not a fixed blue. Move all five together and keep the neutral surfaces, type and spacing unchanged:
+For a new accent, keep the fill, its label, the link and focus colors together. Preserve the rest of the theme when the brief only requests a color change.
 
 ```css
 :root {
+  --on-accent:      #ffffff;
   --accent:         #0f766e;   /* primary fill, selected control */
   --accent-hover:   #0c635c;   /* darker; white text must still pass */
   --accent-pressed: #0a554f;
@@ -106,9 +106,9 @@ The accent is a small token family, not a fixed blue. Move all five together and
 }
 ```
 
-- White on the fill must be ≥4.5:1. Hover and pressed get darker, never lighter.
+- Test `--on-accent` against every fill state at ≥4.5:1. With white text use darker hover and pressed colors. A brand system with dark labels needs its own measured combinations.
 - The text token needs a light-mode and a dark-mode value; check both on their actual surfaces.
-- Keep the fill color the same in both themes. Do not drop a light-mode fill into dark theme with white text unless it passes.
+- Share a fill between themes only when the text and surrounding cues remain clear on both surfaces.
 - One accent for all interactive states. Semantic colors and chart series are not part of the swap.
 - Measure with `scripts/contrast.py`; a hue picked from a screenshot is not evidence.
 

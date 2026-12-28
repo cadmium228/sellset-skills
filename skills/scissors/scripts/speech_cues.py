@@ -108,9 +108,14 @@ def render(words: Iterable[Word], duration_ms: int, vtt: bool = False) -> str:
             clean.append((text, start, end))
     if not clean:
         raise ValueError('No speech could be recognized for captions.')
+    return render_cues(_cues(clean, duration_ms), vtt)
+
+
+def render_cues(cues: Iterable[tuple[int, int, str]], vtt: bool = False) -> str:
+    """Serialize final cue boundaries verbatim, without regrouping proofread text."""
     sep = '.' if vtt else ','
     blocks = ['WEBVTT'] if vtt else []
-    for index, (start, end, text) in enumerate(_cues(clean, duration_ms), 1):
+    for index, (start, end, text) in enumerate(cues, 1):
         number = '' if vtt else f'{index}\n'
         timing = f'{_timestamp(start, sep)} --> {_timestamp(end, sep)}'
         blocks.append(f'{number}{timing}\n{html.escape(text, quote=False)}')

@@ -1,19 +1,19 @@
-# Anti-template: the AI-slop codex
+# Recognizing generic design
 
-AI-generated websites are rarely broken; they are interchangeable. Four independent studies agree on why: asked for "modern and beautiful", a model returns the statistical average of its training data — default fonts, default palettes, default layout, default motion — instead of decisions made for this business. The tell is a constellation: three or four of these patterns together read as "nobody decided".
+Use the patterns below to find decisions worth revisiting. Compare the page with the brief, the real material and the user’s task. A common pattern can be exactly right for comparing plans or completing an order. The sources describe different samples and opinions. Treat counts as context, not a scoring formula.
 
 - Habr (RU): https://habr.com/ru/articles/1004960/ — flat same-font pages, default Tailwind blue/indigo, `shadow-md`, `transition: all`, no hover states, no depth; fix with recorded anti-generic guardrails, references and a screenshot loop.
 - Developers Digest / Adrian Krebs: https://www.developersdigest.tech/blog/ai-design-slop-and-how-to-spot-it and https://www.adriankrebs.ch/blog/design-slop/ — 16 measurable tells from a 1,590-page audit (22% heavy, 32% mild, 46% clean; 5–10% false-positive estimate): Inter, lavender, gradients, glows, centered hero, badge above H1, colored card stripes, icon-card rows, 1-2-3 steps, stat banners, emoji nav, all-caps labels, shadcn defaults, glass. The audit names patterns, not fixes: craft deliberately.
 - dev.to / James Anderson: https://dev.to/james_anderson_h/the-purple-gradient-problem-why-ai-ui-all-looks-alike-and-how-to-fix-it-3j65 — "vibecode purple", Inter/Roboto, centered hero, identical rounded cards, glass + neon glow, gradient text on a big number, bounce everywhere, nested cards, one radius, untouched shadcn/Tailwind; cure = write the system down, commit to a direction, semantic colour, divergence prompts.
 - Technium (RU): https://technium.ru/blog/tutorial/dizajn-sajta-nejrosetyu-bez-nejroslopa/ — every section fading up, generic headlines ("unlock the potential of your business"), template copy; cream + terracotta and SaaS cards are already yesterday's default; fix with five decisions before the prompt (references, two typefaces, 4–6 hex palette from the subject, density/card policy, one own detail) and a default audit.
-- Hallmark (Nutlope): https://github.com/Nutlope/hallmark — a three-tier gate system (Floor never ships; Reflex defaults are waivable only with a recorded reason; Finish details are answered), a **fresh-context reviewer** with the last word, the default-plan check ("set aside the page you'd make anyway": split hero, three numbered steps, label/value rows, closing band with a form, dark footer under a huge wordmark, small grey labels, pale ground + one accent — two of those in one plan means the plan is the template), hero built and reviewed cold in isolation, three directions sketched before one is chosen, "a theme is a material, not a plan", "unique is specific, clean is exact not empty, full is the floor" (6–9 sections, each built around something worth looking at).
+- Hallmark (Nutlope) — https://github.com/Nutlope/hallmark — separates basic quality from common habits and fine details. Its suggested section counts and default-plan thresholds are optional prompts for reflection.
 - Vibecheck: https://www.vibecheck.fail/ — 45+ visual and structural heuristics scored 0–100; tells include hero–stats–FAQ scaffolding, uniform padding, card-grid syndrome, default icon libraries, palette homogeneity, AI copy tells; "ship something that looks like you built it".
 - Roast My Landing Page (200 teardowns): https://roastmylandingpage.com/blog/landing-page-roasts/ — half of founders split attention across equal CTAs; only ~1 in 5 put their real differentiator on the page; only ~40% show proof above the fold; ~65% use stock imagery that does not match the story; most pages name the pain but only ~1 in 15 amplify it; CTAs lack context (time, cost, setup); broad multi-persona pages convert worse.
 - a1.gallery — https://a1.gallery/blog/best-ai-startup-website-designs-2026 (reported in the December 2026 research pass): the heroes of 178 AI-startup sites measured to a median 60 px heading, 17 px body and 10 px radius, with borders on 47 % of heroes and gradients and shadows on 31 % each. The median is now the average; leaving it is a design decision.
 - daily.dev (17 Dec 2026) — https://daily.dev/blog/how-to-make-website-not-look-ai-generated — 1,100 generated pages: a stats row on 29 %, a pill badge on 23 %, dark mode with grey body text on 22 %, two fonts in one headline on 20 %, gradients on 19 %. Removing secondary labels ("let the layout do the explaining") cut the signs by 32 %. A shared `DESIGN.md` made all 25 pages in the test look identical: a contract copied between projects is a template with extra steps.
 - SCALR — https://scalr.sg/blog/20-signs-a-website-was-made-by-ai — twenty signs, no data: about three is normal, six to eight read as generated; fix spacing first, on one scale (4, 8, 16, 24, 32, 48, 64). Evidence digest with dates: `best-practices.md` §4.
 
-Precedence: `../SKILL.md` → style spec → this file. Style specs win where they define a deliberate signature (Vitrine's outline buttons, Contour's capsule family, Pulse's documented accent phrase, Raw's and Stage's uppercase display, a style's recorded dark skin). If the user explicitly asks for a listed pattern, do it and note what it costs. The positive system lives in `design-contract.md` and `design-cases.md`; conversion copy rules in `landing-structure.md` and `copy.md`.
+Use [the main instructions](../SKILL.md) for scope and priority. The tables below offer replacements for unintentional defaults. Retain a brand treatment or a familiar control when it improves recognition, understanding or accessibility. See [design-contract.md](design-contract.md), [design-cases.md](design-cases.md) and [landing-structure.md](landing-structure.md).
 
 ## 1. Colour and surfaces
 
@@ -37,9 +37,9 @@ Precedence: `../SKILL.md` → style spec → this file. Style specs win where th
 
 | Tell | Replacement |
 |---|---|
-| Inter or Roboto everywhere, especially the hero | Onest is the house body face; never the only voice with default weights. Pick a display face with a subject reason (see `design-cases.md` §5) |
-| The recycled "tasteful" combo: Space Grotesk / Instrument Serif / Geist as default display | Choose from the curated non-default list or brand type, with a stated reason and script coverage checked (`design-cases.md` §5 says which faces have Cyrillic; `<skill-dir>/scripts/font_coverage.py` verifies a face) |
-| Same family at default weights for headings and body, with no typographic idea | Two families: display (H1/H2/giant/price/wordmark) + Onest body/UI. One-family exception only when the brand owns only Onest and scale/weight/wordmark are pushed to extremes (record it) |
+| A default kit font applied without checking the brand | Keep approved typography. Choose by script and role. Test the actual text and the production file. Onest is an available fallback. |
+| The recycled "tasteful" combo: Space Grotesk / Instrument Serif / Geist as default display | Choose by purpose, then [check the actual font file](quality.md#local-font-coverage) against the text. See [design-cases.md](design-cases.md) §5 for examples. |
+| Same family at near-identical weights and sizes | Establish hierarchy using scale, weight, spacing and line length within the family, or add a display voice that fits the product and language. |
 | Serif italic accent on one hero word inside an otherwise sans page | Commit to the serif system or drop the italic trick; no single-word italic accent |
 | One coloured, highlighted or italic word dropped into an otherwise plain headline as decoration | Stress comes from a line break, scale or a second line at a second size. Pulse's documented accent phrase on ≤3 key headings is a style rule, not a randomly picked word |
 | ALL-CAPS headings, tracked-out section labels, tiny uppercase eyebrows, filler meta ("concept · 2026", "01 · Roast") | Sentence case headings; the heading carries the section; functional micro-labels only (form labels, table heads, spec rows). Wordmark may be uppercase |
@@ -62,9 +62,9 @@ Precedence: `../SKILL.md` → style spec → this file. Style specs win where th
 | shadcn/ui or Bootstrap/Tailwind UI defaults dropped in untouched | If a primitive is used, override colour, radius, border, shadow, type and focus ring to the contract tokens — or build the small piece yourself |
 | Every section same container + centered heading + subtitle + grid; uniform spacing | Vary composition and density per the composition map; section rhythm from `visual-language.md` §3; no two adjacent sections look like twins. If five sections share one padding value and one skeleton, the page is a template |
 | Hero → stat banner → 3 features → FAQ → CTA on every brief ("hero-stat-FAQ scaffolding") | Let the offer decide the blocks (`landing-structure.md` §3). A product page needs price and buy; a studio needs works and process; a clinic needs services and booking. Drop what the business cannot fill honestly |
-| A section that is only a heading and a paragraph, or a page that is only photographs / empty decorative frames | Each section has mass: a visual ≥ 360 px tall, 3–4 items across the width, a 3+ row list/table, a working control, or a statement at section size. A head and a paragraph is a head block, never a section |
+| An empty frame, decorative photo or paragraph that adds no information | Answer the next question with a specific fact, useful comparison, image or control. Merge redundant sections. |
 | Email sign-up band at the end of every page whatever the offer | The closing action is the page's one conversion action: book, buy, send a brief. An email field only when the offer is a newsletter or lead magnet |
-| Every section fades/slides up on scroll; bounce or elastic easing on every hover | One signature scene + purposeful micro-interactions; reveals on some blocks only; colour/underline/invert/flip transitions 120–220 ms ease-out; reduced motion honored |
+| Repeated entrances that delay reading | Start with visible content. Add movement when it explains a change, highlights a detail or confirms an action. |
 | Default icon-library glyphs (same 24 px outline icons) on every feature | Custom inline SVG or one chosen set restyled to the style's stroke and weight; only where an icon carries meaning |
 | A "Submit" click that shows "Thank you" while sending nothing (or swallows errors) | Honest states: demo says plainly that nothing was sent; a real form shows pending, success only on the response, failure with retry and kept values |
 | Fake dashboard, fake logo wall, placeholder logo/text | Real product UI or real screenshot; real logo SVG; real client marks only with permission |
@@ -101,56 +101,36 @@ Copy rules and before/after tables: `copy.md`. Every headline passes the swap te
 - **Never fake a successful action.** A form that shows "Thank you" without sending, a cart that "checks out" without a backend, a booking that claims a slot — all forbidden. Demo controls state plainly what happened and what is not connected.
 - **No "DEMO" pill / badge / ribbon / watermark / "Demo data" chip.** A demo is marked with plain fine print: one line in the hero/sub-line and one in the footer legal text, plus plain notes at form/reviews/gallery.
 - **Never invent reviews in a real project.** No real reviews → replace with process facts, cases or certificates. In a demo, invented reviews carry plain text "Reviews are fictional for this demo" and either a licensed portrait photo or **no avatar at all** — never initials circles (OK, JD, MB), silhouettes or emoji.
-- **Real reviews** use full name, date, source link and the reviewer's photo with permission. No "John D.", "Satisfied customer", "Trusted by thousands".
+- **Real reviews** preserve the source, wording and permitted attribution. Respect the reviewer’s chosen display name and privacy. Use portraits only with permission.
 - **Numbers:** every "10+ years", "2,000 clients", "98%", "4.9/5" needs a source in the brief. No decorative count-up stats.
-- **No stock/font credits in the visible footer.** Credits live in `assets/credits.md` and `OFL.txt`.
+- Record stock and font provenance in `assets/credits.md` and preserve licence files. Include visible attribution where required.
 - **Footer** = contacts, real anchors/legal links, copyright, plain demo note, "Back to top".
 
-## 6. The positive replacement (what to do instead)
+## 6. Alternatives grounded in the offer
 
-1. **Make the decisions first.** `DESIGN.md` per `design-contract.md`: one direction, two references with mechanics, display + body type, 4–6 hex palette from the subject, one layout primitive and composition map, one signature asset, motion budget, default audit. No code before §1–§6 exist.
-2. **Set aside the page you would make anyway.** Before planning, write the default plan down (split hero head left/picture right, three numbered steps, label–value rows, closing band with a form, dark footer under a huge wordmark, small grey labels, pale ground + one accent). If the plan uses two of those, start again from the offer and the idea. Sketch **three directions** as far apart as possible, then build one a design lead would fight for.
-3. **Rule of One.** One reader, one big idea, one promise, one offer, one primary action. Every section either moves that argument forward or goes.
-4. **Commit to one visual idea.** A page needs one thing recognisable at 200 px thumbnail: cropped wordmark, product cutout, route map, object study, editorial colour chapter, framed real UI.
-5. **Give every section mass and a different skeleton.** 6–9 sections including hero and footer; each built around something worth looking at (visual, table, working control, statement) — a head and a paragraph is unfinished. No two neighbours share a composition; uniform padding everywhere is a tell.
-6. **Use a real type voice.** Display face + Onest; scale contrast; sentence case; wordmark may be loud.
-7. **Let the subject supply the palette.** Field, surface, ink, muted, one accent (+ deep chapter); measure pairs; give the page a field plan instead of one flat tint.
-8. **Replace card rows with a primitive.** Ledger, hairline table, editorial split, mosaic, colour chapter — repeated 3+ times as the page's signature.
-9. **Show the real thing.** Photograph, render, screenshot, diagram, map, material sample; no placeholders, no generic stock handshake.
-10. **Use depth sparingly and physically.** Matte surfaces, hairlines, one floating layer; no glows, no gradient chrome; glass at most once.
-11. **Motion as punctuation.** One signature scene + control feedback; no universal fade-up, no bounce everywhere.
-12. **Write like a person who knows the business.** One concrete fact per claim; second person; clarity first, then cut; answer the strongest objection; no "unlock potential".
-13. **Look, compare, fix — twice.** `slop_audit.py` + screenshots at 1440 and 390; compare against the contract and reference mechanics; fix root decisions, not just pixels.
+1. Start with the visitor’s next decision. For an urgent repair, show availability and the actual contact path. For a newsletter, show a representative passage before asking for trust.
+2. Put proof in the composition. Demonstrate one real input and output, align comparable costs in a table or show the same part before and after repair. For a text-led page a quote, calculation or original excerpt can be the defining detail.
+3. Keep one visual relationship across layouts. A price stays with its unit and inclusions. An option stays with the preview it changes. Let unsupported decoration fall away first.
+4. Use the swap test. If another company could reuse the page by changing the name, choose a more specific fact or interaction. Preserve familiar controls where familiarity helps.
+5. Treat density as a function of the decision. A one-field signup can finish quickly. A complex offer can earn space for process, limits, terms and proof.
 
-## 7. Gates
+## 7. Interpreting findings
 
-Every gate has a tier, so you know whether you may disagree with it (after Hallmark):
+- **Release blockers.** An inaccessible essential control, broken primary action, unintended data submission, fabricated evidence, missing mandatory information or unresolved public placeholder must be fixed before release.
+- **REVIEW.** Inspect the actual location and user impact. A detected placeholder may be quoted code. An apparent missing action may be a selector mismatch. Report unresolved behavior accurately.
+- **STYLE.** Common colors, fonts, repeated shapes, letter case and clichés are prompts for judgment. Keep intentional brand choices and improve weak copy with verified facts. No quota applies.
+- **Finish.** Consider line wrapping, spacing and optical alignment at the sizes that matter for the change.
 
-- **Floor — never ships.** Contrast, keyboard focus, reduced motion, honest states, real facts, working links, no broken phone layout, no banned AI chrome (demo pill, bracket eyebrow, initials avatar, footer credits, purple gradient, fake proof). No waiver; fix it.
-- **Reflex — model default, overridable only on the record.** A pattern from this file may stay only if the brand requires it; write the reason in `DESIGN.md` §2 (or a short code comment next to the token) naming this page's fact. "It looks nice" is not a reason. Three waivers for the same pattern on one page means the design is drifting back to the average.
-- **Finish — craft detail, answered not blocking.** Optical spacing, awkward line breaks at 375 px, uneven caption baselines: fix or record why not.
-- **Fresh-context reviewer.** After the build, review the rendered page as a stranger who has not read the code or the brief: what is sold, to whom, what to click, what is remembered? It gets the last word; the builder does not get to explain away a confusing screen.
+## 8. Optional checks
 
-**Automated gates:**
-- **Static code:** `<skill-dir>/scripts/template_gate.py <src>` flags demo chrome, bracket eyebrows, initials, footer credits, clichés, default font names, default indigo/violet/blue palette tokens, gradient utilities, glass utilities, colored border stripes, placeholder services, emoji and generic copy.
-- **Rendered page:** `<skill-dir>/scripts/slop_audit.py <url>` checks computed typography (display vs body, banned defaults), palette (Tailwind defaults, purple/violet hue), gradient text/decor, glass count, colored glow, colored stripe borders, all-caps headings, centered hero + badge, identical icon-card rows, placeholder images, contrast, emoji, plus notes on hero-fit, section mass, uniform padding, universal reveals and a single shared radius; saves screenshots at 1440 and 390.
-- **Script coverage:** `<skill-dir>/scripts/font_coverage.py --require latin,cyrillic "Face"` — a display face without the page's script falls back to the system font mid-word (exit 1).
-- **Manual 5-second test:** open the page as a stranger on a 1440×900 screen and a 390×844 phone without scrolling. Can you say what it sells, for whom, why believe it and what to click? Does the H1 + one sentence + the primary action fit the first screen? If not, the hero is not done.
-- **Thumbnail test:** look at the 320 px-wide screenshot (or squint/desaturate). Does one shape/idea lead, or is it a grey stack of equal boxes?
-- **Default-plan test:** count the canonical defaults in your section plan. Two or more = restart the plan.
+Select the relevant check under the host verification policy. Commands below show paths relative to the skill directory. Run from the project root with absolute script paths, the actual source directory and an authorised preview URL.
 
-## 8. Anti-template gate (run before delivery)
+| Purpose | Command |
+|---|---|
+| Markup and copy, including English and Russian patterns | `python scripts/template_gate.py src` |
+| Additional CSS, links and code patterns with Bash and ripgrep | `bash scripts/gate.sh src` |
+| Rendered geometry, style and contrast on two widths | `python scripts/slop_audit.py http://127.0.0.1:3000 --cta-selector "main .hero .book"` |
 
-- [ ] `DESIGN.md` exists with §1–§10 filled; default audit has 5 real replacements; default-plan test shows at most one listed default; three directions were considered.
-- [ ] No default Tailwind indigo/violet/blue; no purple/violet gradient; no gradient text; no neon/colored glow; no glass on cards.
-- [ ] Display + body type roles are distinct (or a documented one-family exception); no Inter/Roboto/Space Grotesk/Instrument Serif/Geist default; no all-caps headings; no serif-italic accent word; no decorative one-word colour trick.
-- [ ] Hero is a deliberate composition (not centered default + badge); no badge/pill above H1; H1 + one sentence + primary action fit the first screen at 1440×900 and 390×844.
-- [ ] No identical 3-icon-card row; cards only for clickable/independent units; no colored left/top card stripes; no numbered-step filler; no stat banner filler; no four-column link farm; no hero-stat-FAQ skeleton by reflex.
-- [ ] 6–9 sections; every section has mass and something worth looking at; at most two neighbours share a skeleton; padding is not one repeated value across the page.
-- [ ] Palette comes from the subject, roles measured; accent used at the key moments only; the page has a field plan (one dark/tinted chapter), not one flat tone.
-- [ ] One layout primitive repeats; adjacent sections differ in composition; density is intentional.
-- [ ] One signature asset is present and visible at thumbnail size; real media/screenshot/render/diagram — no placeholders, fake dashboards or photo-only pages.
-- [ ] Motion: one signature scene, purposeful hovers, no fade-up on every section, no bounce everywhere; reduced motion works.
-- [ ] Copy passes swap test and Rule of One; specific not safe; second person; no banned phrases; facts with sources; no fake reviews/urgency; longest objection answered; no fake success states.
-- [ ] No pill/badge "DEMO" or "Demo data"; plain fine print only; no initials avatars; no stock/font credits in the footer; no email signup at the end unless the offer is a newsletter.
-- [ ] `template_gate.py`, `slop_audit.py`, `gate.sh` clean or explained in `DESIGN.md` §2; screenshots reviewed twice at 1440 and 390; 5-second, thumbnail and fresh-context tests passed.
+The selector is optional. Use a stable control or `data-primary-cta` on the intended action when automatic inference is ambiguous. Use `data-hero-lead` inside the opening block to include the supporting text. Read [the audit limits](quality.md#optional-tools) for guidance on hidden elements and fragment targets. A geometric fit cannot prove clickability. Inspect skipped contrast pairs and text over media separately. Exit 0 means no REVIEW findings in the inspected scope, 1 means inspection needed and 2 indicates a usage or runtime error. STYLE alone does not change the exit status.
+
+If first-impression feedback is available, ask what the visitor understood, believed and wanted to do. Keep external feedback distinct from a self-review. Follow [quality.md](quality.md) for evidence limits.

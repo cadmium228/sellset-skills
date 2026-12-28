@@ -6,7 +6,7 @@
 - **Focus:** keep the indicator immediate, visible and clear of sticky chrome. Text fields can use a high-contrast inset ring for pointer, keyboard and programmatic focus (see Inputs in `components.md`). Check that moving to the first invalid field leaves both focus and error visible, even without a Tab key event.
 - **Keyboard:** native button/link behavior, logical tab order, appropriate composite-widget arrow keys, Escape and focus return. Modal focus containment only where modal behavior is intended.
 - **Target size:** aim for 44×44 CSS px touch controls. WCAG 2.2 AA 2.5.8 uses 24×24 with exceptions; assess spacing/inline exceptions contextually.
-- **Semantics:** correct document language, landmarks, descriptive title, meaningful headings, visible labels and accessible names. Do not hardcode one locale's copy in a different locale.
+- **Semantics:** correct document language, landmarks, descriptive title, meaningful headings, visible labels and accessible names. Prefer one clear primary H1 on a page. Avoid claiming an automatic SEO penalty from the heading count. Do not hardcode one locale's copy in a different locale.
 - **Alternatives:** meaningful image alt; empty alt for decoration; decorative SVGs hidden. Announce async status/error without repeatedly interrupting reading.
 - **System settings:** reduced motion, forced colors, increased contrast and reduced transparency where supported. Opaque glass fallback always. Do not simulate a pass for a preference the test environment cannot emulate.
 - **Scaling:** 200% text enlargement; reflow at 320 CSS px and, where available, 400% desktop zoom at a 1280 px viewport. No loss of essential controls/text. Two-dimensional tables/maps may need a labeled local scroll region.
@@ -26,7 +26,7 @@ Choose relevant steps within the user's verification limits. Record what was obs
 6. In a form, submit with `Enter`; on failure focus reaches the error summary or the first invalid field, and entered values remain.
 7. Open and close a dialog with the keyboard; check focus entry, containment, `Escape` and focus return.
 8. Zoom text to 200% and repeat steps 1–3: no control or message is clipped or covered.
-9. Set the viewport to 320 CSS px: no horizontal scroll, and every essential action is still reachable.
+9. At 320 CSS px keep essential actions reachable without horizontal page scrolling. A genuinely two-dimensional table may scroll in its own labeled region.
 10. Test with a real screen reader (VoiceOver/NVDA) and mark it separately; if unavailable, report NOT RUN, not PASS.
 
 - Focus appearance must be immediate: do not animate `outline` or delay it until after a transition.

@@ -1,10 +1,10 @@
 # Style Atelier · luxury editorial
 
-**First-screen example (10 · Craft-led):** Lumen, a lighting house. Give a single object room in a full-bleed photograph, with high-contrast serif type and fine rules. This is a fictional brief; mark any mockup as a demo in plain fine print.
+**First-screen example (Craft-led):** Lumen, a lighting house. Give a single object room in a full-bleed photograph, with high-contrast serif type and fine rules. This is a fictional brief; mark any mockup as a demo in plain fine print.
 
-Scarcity as the signal: a high-contrast serif, tiny widely tracked navigation, full-bleed photography, hairline rules and a great deal of air. Nothing is boxed, nothing is on sale, nothing raises its voice. The page sells by letting the object and the craft carry the price. Built from the luxury and fashion pages galleries file (Awwwards "Luxury" / "Fashion", Siteinspire "Fashion", Httpster "Photographic") and the JANET & JANET and Mùn cases in `../design-cases.md` §2. For a framework example of the Ink skin, see “SAINT — Vespers 01” under Resources in `../../SKILL.md` and the island wiring in `../recipes.md`.
+High-contrast serif, small legible navigation, full-bleed photography, hairline rules and generous space. The page sells by letting the object and the craft carry the price. Built from the luxury and fashion pages galleries file (Awwwards "Luxury" / "Fashion", Siteinspire "Fashion", Httpster "Photographic") and the JANET & JANET and Mùn cases in `../design-cases.md` §2. See `../recipes.md` for component patterns.
 
-Use for fashion, beauty, jewellery, watches, hotels, premium real estate, spirits, design objects, private clinics and cars. The visitor is product- to most-aware and brand-driven; discount language cheapens the object. Selling structure: `../landing-structure.md`; evidence: `../best-practices.md` §1 (Luxury / premium, Fashion / lookbook) and §3 (Luxury, Travel).
+Use for fashion, beauty, jewellery, watches, hotels, premium real estate, spirits, design objects, private clinics and cars. The visitor is product- to most-aware and brand-driven; discount language cheapens the object. See [page structure](../landing-structure.md) and [gallery observations](../best-practices.md) §1 (Luxury / premium, Fashion / lookbook) and [offer examples](../offer-types.md) (Luxury, Travel).
 
 ## When to pick it
 
@@ -28,13 +28,13 @@ Not for price-led local services (Pulse), feature-led SaaS (Frame), data-led B2B
 
 Rules: text is ink, `--ink-2` or the accent — never a tinted grey on a photo without a measured scrim. The warm ivory ground is allowed only when the brand's product and photography are warm, and it pairs with oxblood, champagne or black serif ink — never with terracotta (that pair is the AI default the skill bans). Ink is the skin for a brand whose photographs carry all the colour.
 
-## Typography (display + Onest)
+## Typography example (display + Onest)
 
 - **Display face** — a high-contrast serif. Cyrillic pages: **Playfair Display** 400–500, **Prata** 400, **Cormorant** 400–500, **Oranienbaum**. Latin-only: **Bodoni Moda** (variable optical size), **DM Serif Display**, **Italiana**, **Marcellus**, **Cinzel** (caps). Coverage: `../design-cases.md` §5.
 - **Hero H1:** `clamp(2.6rem, 1.5rem + 5vw, 7rem)` · 41.6 → 112 px, weight 400–500 (600+ only for a two-word line), leading 1.0–1.04, tracking -0.01em…0, sentence case. A short italic line may complete the lockup — italic is part of the serif voice here, used on a whole line, never as a one-word trick inside a sans headline.
 - **Section H2:** `clamp(1.9rem, 1.3rem + 2.4vw, 3.5rem)`, weight 400–500. **Pull-quote:** display 400 italic, `clamp(1.75rem, 1.2rem + 2.4vw, 3.5rem)`.
 - **Navigation and labels:** Onest 12–13 px, uppercase, letter-spacing .18–.22em — the one place wide tracking belongs. Labels never go under 11 px.
-- **Onest body:** 16–17 px / 400, leading 1.6–1.65, measure 58–62ch, `--ink-2`.
+- **Body (e.g. Onest):** 16–17 px / 400, leading 1.6–1.65, measure 58–62ch, `--ink-2`.
 - **Prices:** Onest 15–16 px with tabular numerals — quiet, never oversized, never struck through.
 
 ## Surfaces, rules, buttons
@@ -63,7 +63,7 @@ Rules: text is ink, `--ink-2` or the accent — never a tinted grey on a photo w
 8. **Newsletter (only when the brief asks for it):** one email field on a hairline underline.
 9. **Footer:** compact on the field — wordmark, anchors, contacts, legal links that exist, the plain demo note.
 
-## Motion
+## Optional motion
 
 - **Signature scene — slow reveals:** full-bleed images uncrop (scale 1.08 → 1 inside a clip, 900–1200 ms) once as they enter; the serif H1 fades up line by line (three lines, 90 ms stagger, 700 ms).
 - **Supporting:** navigation underline; a second photograph crossfades on hover; dialogs fade 300 ms.
@@ -75,15 +75,15 @@ Rules: text is ink, `--ink-2` or the accent — never a tinted grey on a photo w
 - **768:** H1 ≈ 62 px; mosaic 2 columns; the split stacks with the image first.
 - **390 / 320:** H1 40–44 px; the photograph is cropped to 4:5 with the H1 over its calmest region (re-measure the scrim); navigation collapses into a full-screen `<dialog>` with the same micro-caps links; captions wrap to two lines; tap targets ≥ 44 px (the hairline box already is).
 
-## Gates and waivers
+## Adapt to the material
 
-- `template_gate.py`: no expected findings — the italic rule flags the `font-serif` + `italic` class combination, not a serif display used as a system.
-- `slop_audit.py`: no expected findings. Measure the H1 over the real lightest frame; the audit skips text over images, so this pair is checked by hand with `<skill-dir>/scripts/contrast.py` on a sampled pixel.
-- **Default-plan check:** Atelier has no ticks — a poster hero, caption rows rather than label–value rows, an appointment split rather than a closing form band, a compact footer. Keep it that way; a label above a heading would spend the tick on "small grey labels".
+A lamp can lead with the shape of its light on a wall. A jeweller can open on the join between a setting and a stone. Match the crop to the detail that explains the price. Keep essential dimensions, terms and availability accessible even in a sparse composition.
+
+A scan alone cannot verify type over photography. Check the least favourable area behind each label, including alternate crops. The optional `<skill-dir>/scripts/contrast.py` compares flat colour pairs. Use a stable field when imagery varies too much.
 
 ## Anti-copy rules
 
-- No discount bars, countdowns, "% off" strikethroughs, star ratings, review carousels, "Hurry" — the research is unambiguous that these backfire for luxury (§3 Luxury).
+- No discount bars, countdowns, "% off" strikethroughs, star ratings, review carousels, "Hurry" — the [luxury examples](../offer-types.md) favour a quieter presentation.
 - No invented heritage, ambassadors or store network; no stock photography that could belong to any brand.
 - No cards, no rounded corners, no gradient text, no gold gradients or glow — champagne is a flat colour.
 - No blurry or low-resolution imagery; the object is the proof.
@@ -92,9 +92,11 @@ Rules: text is ink, `--ink-2` or the accent — never a tinted grey on a photo w
 
 - Luxury: a high-contrast Didone serif with wide-tracked caps, black / cream / gold or near-black with metallic lines, centred symmetry, no cards, hairline rules, full-bleed photography, slow easing, labels ≥ 11 px; avoid hairlines too thin to render and dark variants on reading-heavy pages (§1 #11).
 - Fashion / lookbook: edge-to-edge imagery with tiny utilitarian type; beauty over findability is the failure — keep prices and the CTA findable (§1 #22).
-- Luxury pages reviewed best open with a full-bleed hero, tell the craft story, show material close-ups, and end in an appointment or a boutique; low-pressure CTAs ("Discover", "Book an appointment") (§3 Luxury).
+- One editorial option is to open with a full-bleed hero, tell the craft story, show material close-ups, and end in an appointment or a boutique; low-pressure CTAs ("Discover", "Book an appointment") ([offer examples](../offer-types.md), Luxury).
 
 ## Tokens · Set J
+
+Use the [shared defaults and components](../tokens.md) with this set.
 
 ```css
 :root {
@@ -103,6 +105,9 @@ Rules: text is ink, `--ink-2` or the accent — never a tinted grey on a photo w
   --bg: #f4f1eb;  --ink: #141414;  --ink-2: #5c5751;  --hairline: #d8d2c8;
   --accent: #5e1b22;  --on-accent: #f4f1eb;
   --focus: #141414;  --danger: #8a1c1c;
+  --accent-hover: var(--accent);  --accent-text: var(--accent);
+  --action-bg: transparent;  --action-ink: var(--accent);  --action-border: var(--accent);
+  --ease-out: var(--ease);
 
   --font-display: "Playfair Display", "Onest", Georgia, serif;
   --font-sans: "Onest", "Onest Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -117,7 +122,7 @@ Rules: text is ink, `--ink-2` or the accent — never a tinted grey on a photo w
   --container: 84rem;  --gutter: clamp(1.25rem, 4vw, 4rem);  --grid-gap: clamp(1rem, 1.6vw, 1.5rem);
   --header-h: 4.25rem;
 
-  --radius: 0px;  --radius-control: 2px;
+  --radius: 0px;  --radius-control: 0px;
 
   --ease: cubic-bezier(.22, 1, .36, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);

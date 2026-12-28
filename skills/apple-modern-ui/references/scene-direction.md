@@ -8,7 +8,7 @@ Inspect the usable geometry and available textures from several angles. Check th
 
 For an open brief, try contrasting frames with the same asset and copy before polishing materials. Compare a view that explains the whole with one that makes the decisive detail unmistakable. Let the better frame lead. Sometimes a single shot covers both. Keep actual product proportions and avoid making a feature look larger through perspective unless the view is clearly a detail.
 
-When a side-by-side example would help choose a viewpoint or lighting setup, see [Camera and light](visual-examples.md#camera-and-light).
+For light and viewing angle, see [Camera and light](visual-examples.md#camera-and-light). For the trade-off between locating a control and seeing its surface on a phone, see [the lamp study](examples/lamp.jpg). These are static studies.
 
 | Viewer question | Useful framing | What stays stable |
 |---|---|---|

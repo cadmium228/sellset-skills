@@ -1,10 +1,10 @@
 # Style Terminal · developer, monospace
 
-**First-screen example (06 · Proof-led):** heron, a log tailer. Make the install command and Copy button the main action; keep the session readable without animation. This is a fictional brief; mark any mockup as a demo in plain fine print.
+**First-screen example (Proof-led).** A log tailer named heron. Use a short command and Copy button as the main interaction. Keep the session readable without animation. Label this fictional brief as a demo beside the command.
 
 A page that reads like a well-kept engineering document: monospace as the display voice, an exposed 1 px grid, keyboard hints, code as the hero image and a status line that tells the truth. Nothing glows. It has to be legible to an engineer in thirty seconds and must never mistake terminal theatre for documentation. Built from the developer-tool pages galleries file (Lapa Ninja "Dev Tools", Httpster "Grid" / "Dark") and the cases in `../design-cases.md` §2 (LocalCan, Rerun, Deck), and from Evil Martians' study of 100 dev-tool landing pages.
 
-Use for developer tools, APIs, SDKs, CLIs, hosting and infrastructure, open-source projects, data pipelines and AI tools aimed at engineers. The visitor is an engineer: solution- to product-aware, sceptical of marketing, looking for the quickest honest evaluation. Selling structure: `../landing-structure.md`; evidence: `../best-practices.md` §1 (Terminal / monospace) and §3 (Developer tool).
+Use for developer tools, APIs, SDKs, CLIs, hosting and infrastructure, open-source projects, data pipelines and AI tools aimed at engineers. The visitor is an engineer: solution- to product-aware, sceptical of marketing, looking for the quickest honest evaluation. See [page structure](../landing-structure.md) and [gallery observations](../best-practices.md) §1 (Terminal / monospace) and [offer examples](../offer-types.md) (Developer tool).
 
 ## When to pick it
 
@@ -31,15 +31,15 @@ Not when the product is a visual app with no code surface (Frame), or the buyer 
 | `--err` | `#ff7b72` (7.56 on bg) | `#b3170f` | errors, flags |
 | `--focus` | `#ffb224` | `#0f1b2d` | 2 px focus ring |
 
-**Waiver on record:** "black + acid green as a tech default" is a listed reflex. Carbon uses amber — the amber-CRT lineage — and green only for status. Write the brand fact in `DESIGN.md` §2 (the CLI's own theme is dark; the docs are dark); if the project has no dark identity, ship Blueprint. Never add glow, scanlines or CRT flicker to make it "look like a terminal".
+**Choose the surface from the product.** Carbon uses an amber accent and reserves green for status. Blueprint can echo light documentation. Keep status text visible, including when colour is unavailable. Skip decorative glow and CRT flicker.
 
-## Typography (mono display + Onest)
+## Typography example (mono display + Onest)
 
-- **Display face** — a mono with real coverage: **JetBrains Mono** 500–600 (variable 100–800), **IBM Plex Mono** (static), **Source Code Pro** (variable 200–900), **Martian Mono** (wide; display only), **Fira Code**. Latin-only monos (Space Mono, Red Hat Mono, Azeret Mono, Chivo Mono, Spline Sans Mono, Reddit Mono) must not serve a Cyrillic page; Geist Mono is a banned default. Coverage: `../design-cases.md` §5.
+- **Display face** — a mono with real coverage: **JetBrains Mono** 500–600 (variable 100–800), **IBM Plex Mono** (static), **Source Code Pro** (variable 200–900), **Martian Mono** (wide; display only), **Fira Code**. Latin-only monos (Space Mono, Red Hat Mono, Azeret Mono, Chivo Mono, Spline Sans Mono, Reddit Mono) must not serve a Cyrillic page; check the actual glyphs before choosing a face. Coverage: `../design-cases.md` §5.
 - **Hero H1:** mono 500–600, `clamp(2rem, 1.3rem + 3.4vw, 4.25rem)` · 32 → 68 px, leading 1.08, tracking -0.02em. Mono is wide (≈ 0.6 em per character): at 68 px a 1180 px column holds about 28 characters, so the H1 is 8–14 words over at most three lines ("One binary. Every log line, tailed live.").
 - **Section H2:** mono 500 `clamp(1.4rem, 1.2rem + 1.2vw, 2.25rem)` with a comment-style marker: `// quickstart` or `## quickstart` as a real heading with a functional prefix — the prefix is the style's index, not decoration, when it mirrors the docs' own anchors.
 - **Code:** mono 14–15 px, `white-space: pre`, a horizontally scrollable region with `tabindex="0"` and an accessible name; four syntax roles at most: keyword `--accent`, type/function `--sky`, string `--ok`, comment `--ink-2`, punctuation `--ink` — all measured above.
-- **Onest body/UI:** prose 16–17 px / 400, leading 1.55–1.6, in short paragraphs (≤ 60ch) — the human explanation next to the machine text. Buttons and navigation are Onest 500; `<kbd>` is mono 12–13 px.
+- **Body/UI (e.g. Onest):** prose 16–17 px / 400, leading 1.55–1.6, in short paragraphs (≤ 60ch) — the human explanation next to the machine text. Buttons and navigation are Onest 500; `<kbd>` is mono 12–13 px.
 
 ## Surfaces, radii, buttons
 
@@ -52,7 +52,7 @@ Not when the product is a visual app with no code surface (Frame), or the buyer 
 
 - **Exposed grid:** sections are divided by full-bleed 1 px hairlines; the container has vertical hairlines at both edges; a sticky step list on the left is divided by a hairline. The page looks like ruled engineering paper.
 - **Code window:** `--surface`, hairline border, radius 8, a 36 px title bar with a real tab label ("quickstart.sh") — never traffic-light dots on content that is not a window.
-- **Buttons:** primary `--accent` fill with the `--on-accent` label (amber with carbon text, 10.57), radius 6, Onest 600, 44–48 px; hover brightness .92; press `translateY(1px)`. Secondary: transparent, 1 px hairline, ink label. Text link: accent with a 1 px underline.
+- **Buttons:** primary `--accent` fill with the `--on-accent` label (amber with carbon text, 10.57), radius 6, Onest 600, 44–48 px; hover uses the selected theme’s accent hover colour; press `translateY(1px)`. Secondary: transparent, 1 px hairline, ink label. Text link: accent with a 1 px underline.
 - **Copy control:** an install command sits in a code line with a "Copy" button that really copies and announces "Copied" (`aria-live="polite"`).
 - **Status row:** plain mono facts that link somewhere real — version, licence, API reference, build status. A star count only if it is fetched live or current; otherwise omit it.
 - No cards. A "panel" is a bordered region on the grid. No shadows.
@@ -60,16 +60,16 @@ Not when the product is a visual app with no code surface (Frame), or the buyer 
 ## Page structure (example: a log tailer called heron)
 
 1. **Header:** `$ heron` wordmark in mono 600; anchors: Docs, Examples, Pricing, GitHub (a real link); primary "Get started" (44 px). Hairline under.
-2. **Hero — the install line is the CTA:** H1 (mono), one Onest sentence, then the command row: `curl -fsSL get.heron.dev | sh` in a code line with its Copy button as the primary action, and "Read the docs" as the secondary. The H1 may be centred when the code window is centred under it on the same axis and nothing sits above the H1. Under the row: one mono status line (`v2.4.1 · MIT · no telemetry` — only if true). H1 + one sentence + the copy control fit 1440×900 and 390×844.
+2. **Hero.** Set a concise mono H1 and a sentence explaining the result above a selectable command. Use a labelled illustrative invocation such as `heron --help` for the fictional brief. For a real tool, use a documented command for the relevant platform. Include a Copy button, an existing documentation link and a status line with verified version and licence when available. Keep the explanation close to the command on small screens.
 3. **Output window:** a real terminal transcript of the command running — static by default.
-4. **Quickstart:** sticky step list (`01 install`, `02 point it at a file`, `03 filter`) beside three code blocks with comments and the real expected output. The numbers are the actual order of operations.
+4. **Quickstart:** sticky step list (`1 install`, `2 point it at a file`, `3 filter`) beside three code blocks with comments and the real expected output. The numbers are the actual order of operations.
 5. **Surface as content:** a ledger table of commands and flags — `--follow  Replay the tail on change` — the product's own interface as the feature list.
 6. **Live session:** the transcript types itself (see Motion) with "Pause" and "Replay" controls.
 7. **Benchmarks:** a real SVG bar chart with its methodology caption and a link to the script. Omit the block if there is no benchmark.
 8. **Quotes:** two or three named engineers with a link to the post or issue.
 9. **Pricing / licence:** a ledger table (free core, paid hosted tier); "Open source, MIT" with the licence link. FAQ split, then a closing command row and a footer with real links (Docs, GitHub, API, Discord) and the plain demo note in a demo.
 
-## Motion
+## Optional motion
 
 - **Signature scene — the typed session:** a real session types itself character by character (18–28 ms per character, a pause at each line end); static full transcript by default; typing only with JS and `prefers-reduced-motion: no-preference`; "Pause" / "Replay" are labelled controls; the animated layer is `aria-hidden` and the real text stays in the `<pre>`.
 - **Supporting:** header state; the copy button's "Copied" state; table-row hover band; `<details>` for FAQ; a cursor blink in code (animation, removed under reduced motion).
@@ -81,11 +81,11 @@ Not when the product is a visual app with no code surface (Frame), or the buyer 
 - **768:** step list becomes a horizontal row of anchors; code windows full-width; tables scroll in a named focusable region.
 - **390 / 320:** H1 32 px; code 13–14 px with horizontal scroll inside the window (never page scroll); the command row wraps with the Copy button on its own line at 44 px; tap targets ≥ 44 px.
 
-## Gates and waivers
+## Adapt to the material
 
-- `template_gate.py`: no expected findings. The cliché rule will flag copy such as "seamless" or "next-gen" in code comments too — write real comments.
-- `slop_audit.py`: a grid drawn with `repeating-linear-gradient` is a non-blocking pattern note. Display (mono) differs from body (Onest), so the pairing check passes.
-- **Default-plan check:** Terminal spends its one tick on **label–value rows** (the flag and pricing tables). Its hero is the install line, not a split; labels carry data (version, flag, unit), never section names; the footer is a link row on the field, not a dark slab under a wordmark.
+Prefer a command that demonstrates the result the visitor needs. For a log tool, show one relevant line before and after filtering. For a client library, pair a documented call with its real response shape. Use safe public examples and a static transcript that can be selected and read immediately.
+
+Keep the copied command free of prompts, decorative symbols and sample output. Report success only after a successful copy. Provide a manual selection fallback. If `template_gate.py` reports a phrase inside a code sample, verify the context before editing a correct API example.
 
 ## Anti-copy rules
 
@@ -97,11 +97,13 @@ Not when the product is a visual app with no code surface (Frame), or the buyer 
 
 ## Research notes
 
-- Developer-tool pages that reviewed best open with code or UI, show a trust strip, lead features by problem, give a quickstart, curate quotes, link to pricing and end with one final CTA; proof is stars/downloads, named-engineer quotes and benchmarks; the primary CTA is product-specific ("Start building") beside Docs and GitHub (§3 Developer tool; Evil Martians 2025).
-- Monospace body text is a legibility risk — prose stays Onest (§1 #18).
+- Developer-tool examples often lead with code or UI, link to docs, and offer a quickstart. Use real project activity or a reproducible benchmark where helpful ([offer examples](../offer-types.md), Developer tool; Evil Martians 2025).
+- Monospace body text is a legibility risk — keep a legible text face for prose (§1 #18).
 - Dark tech is now the average look of AI sites (§1 "The measured AI SaaS look"): Terminal earns its dark page with real code, not with atmosphere.
 
 ## Tokens · Set G
+
+Use the [shared defaults and components](../tokens.md) with this set.
 
 ```css
 :root {
@@ -111,6 +113,9 @@ Not when the product is a visual app with no code surface (Frame), or the buyer 
   --ink: #d9e0e6;  --ink-2: #98a3ad;  --hairline: rgb(255 255 255 / .10);
   --accent: #ffb224;  --on-accent: #0d1014;  --sky: #8ec5ff;  --ok: #4fd18b;  --err: #ff7b72;
   --focus: #ffb224;
+  --bg-2: var(--surface-2);  --accent-text: var(--accent);
+  --accent-hover: #efa521;  /* Blueprint: change to #153cab */
+  --danger: var(--err);  --success: var(--ok);
 
   --font-display: "JetBrains Mono", "Cascadia Mono", ui-monospace, "SF Mono", Consolas, monospace;
   --font-sans: "Onest", "Onest Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -136,7 +141,7 @@ Not when the product is a visual app with no code surface (Frame), or the buyer 
 /* Blueprint skin: swap the colour block
 --bg: #f6f8fb;  --surface: #ffffff;  --surface-2: #eef2f7;
 --ink: #0f1b2d;  --ink-2: #52627a;  --hairline: #d9e1ec;
---accent: #1a47c9;  --on-accent: #ffffff;  --sky: #0b5fa8;  --ok: #1a7a3c;  --err: #b3170f;
+--accent: #1a47c9;  --accent-hover: #153cab;  --on-accent: #ffffff;  --sky: #0b5fa8;  --ok: #1a7a3c;  --err: #b3170f;
 --focus: #0f1b2d;
 */
 ```

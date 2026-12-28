@@ -1,10 +1,12 @@
-# Visual language · shared floor
+# Visual language
 
-This file is the common visual floor for all landing-master styles: palette rules, display + Onest typography, surfaces, buttons, cards, media treatment, icons and motion tokens — with measured values. Style-specific recipes live in `references/styles/` — one spec per style (Pulse, Vitrine, Stage, Frame, Terminal, Ledger, Orbit, Contour, Folio, Broadsheet, Atelier, Raw, Arcade, Arbor). The first three are summarised here; the other eleven carry everything in their spec, including their tokens. Adapt the values to the brand and re-measure.
+Use these palettes, type scales and interaction recipes as starting points. The brand and real product come first. Preserve the intent of the chosen direction across screen sizes and measure contrast after changing any colors. See [the main instructions](../SKILL.md) for priority and scope.
 
 ## 1. Palette sets
 
-Four measured sets are included. Sets A–C are single-theme light pages (dark media hero or dark cards); Set D is a dark-canvas page with white sheets. Do not add a theme switch unless the brand already ships one. Set A (reference blue) is the default for Pulse; Set B (chalk & jade) is a verified cool clinical swap illustrated by the Warm Nose example; Set C (lime contour) is the default for Contour; Set D (vitrine) is the default for Vitrine. Sets E–O (Ledger, Frame, Terminal, Raw, Arcade, Atelier, Stage, Arbor, Folio, Orbit, Broadsheet) are measured inside their own specs under "Palette"; derive from the subject and never ship any set as a new kit.
+Use A or B as Pulse examples, C for Contour and D for Vitrine. For other directions see the palette in the selected style specification. Draw colours from the subject and preserve the contrast relationships. Each contrast value here belongs to the stated pair.
+
+Keep the current surface and its text, controls, focus and status colours together. [tokens.md](tokens.md) defines the shared roles. For example, [Stage](styles/stage.md) starts with dark text on paper. Its blue `[data-surface="poster"]` uses light text and an acid-yellow action with a dark label. Keep paper sections outside that scope so their normal roles apply.
 
 ### Set A — Reference blue (commercial · energetic · automotive/local service)
 
@@ -17,9 +19,9 @@ Four measured sets are included. Sets A–C are single-theme light pages (dark m
 | `--ink` | `#333333` | primary text | 12.00 on `#f9f9f9`, 12.63 on `#fff` |
 | `--ink-strong` | `#000000` | display headings (optional) | — |
 | `--ink-2` | `#707070` | secondary text, labels | 4.70 on `#f9f9f9`, 4.95 on `#fff` |
-| `--ink-3` | `#bebebe` | disabled, footer fine print | large/decorative only |
+| `--ink-3` | `#bebebe` | disabled or decorative only | use `--ink-2` for fine print |
 | `--hairline` | `#f3f3f3` | dividers | decorative |
-| `--field-border` | `#707070` | input/select boundary | 4.70 on `#fff` (≥ 3:1) |
+| `--field-border` | `#707070` | input/select boundary | 4.95 on `#fff`, 4.70 on `#f9f9f9` |
 | `--accent` | `#0564c6` | primary fill, links, heading phrase | white on fill 5.76 |
 | `--accent-hover` | `#1e74cd` | hover fill | white 4.74 |
 | `--accent-pressed` | `#0b5aae` | pressed fill | white 6.80 |
@@ -79,35 +81,37 @@ Four measured sets are included. Sets A–C are single-theme light pages (dark m
 | `--danger-on-dark` | `#ffb4ab` | errors on the dark card | 9.14 |
 | `--success-on-dark` | `#adf28c` | success on the dark card | 11.72 |
 
-Rules for Set C: ink on lime, **never white on lime**; muted text on the lime field only via `--ink-2-lime`; `--lime-2` cards on `--lime` are a decorative tone difference (all text is ink); lime text only on ink/deep. Geometry, radii and motion for this style: `styles/contour.md`.
+Use a dark capsule on light backgrounds and on `[data-surface="lime"]`. Keep text dark over lime and use `--ink-2-lime` for secondary text. The difference between `--lime-2` and `--lime` is decorative. On `[data-surface="dark"]`, use light text with a lime capsule and a dark label. See [Contour](styles/contour.md) for geometry and motion.
 
 ### Set D — Vitrine (dark canvas + white sheets · product showcase)
 
 | Token | Value | Role | Measured contrast |
 |---|---|---|---|
-| `--bg` | `#1b1b1b` | page canvas (dark), text on white, outline buttons | on white 17.22; white on it 17.22 |
+| `--canvas` | `#1b1b1b` | constant page canvas and dark lettering on white sheets | white on it 17.22 |
+| `--bg` | `var(--canvas)` or `var(--sheet)` | current background | — |
+| `--ink` | `#ffffff` on canvas, `#1b1b1b` on sheets | primary text | 17.22 in both scopes |
 | `--sheet` | `#ffffff` | white sheets / cards on dark | — |
 | `--sheet-2` | `#f5f5f5` | soft panel, striped stage | ink on it 15.80, muted 6.23 |
 | `--card-dark` | `#242424` | text cards on the dark canvas | white 15.52, `#b5b5b5` 7.57 |
 | `--on-dark` | `#ffffff` | headings on dark | 17.22 |
 | `--on-dark-2` | `#b5b5b5` | body text on dark | 8.40 on `#1b1b1b` |
 | `--on-dark-3` | `#9d9d9d` | fine print on dark | 6.35 on `#1b1b1b` |
-| `--ink-2` | `#5b5b5b` | muted text on white | 6.79 on white, 6.23 on `#f5f5f5` |
+| `--ink-2` | `#b5b5b5` on canvas, `#5b5b5b` on sheets | secondary text | 8.40 on canvas, 6.79 on white, 6.23 on `#f5f5f5` |
 | `--ink-3` | `#8a8a8a` | disabled only | — |
 | `--hairline` | `#e6e6e6` | dividers on white, stage stripes | decorative |
 | `--line-dark` | `rgb(255 255 255 / .16)` | dividers on dark cards / accordion | decorative |
-| `--accent` | `#ff8562` | coral: focus ring on dark, small labels, icon fills, hover shapes | on `#1b1b1b` 7.20, on `#242424` 6.49; ink on coral 7.20 |
+| `--accent` on canvas | `#ff8562` | coral fills with dark labels, focus rings on dark | on `#1b1b1b` 7.20, on `#242424` 6.49 |
 | `--accent-strong` | `#f95d51` | coral pressed / emphasis | on `#1b1b1b` 5.51 |
-| `--green` | `#62c584` | positive status (delivery window, in stock) | on `#1b1b1b` 8.07 |
+| `--green` | `#62c584` | positive status on dark only | on `#1b1b1b` 8.07 |
 | `--focus` | `#1b1b1b` on sheets / `#ff8562` on dark | focus ring | 17.22 / 7.20 |
 | `--danger` | `#b3261e` on white / `#ffb4ab` on dark | errors | 6.54 / 10.14 |
 | `--watermark` | `#e0e0e0` | outlined footer wordmark (decorative) | — |
 
-Rules for Set D: **coral never carries text on white** (`#ff8562` on white 2.39 — fail); coral works on `#1b1b1b`/`#242424`, as a shape/icon fill, or with ink text on a coral chip. One token family, two scopes: `:root { --focus: #ff8562; }` for the dark canvas and `.sheet { --focus: #1b1b1b; }` inside white sheets (inherited by `:focus-visible`). Geometry, sheets and the cutout recipe: `styles/vitrine.md`.
+Keep the canvas dark. For a white product sheet or light dialog, apply `[data-surface="sheet"]` to its own container and use a dark outline button with dark text and focus. The coral has only 2.39:1 against white, unsuitable for text, focus or essential icons there. Set text and background when entering a new scope so an inherited computed colour cannot carry across from the previous surface. See [Vitrine](styles/vitrine.md) for the composition.
 
 ### Swapping the accent
 
-Move the whole family together: `--accent`, `--accent-hover`, `--accent-pressed`, `--accent-text`, `--focus`, `--accent-tint`. Hover and pressed get **darker**; the text token is measured on every field it appears on. White on the fill must pass 4.5:1. Never pick an accent from a screenshot without running `<skill-dir>/scripts/contrast.py`.
+Pair the fill with its label in every state, including hover and press. A lighter hover may need a darker label. Review links, tinted backgrounds, focus and controls on each surface. Aim for 4.5:1 for ordinary labels and 3:1 for meaningful control boundaries. For solid colour checks see [quality.md](quality.md).
 
 ### Dark media overlay
 
@@ -124,13 +128,27 @@ The hero scrim uses the brand's deep tone, not neutral black: e.g. `rgb(11 47 92
 
 Measure the result: the lightest pixel under white text must be no lighter than `#767676` (white text) or `#555` (80 % white). Check the poster and the brightest video frame, desktop and mobile crops.
 
-## 2. Typography: Onest body + one display face
+## 2. Typography and hierarchy
 
-**Body and UI are always Onest** (variable, weights 100–900, `font-display: swap`, `font-synthesis: none`): body copy, navigation, controls, forms, labels, captions, tables. **Display is one second face** chosen for the subject and recorded in `DESIGN.md` §3: H1, H2, giant lines, price, review score and/or wordmark. Load it self-hosted with its licence, verify coverage for every script in the content, and expose it as `--font-display`. Never let headings and body share one default-weight sans; never choose Inter, Roboto, Space Grotesk, Instrument Serif, Geist, Poppins, Montserrat or Open Sans as the default. Serif italic accent words inside sans headlines are banned. A one-family Onest page is allowed only as a documented exception (brand owns only Onest) and then scale/weight/case/wordmark must be extreme.
+Preserve the project’s approved type system. For a new direction, match the face to the writing, the space and the reading task. Try the longest title, the widest price with its unit and the full primary action together. Choose one family when scale, weight, spacing and alignment can express the hierarchy. For a second voice, consult [design-cases.md](design-cases.md) §5. The bundled Onest variable is a fallback for body and UI when no suitable face is available. Keep its licence with the font if used.
 
-Curated display directions are tabulated with verified Latin/Cyrillic coverage in `design-cases.md` §5; check a face with `<skill-dir>/scripts/font_coverage.py` before committing (Bricolage Grotesque has no Cyrillic; Geist Mono is a banned default). Two families maximum: display + Onest.
+Declare the real weight range and styles of each local file. Use `font-display: swap` for readable text while loading, and supply the actual italic or bold cut where needed. Choose a fallback stack with similar proportions. Check text coverage by role with [quality.md](quality.md). Glyph coverage cannot establish the rendered face, line breaks, shaping or weight.
 
-Numbers in prices and specs: `font-variant-numeric: tabular-nums` where the face supports it.
+### Cyrillic typography in use
+
+| Symptom | How to resolve it |
+|---|---|
+| The Latin logo looks distinctive but the Russian headline looks generic, or only «Ё», «№» or «₽» changes weight | Inspect the file used for that role, its CSS `unicode-range` and the loaded weights. Include the appropriate subset or choose a companion face covering the full phrase. Preserve the approved wordmark. |
+| The dots of «Ё» or the breve on «Й» are clipped, or «Д», «Ц», «Щ» collide with the line below | Give the line box more leading and remove fixed heights or tight masks. Check the final line of an animated title too. Keep the letters intact. |
+| «ШИРОКАЯ» or «ЖИВОПИСЬ» looks crowded in a display cut | Start with the face’s native spacing. Ease tight negative tracking and adjust measure or weight before reducing size. A short Latin sample can underestimate the width of a Russian title. |
+| «от 4 500 ₽» splits at the currency sign or a button overflows | Join only the amount and currency (`4&nbsp;500&nbsp;₽`). Allow the rest of the line to wrap. Use a minimum height for the control and let the label grow at 200% text size. |
+| A short English button fits but «Договориться о выезде» is cut off | Keep real text in normal flow. Reflow adjacent controls and allow another line. Avoid forced desktop line breaks, ellipses on essential actions and cropped label animations. |
+
+Use the actual document language for hyphenation and local forms. For other Cyrillic languages, include their own characters in the sample, such as «І», «Ї», «Є» and «Ґ» for Ukrainian. For aligned prices and specifications try `font-variant-numeric: tabular-nums` if supported.
+
+### Example scale
+
+Start with these values, then fit real copy at each breakpoint. Tune the line height and tracking for the chosen face and script.
 
 | Role | Size (390 → 1440) | Weight | Leading | Tracking |
 |---|---|---|---|---|
@@ -138,20 +156,20 @@ Numbers in prices and specs: `font-variant-numeric: tabular-nums` where the face
 | Display H2 | `clamp(1.75rem, 1.25rem + 2.2vw, 2.75rem)` · 28 → 44 | 400–600 | 1.05–1.1 | -0.015…-0.025em |
 | Card title H3 | `clamp(1.075rem, 1rem + 0.35vw, 1.25rem)` · 17 → 20 | 600 | 1.25 | -0.01em |
 | Lead | `clamp(1.0625rem, 1rem + 0.4vw, 1.25rem)` · 17 → 20 | 400 | 1.45 | -0.005em |
-| Body (Onest) | `1.0625rem` · 17 | 400 | 1.55 | 0 |
-| Small / UI (Onest) | `0.9375rem` · 15 | 400/500 | 1.45 | 0 |
-| Caption (Onest) | `0.8125rem` · 13 | 400 | 1.4 | +0.005em |
+| Body | `1.0625rem` · 17 | 400 | 1.55 | 0 |
+| Small / UI | `0.9375rem` · 15 | 400/500 | 1.45 | 0 |
+| Caption | `0.8125rem` · 13 | 400 | 1.4 | +0.005em |
 | Functional micro-label (form labels, spec labels, table heads) | `0.6875rem` · 11–12 | 500–600 | 1.2 | +0.08em, uppercase |
 
 - Body 17 px, measure `65ch` max; hero sub 35–45ch.
-- **Three style pairs (example faces in parentheses):**
-  - Pulse — serif or expressive display for H1/H2/price/review score, Onest body/UI (example: **Literata** 500–600; alternatives: Lora, PT Serif, Unbounded). An accent phrase on 1–3 key headings at most, sentence case by default.
-  - Contour — high-contrast serif or wide display for H1/H2/giant lines, Onest body/UI (example: **Cormorant Garamond** 500–600; alternatives: Playfair Display, Unbounded). Giant statement lines `clamp(2.75rem, 0.6rem + 8.4vw, 9rem)`; ink only, no accent phrase; functional micro-labels only.
-  - Vitrine — fashion serif or display for wordmark/title/price/FAQ headings, Onest body/UI (example: **Playfair Display** 500–800; alternatives: Cormorant Garamond, Literata). Weight-800 wordmark wall `clamp(3.4rem, 0.5rem + 19.5vw, 18rem)`, price 48–72 px, uppercase 15–17 px Onest nav/button labels. Ink on white, no accent phrase.
-- After switching a display face, re-tune optical size, tracking, leading and line breaks; serif x-heights vary, so test 320, 390, 768 and 1440 before freezing the scale.
+- **Examples by style**
+  - Pulse can use a single sans with bold service names and aligned prices, or Literata 500–600 for a more personal heading. Keep the terms in an easy-to-read face.
+  - Contour can pair a high-contrast serif such as Cormorant Garamond 500–600 with a quiet sans for captions. Let the project name set the width of statement lines. A starting scale is `clamp(2.75rem, 0.6rem + 8.4vw, 9rem)`.
+  - Vitrine can use Playfair Display for a large wordmark and a compact sans for the price, navigation and button labels. Scale the wordmark behind the object to its actual letter count. Keep the product name readable elsewhere if that treatment obscures it.
+- Retune tracking, line height and breaks after a font change. Pay particular attention to real labels and long words around layout transitions.
 - **Highlighted phrase** in H1/H2 (Pulse): wrap in `<span class="accent">` → `color: var(--accent-text)`. One phrase, 2–4 words, only on 1–3 key headings per page — colouring a word in every heading is a template tell. Contour and Vitrine do not use accent phrases.
-- **No all-caps headings.** Sentence case for H1–H3; uppercase is reserved for the wordmark concept, short functional labels and button labels where the style defines them (Vitrine). Never serif italic on one word.
-- **Eyebrows are banned by default.** No bracketed labels ("[ SERVICES ]", "[ REVIEWS ]", "[ ABOUT ]"), no tracked-out category labels above headings, no tiny descriptor under the wordmark ("veterinary clinic"), no pill/badge above the H1, no "concept · 2026", no leading-zero numbering. The H1/H2 does the work; if a category word is needed, write it into the heading or sub-line. See `anti-template.md` §2.
+- Use sentence case for sustained reading. Uppercase display type can suit a short poster headline, as in Raw or Stage. Check readability in the actual script.
+- Omit a badge or eyebrow that repeats the headline. Keep a meaningful label, date or location if it helps the visitor decide.
 - **Localized details:** use the document language's punctuation and currency format (for example `$1,220` in en-US or `1 220 ₽` in ru-RU with a non-breaking space), ranges with an en dash (`10:00–21:00`), digits for numbers, no exclamation marks. Use `&nbsp;` only for short pairs (number + unit), never the whole headline.
 - Avoid: gradient text, weight change on hover, all-caps paragraphs, decorative 01/02/03, filler eyebrows, tracked-out category labels above every section.
 
@@ -179,14 +197,14 @@ Buttons are a designed family, not a kit default. Each decision region gets a hi
 
 | Variant | Fill / text | Use |
 |---|---|---|
-| Primary | `--accent` / `#fff`; hover `--accent-hover`; pressed `--accent-pressed` | the one dominant action per region |
+| Primary | `--accent` / `--on-accent` with scoped hover and press states, or the style's outline treatment | the dominant action per region |
 | Secondary | tinted `--accent-tint` / `--accent-text`, or ink outline on light | adjacent action, card actions where a full button fits |
 | Ghost on media | transparent + 1 px `rgb(255 255 255 / .45)` border, white text; hover white 12 % fill | secondary action over hero |
 | Text action | `--accent-text` / ink label, underline draws in on hover, small 16 px arrow only when it signals navigation (e.g. card action → form) | inline paths, cards, "All services" only if it leads somewhere |
 | Media toggle | labelled text button ("Pause" / "Play") with a custom two-bar/play mark on a solid or scrimmed surface | hero video control |
-| Destructive | `--danger` fill / white, explicit wording | rare; only real destructive actions |
+| Destructive | measured danger fill and contrasting label, explicit wording | rare, only real destructive actions |
 
-- Height 48–56 px for hero/form CTAs; 44 px minimum everywhere. Padding `0.75rem 1.5rem`; labels 15–16 px, 500–600, sentence case (short uppercase labels are allowed only where the style defines them, e.g. Vitrine). Labels are **verb + object** — "Book an appointment", "Buy Volna One", "Get an estimate"; never "Submit", "Learn more", "View details", "Send request" as the default.
+- Height 48–56 px for hero/form CTAs; aim for at least 44 px on touch controls. Padding `0.75rem 1.5rem`; labels 15–16 px, 500–600, sentence case (short uppercase labels are allowed only where the style defines them, e.g. Vitrine). Labels are **verb + object** — "Book an appointment", "Buy headphones", "Get an estimate"; never "Submit", "Learn more", "View details", "Send request" as the default.
 - **Arrows:** only where direction explains the action (a card CTA that scrolls to the form, "Back to top", an external link). No `→` on every button, no arrow-in-circle on every card; the primary submit/buy button needs no arrow.
 - **Radius belongs to the style:** Pulse 8–10 px crisp; Contour 999 px capsule (the capsule echoes the header capsule — it is a system, not a default pill); Vitrine 4 px crisp outline. Pills on everything (buttons, inputs, cards, chips) are banned.
 - **Hover and press are authored**, not just a colour swap: fill sweep, label roll (two stacked labels sliding), underline draw, invert-to-ink, 1 px offset, arrow nudge. 120–200 ms; press `translateY(1px)` or `scale(.98)`. Never animate focus; never `transition: all`.
@@ -212,7 +230,7 @@ Buttons are a designed family, not a kit default. Each decision region gets a hi
 └────────────────────────────┘
 ```
 
-- **Cards are a component, not a layout.** Use them only for clickable or independent units (a SKU, a plan, an article, a result). Default services, promos and benefits to ledger rows, hairline tables or editorial splits; **never** a row of three identical icon-top cards. **At most one card group per page** — a second grid of equal boxes makes the page read as a template.
+- **Cards.** Give each independent item, such as a SKU, plan or article, a clear boundary when that helps selection. For comparable services or prices, try aligned rows. If another grid repeats the same drawing without helping the reader compare or choose, use a direct explanation, photo or table instead.
 - White card, radius 24, padding 24–28; no border at rest; no colored left/top stripe; no nested card. Hover only if the whole card is a link (not needed when the action is separate).
 - **Vary by hierarchy when cards are real:** a flagship offer can be wide with a full-bleed photo; supporting items can be compact rows or a 2-up. Equal cards only for genuinely equal items, and then give them a style-specific anatomy (photo + spec rows + text action), not icon-circle + bold title + two lines. Every card in a row aligns title, divider, specs and action.
 - Icon chip (optional): 44–48 px rounded square `--accent-tint` with a custom 22 px inline SVG in `--accent-text`; only where the icon adds recognition, not on every card.
@@ -227,9 +245,9 @@ Buttons are a designed family, not a kit default. Each decision region gets a hi
 - **Cutouts / 3D illustrations** (product/service objects): place on a soft accent-tinted ellipse, as the reference does with blue ellipses for auto parts. If you have photos, use photos.
 - **Reviewer portraits:** real reviews use the reviewer's photo only with permission. In a demo, invented reviews carry a plain-text demo note and either a licensed stock portrait (consistent crop, alt, labelled as demo) or **no avatar**; never initials circles (OK, JD, MB), silhouettes or emoji. A typographic quote with name/date/source is a complete design.
 - **Do not** recolor photos to the brand, add arbitrary duotone overlays or stickers, or stretch images. A subtle consistent contrast is fine.
-- **Hero video:** see `references/media-stock.md` → Video. Poster is the LCP; video loads only when autoplay is allowed; the control is a labelled text toggle, not a floating round play icon.
-- **Signature asset (mandatory):** every page has one ownable visual: a real product cutout/object study, framed real UI, route map, custom illustration/diagram, rendered scene, or a typographic wall cropped by the hero. It must be built from the subject (own render, real screenshot, licensed photo series, inline SVG/canvas) and be recognisable at 200 px thumbnail. Describe it in `DESIGN.md` §6; if it cannot be made, say what is missing and resolve it before release.
-- **Credits:** record every asset in `assets/credits.md`; never print stock/font credits in the visible footer.
+- **Hero video.** Provide a poster, labelled playback toggle and reduced-motion fallback. See [media-stock.md](media-stock.md). Identify the actual largest visible content before making performance claims.
+- **Distinctive detail.** Use the strongest material available, such as a real cutout, a product result, a route, an excerpt or a field drawing. For a concise text-led offer, content can carry the whole visual idea.
+- **Credits.** Record sources and licences in `assets/credits.md` and include public attribution where required by the licence.
 
 ## 7. Iconography
 
@@ -247,46 +265,37 @@ Buttons are a designed family, not a kit default. Each decision region gets a hi
 --dur-press: 120ms; --dur-hover: 180ms; --dur-ui: 240ms; --dur-reveal: 700ms;
 ```
 
-Principle: motion explains change and creates one memorable scroll scene, not wallpaper. Fade-up on every section, pulsing dots, floating cards and hover wobble on everything are AI defaults. Choreograph one signature scene per style, keep supporting motion quiet, and make every effect survive reduced motion and no-JS.
+Use motion to explain a change or reveal a useful detail. Preserve approved effects and keep the subject and action available under reduced motion and without JavaScript. A static composition can be complete.
 
-- **Stack:** Motion (`motion/react`) for entrances, dialogs, hover/press and layout transitions; GSAP + ScrollTrigger for scrubbed timelines and pinned scenes; Lenis for inertia smooth scroll; SplitType for line/word splitting. Import client-side only, clean up on unmount, code-split heavy scenes. Native scroll-snap for rails; native `<details>` for FAQ. See `stack.md` for wiring.
+- **Stack.** Start with native scrolling, CSS, scroll snap and `<details>`. Reuse the project's libraries for more elaborate effects. Import browser-only code on the client, clean up on unmount and load heavy scenes separately. See [stack.md](stack.md) for integration.
 - **Header state:** background/border/backdrop 240 ms; `data-scrolled` from scroll/sentinel. No-JS default is readable.
 - **Reveals:** opacity 0 → 1 + translateY 16–24 px, 600–700 ms `--ease-out-expo`, 60 ms stagger, once; gate so content is visible without JS / reduced motion / hydration failure (CSS `.js` gate + 2.5 s failsafe, or render-visible Motion pattern). Reveal **selected blocks only** (1–3 per page, e.g. a card group or a photo strip), never every section and never reading text or controls. "Every section fades up from below" is itself an AI tell. NN/g's measured guidance is 100–500 ms for most interface motion (about 100 ms for toggles, 200–300 ms for modals) and 100–400 ms for scroll fades, once and not on mobile; the 600–700 ms here is the upper end for one signature entrance — anything that delays reading text is too long (`best-practices.md` §4).
 - **Hover and press:** authored 120–200 ms transitions; press `translateY(1px)` or `scale(.98)`; no bounce/elastic easing on every hover (springy overshoot is reserved for one specific gesture if needed); focus is never animated or delayed.
 - **Rails:** native scroll + snap; buttons `scrollBy({ left: cardWidth + gap })`; no autoplay; arrows disabled at ends; reduced motion jumps.
 - **Hero video:** JS-gated playback, labelled text toggle ("Pause" / "Play"), paused off-screen; reduced motion / Save-Data → poster only.
-- **Depth floor (all styles):** a finished page has at least one signature scene + two quiet supporting behaviours (header state, card/photo reveals, rail, dialog transitions, form states). A page of static boxes with only a fade-in is not done.
+- **Motion budget.** Start with working controls and readable content. Keep a static composition if it already communicates the offer. Add a scene when it explains a change or shows a distinguishing detail.
 
-### Style signatures
+### Optional interaction recipes by style
 
 - **Pulse:** (1) media-led hero — full-bleed photo/video with brand-tinted scrim; optionally one authored scroll depth on the media (scale 1.04 → 1 or translate ≤ 6 %), disabled under reduced motion; (2) one staggered entrance for the opening content group + one service-list/photo reveal — not every section; (3) service CTA preselects the service and scrolls/focuses the form; (4) gallery rail with arrows; (5) header turns solid deep brand on scroll. No scroll-jacking, no parallax stacks; keep the hero media calm.
-- **Contour — the scroll craft (mandatory):**
+- **Contour.** Choose the parts that support the project. Prefer native scroll and adapt the line graphic to the actual work. A drawing of a building or a mesh from a real render can replace the sphere.
   1. **Desktop inertia smooth scroll** via Lenis (`lerp` 0.08–0.12, `syncTouch: false`, native touch on phones), synced with ScrollTrigger (`lenis.on('scroll', ScrollTrigger.update)` + `gsap.ticker`), anchors via `lenis.scrollTo`, disabled entirely under `prefers-reduced-motion: reduce`. The reference uses a custom ~600 ms wheel smooth-scroll on desktop only; Lenis is the modern equivalent. Native fallback without JS.
   2. **Curtain footer reveal:** the footer is pinned at the viewport bottom behind the opaque main (`main { position: relative; z-index: 1; background: var(--bg); }`, `footer { position: sticky; bottom: 0; z-index: 0; }`) and is uncovered as the page content scrolls up and away. Pure CSS, no JS, no height script; works on mobile with min-height. Recipe: `stack.md` §4.2.
   3. **Line-mask scroll typography:** giant statement lines split into lines and uncovered left→right as each line crosses the viewport centre (`start: "top center"`, `end: "bottom center"`, `scrub: 1`; GSAP + SplitType or Motion `useScroll`), recovering on scroll back. Default state visible without JS / reduced motion. Recipe: `stack.md` §4.3.
-  4. **Wireframe sphere:** canvas 2D in the hero — orthographic meridians/parallels in `--lime`, slow longitude drift (~0.2 rad/s), front alpha ~0.85 / back ~0.22, DPR ≤ 2, rAF only while visible, one static frame under reduced motion, cleanup on unmount; no Vanta/three.js dependency by default.
+  4. **Optional wireframe sphere:** canvas 2D in the hero — orthographic meridians/parallels in `--lime`, slow longitude drift (~0.2 rad/s), front alpha ~0.85 / back ~0.22, DPR ≤ 2, rAF only while visible, one static frame under reduced motion, cleanup on unmount; no Vanta/three.js dependency by default.
   5. **Supporting motion:** capsule header turns lime on scroll (bottom corners 56 px); works photos reveal inside `overflow: clip` (scale 1.06 → 1); pill label-roll/fill-sweep hover; no parallax stacks, no cursor followers, no more than this scene.
-- **Vitrine (the Volna example uses Playfair Display for the wordmark, product title, price and headings):** (1) product cutouts rise in front of the wordmark — `translateY(100px) → 0` + fade, 480–560 ms `--ease-out-expo`, 80–120 ms stagger, only under `prefers-reduced-motion: no-preference` (default visible, no JS needed); optional scroll depth: wordmark scales 1 → 0.96 and cutouts drift −24 px over the first hero scroll; (2) CSS dot texture on the hero sheet — `radial-gradient(#dcdcdc 1.4px, transparent 1.5px)` at `46px 46px`, zero bytes, no Vanta/three.js; (3) gallery rail with arrows and disabled ends; (4) native `<details>` FAQ with a `+` rotating 45°; (5) product cutouts overlapping in the striped stage, cart/specs `<dialog>`s with real state and honest "checkout not connected" copy. Full spec: `styles/vitrine.md`.
-- **Later styles:** one signature each, specified in their specs — Frame's pinned frame, Terminal's typed session, Ledger's rule-draw, Raw's press, Arcade's path draw, Atelier's slow reveals, Stage's kinetic poster, Arbor's arch reveal, Folio's index preview, Orbit's scroll-driven camera, Broadsheet's section index.
-- **Reduced motion:** removes transforms/scrubs/pins, disables Lenis and smooth scrolling, stops video autoplay, shows static sphere frame/plain lines; colour/opacity crossfades ≤ 200 ms remain. The curtain footer is a scroll position effect and stays. No global `* { animation: none !important }`.
+- **Vitrine (for example, use Playfair Display for the wordmark, product title, price and headings):** (1) product cutouts rise in front of the wordmark — `translateY(100px) → 0` + fade, 480–560 ms `--ease-out-expo`, 80–120 ms stagger, only under `prefers-reduced-motion: no-preference` (default visible, no JS needed); optional scroll depth: wordmark scales 1 → 0.96 and cutouts drift −24 px over the first hero scroll; (2) CSS dot texture on the hero sheet — `radial-gradient(#dcdcdc 1.4px, transparent 1.5px)` at `46px 46px`, zero bytes, no Vanta/three.js; (3) gallery rail with arrows and disabled ends; (4) native `<details>` FAQ with a `+` rotating 45°; (5) product cutouts overlapping in the striped stage, cart/specs `<dialog>`s with real state and honest "checkout not connected" copy. Full spec: `styles/vitrine.md`.
+- **Later styles:** examples in the individual specs — Frame's pinned frame, Terminal's typed session, Ledger's rule-draw, Raw's press, Arcade's path draw, Atelier's slow reveals, Stage's kinetic poster, Arbor's arch reveal, Folio's index preview, Orbit's scroll-driven camera, Broadsheet's section index.
+- **Reduced motion.** Stop autoplay, inertia, decorative transforms and pinned reveals. Show the final text, a static illustration and a normally flowing footer. Keep keyboard focus and status changes visible.
 
-## 9. Anti-template checklist
+## 9. Design review
 
-- [ ] `DESIGN.md` §1–§9 exists and the page follows it; default audit lists five real replacements.
-- [ ] Display + Onest body pair active (or documented exception); no Inter/Roboto/Space Grotesk/Instrument Serif/Geist/Poppins/Montserrat default; no all-caps headings (Raw and Stage by recorded waiver); no serif italic accent word; a display face with the page's script (`font_coverage.py`).
-- [ ] Palette of 4–6 subject-derived roles; no Tailwind indigo/violet/blue defaults, no purple/violet gradient, no cream + terracotta or black + acid green without a brand reason; contrast measured.
-- [ ] No gradient text, colored glow, colored shadow, glass on cards, gradient chrome, soft shadow on every card.
-- [ ] Hero is a deliberate composition, not centered-default-plus-badge; no pill/badge directly above the H1.
-- [ ] No forced row of three identical icon cards; cards only for clickable/independent units (max one group per page); no colored left/top card stripes; no bento without content reason; no three-tier pricing with "Most popular"; no three numbered circles for steps; no stat banner filler; no four-column link farm.
-- [ ] One layout primitive repeats; adjacent sections differ in composition; density varies intentionally.
-- [ ] One signature asset is present and visible at 200 px thumbnail; real media/screenshot/render/diagram — no placeholders or fake dashboards.
-- [ ] Motion: one signature scene, selected reveals only (not every section), no bounce everywhere, purposeful hover/active/focus; reduced motion and JS-off work.
-- [ ] No pill/badge/ribbon "DEMO" or "Demo data"; demo marking is plain fine print in the hero and footer.
-- [ ] No bracketed section eyebrows, tracked-out category labels, descriptor under the wordmark, or filler meta.
-- [ ] Buttons are a bespoke family: one primary per region, verb + object labels, no arrow on every CTA, no generic round play button, no "Learn more / Submit".
-- [ ] No fake reviews, metrics, logos, ratings, guarantees, scarcity or countdowns; demo reviews labelled, avatars are photos or absent — never initials.
-- [ ] No stock/font credits in the footer; credits live in `assets/credits.md`.
-- [ ] Icons are a deliberate custom/restyled set; no default Lucide clone everywhere, no emoji, no sparkle/robot decoration.
-- [ ] No stock clichés (handshake, arms crossed, laptop charts, white coat on blue).
-- [ ] No `transition: all`, no `outline: none` without replacement, no global `overflow-x: hidden`, no `100vh` on mobile.
-- [ ] Everything works at 320 px and 200 % zoom; nothing clipped.
+- Do the most visible details come from this particular offer, its evidence or the user’s brand?
+- Does the typographic hierarchy survive a narrow view, text enlargement and font load failure?
+- Do the final color pairs retain contrast in ordinary, hover, focus and error states, including over media?
+- Do related items line up for comparison? Does each change of composition support a change of topic?
+- Can the visitor distinguish the main action, understand its result and recover from a failed attempt?
+- Are interactive states available to keyboard and touch users? Does the page remain useful with reduced motion or failed media?
+- Are real claims and permissions traceable and fictional material visible as such?
+
+For a focused review see [anti-template.md](anti-template.md) and [quality.md](quality.md).

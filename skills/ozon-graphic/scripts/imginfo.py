@@ -15,36 +15,30 @@ import sys
 
 sys.dont_write_bytecode = True  # keep the skill folder free of __pycache__
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import die, reconfigure_stdio  # noqa: E402
+from common import Fail, die, reconfigure_stdio  # noqa: E402
 
 
 def describe(path: str) -> None:
-    import numpy as np  # noqa: F401 — imutil needs it; a clear message beats a traceback
-    from PIL import Image
-    from imutil import alpha_stats, border_background, dominant_colors, saturation
-    try:
-        im = Image.open(path)
-        im.load()
-    except OSError as e:
-        die(f"{path}: {e}")
+    from imutil import alpha_stats, border_background, dominant_colors, open_photo, saturation
+    im = open_photo(path)
     print(f"== {path}")
-    print(f"   format  : {im.format} {im.width}×{im.height}, {im.mode}")
+    print(f"   format  : {im.format} {im.width}×{im.height}, {im.mode} (after EXIF rotation)")
     a = alpha_stats(im)
     if a["has_alpha"] and a["transparent"] > 0.005:
         x0, y0, x1, y1 = a["bbox"]
         print(f"   alpha   : transparent background ({a['transparent']:.0%} of the frame), content box {x1 - x0}×{y1 - y0} at ({x0}, {y0})")
-        print("   verdict : ready for any background; trim the margins (cutout.py does it)")
+        print("   next    : inspect the silhouette and edge on contrasting backgrounds; cutout.py can trim the margins")
     else:
         bg, busy, coverage = border_background(im)
         light = sum(bg) > 600
-        print(f"   alpha   : none")
-        print(f"   border  : #{bg[0]:02x}{bg[1]:02x}{bg[2]:02x}, {'plain' if busy < 8 else 'busy'} (texture {busy:.1f}), {coverage:.0%} of the frame is background")
+        print("   alpha   : no clear transparent background")
+        print(f"   border  : #{bg[0]:02x}{bg[1]:02x}{bg[2]:02x}, {'plain' if busy < 8 else 'busy'} (texture {busy:.1f}), {coverage:.0%} of the frame resembles the border")
         if busy >= 8:
             print("   verdict : busy background — run cutout.py with --check and look at the sheet; a cluttered photo may need --model all to pick the best model, --crop or --fill-holes (references/components.md)")
         elif light:
-            print("   verdict : product on a plain light background — cutout.py lifts it cleanly (or mix-blend-mode: multiply on a light card)")
+            print("   next    : light border — inspect the original or use cutout.py --check")
         else:
-            print("   verdict : plain dark background — cutout.py works; a multiply blend will not")
+            print("   next    : dark border — inspect the original or use cutout.py --check")
     colors = dominant_colors(im)
     accent = next((c for c, _ in colors if saturation(c) > 0.25), None)
     print("   palette : " + ", ".join(f"{c} {s:.0%}" for c, s in colors))
@@ -64,6 +58,8 @@ def main() -> None:
             describe(path)
     except ImportError as e:
         die(f"missing dependency: {e.name}", hint="pip install pillow numpy")
+    except Fail as e:
+        die(str(e), hint=e.hint)
 
 
 if __name__ == "__main__":

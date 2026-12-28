@@ -4,6 +4,8 @@ Use Remotion Studio with the local CLI as your primary tool. Keep the edit, vide
 
 ## Local setup
 
+For an installation problem, `python -I -X utf8 "$S/scripts/doctor.py"` reports local tools and optional workflows without downloading or modifying anything. Use `--require remotion` for a 2D setup, `--require remotion blender` for 3D compositing, or `--require speech` for offline GigaAM. `--json` returns the same findings as data. The inventory checks paths, package metadata and cache presence. It cannot certify GPU compatibility or a successful render. Missing optional tools only block the workflows that use them.
+
 `scripts/project.py` uses `assets/runtime` by default. For a separate MotionLab installation, copy `package.json`, `package-lock.json`, and `tsconfig.json` from that directory into a new folder and set `MOTIONLAB_HOME` to its absolute path. Keep each edit in a separate project.
 
 For the initial setup in Git Bash, check dependencies and agree on the package and browser downloads first. Substitute the actual path to the installed skill.

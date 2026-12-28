@@ -84,6 +84,16 @@ class Pair(unittest.TestCase):
         self.assertIn('Unknown marker', run(*self.cmd, fails=True))
         self.assertEqual(read(self.track), v2)
 
+    def test_sync_rejects_an_independent_timeline_before_rendering(self):
+        timing = read(self.timing)
+        write(self.plan, dict(fps=30, frames=260, markers=dict(wood=42, glass=179),
+                              speech=[['wood', 90]], cues=[dict(marker='glass', id='fs:406270')]))
+        error = run(*self.cmd, '--check', fails=True)
+        for detail in ('project fps', 'project frames', 'wood'):
+            self.assertIn(detail, error)
+        self.assertFalse(self.track.exists())
+        self.assertEqual(read(self.timing), timing)
+
     def test_speech_and_takes(self):
         p = {'fps': '30000/1001', 'frames': 150, 'markers': {'coin': 61},
              'cues': [{'id':'plink:coin', 'take':'auto', 'frame':15},

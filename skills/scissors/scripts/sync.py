@@ -9,6 +9,11 @@ import subprocess
 import sys
 import tempfile
 
+if __name__ == '__main__':
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_plan import sound_alignment
+
 SKILL = Path(__file__).resolve().parents[1]
 SOUND = SKILL / 'scripts' / 'sound.py'
 TAG = 'motion-studio/sync-1'
@@ -31,11 +36,18 @@ def digest(data):
 
 def inputs(plan, recorded):
     cues = read(plan)
-    timing = read(plan.parent / cues['timing']) if 'timing' in cues else cues
+    project_path = plan.parent / 'timing.json'
+    timing_path = (plan.parent / cues['timing']).resolve() if 'timing' in cues else None
+    timing = read(timing_path) if timing_path else cues
     names = [cue['marker'] for cue in cues['cues'] if 'marker' in cue]
     names += [v for pair in cues.get('speech', []) for v in pair if isinstance(v, str)]
     markers = timing.get('markers', {})
     selected = {name: markers.get(name) for name in names}
+    # Compare before the cache lookup. A changed project can make a cached inline plan stale.
+    if project_path.is_file() and timing_path != project_path.resolve():
+        issues = sound_alignment(read(project_path), timing, names)
+        if issues:
+            raise ValueError('SoundLayer: ' + '. '.join(issues) + '. Reference the project timing.json in cues.json.')
     files = {cue['file'] for cue in cues['cues'] if 'file' in cue}
     sources = {name: sha(plan.parent / name) for name in files}
     return digest([cues, timing['fps'], timing['frames'], selected, sources, recorded])

@@ -31,6 +31,21 @@ def _cut(samples: np.ndarray) -> int:
     return int(candidates[::-1][np.argmin(score[::-1])]) * _HOP
 
 
+def trailing_word_end(samples: np.ndarray, start_ms: int, end_ms: int) -> int:
+    """Limit an ASR word extended into near-digital silence at the end of a chunk."""
+    if end_ms - start_ms < 400:
+        return end_ms
+    # Only adjust if there is audio inside the word and the entire tail stays
+    # below -80 dBFS for at least 400 ms. Preserve room tone and drawn-out sounds.
+    active = np.flatnonzero(np.abs(samples) > 0.0001)
+    if not active.size:
+        return end_ms
+    stop = ((int(active[-1]) + 1) * 1000 + RATE - 1) // RATE
+    if stop <= start_ms or end_ms - stop < 400:
+        return end_ms
+    return stop + 80
+
+
 def chunks(source: Path, track: int = 0) -> Iterator[tuple[np.ndarray, int]]:
     """Yield writable mono float32 PCM and its start in ms, track indexed from 0."""
     if track < 0:

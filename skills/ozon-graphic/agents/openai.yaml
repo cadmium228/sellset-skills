@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ozon Graphic"
+  short_description: "Карточки и инфографика для Ozon, WB и Яндекс Маркета"
+  default_prompt: "Используй $ozon-graphic, чтобы подготовить карточку товара по моему фото и проверить её читаемость в каталоге."

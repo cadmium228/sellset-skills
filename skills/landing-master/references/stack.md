@@ -1,8 +1,8 @@
-# Stack and project setup — framework first
+# Choosing a stack and integrating interactions
 
-A real landing is a front-end project, not a single `index.html` with a hand-rolled script. Greenfield plain HTML/CSS/JS is the first thing that marks a page as AI-generated and costs the project types, components, the motion ecosystem, form handling, SSG/SEO and test tooling. Build in a framework unless the user explicitly asks for a single-file or no-build deliverable; keep the project's existing stack when there is one.
+Keep an existing project's tooling and versions. For new work choose the smallest setup that supports the content, the deployment target and the interaction. For an explicit standalone deliverable, retain that format.
 
-Use the Pulse, Contour and Vitrine layouts in `../SKILL.md` → Resources to study section order and interactions, not to choose a stack. A framework-first example is the SAINT capsule: Astro 6 + React 19 islands + Motion + Lenis + nanostores, wired as described in `recipes.md`. Adapt it to the project rather than blindly copying that stack. Before choosing packages, write `DESIGN.md` (`design-contract.md`): the palette, type pair, layout primitive and signature asset decide what the stack has to serve.
+Use [design-contract.md](design-contract.md) for substantial design decisions, [recipes.md](recipes.md) for individual interactions and [forms.md](forms.md) for the action and its result. Treat the following stacks as options. A style never requires a package by itself.
 
 ## 1. Choose the stack
 
@@ -13,9 +13,9 @@ Use the Pulse, Contour and Vitrine layouts in `../SKILL.md` → Resources to stu
 | **New landing that will grow into an app** (auth, CMS, personalization, A/B, server actions, dashboards) | **Next.js (App Router) + TypeScript** | Server components, route handlers, middleware, mature ecosystem |
 | **New SPA-like interactive product page** | **Vite + React + TypeScript** | Fast build, no server framework needed |
 | **Vue / Svelte / Nuxt / SvelteKit project or team** | Nuxt or SvelteKit with the same principles | Keep ecosystem fit; do not mix React into a Vue shop |
-| **Explicit request: single HTML file, email embed, no-build preview, sandbox without Node** | Plain HTML/CSS/JS single file | Allowed only as a stated exception; say so in the report. Not the default for a deliverable |
+| **Single-file, embedded or no-build delivery** | HTML, CSS and JavaScript scoped to the document | For one offline HTML file, inline CSS and JS and embed any required media and licensed fonts. Prefer system fonts if the brief allows. Keep attribution in the document. No CDN, build or runtime fetch is needed to read the page |
 
-If the environment has no Node/package manager and the user expects a real site, say so plainly and agree on the path. Do not silently downgrade to a static file.
+If a required runtime is unavailable, state the impact and continue independent work. Keep the agreed deliverable format.
 
 ## 2. Default stack matrix
 
@@ -25,13 +25,13 @@ If the environment has no Node/package manager and the user expects a real site,
 | Styling | **Tailwind CSS v4** mapped to the project tokens, or **CSS Modules + `tokens.css`** | No default Tailwind palette, fonts, shadows or radii (`indigo-500`, `blue-600`, `rounded-xl` everywhere, `shadow-md` are slop). Define tokens once as CSS variables (or `@theme` in Tailwind v4) from `DESIGN.md` §4 / `references/tokens.md` and use them everywhere |
 | Components | Own small components (`Section`, `Button`, `ServiceCard`, `Dialog`, `Field`) | Do not copy a UI kit look unskinned; shadcn/ui defaults are an explicit AI tell. A library is fine only if its colour, radius, border, shadow, type and focus ring are overridden to the tokens — or skip it for a small landing |
 | Icons | Custom inline SVG components, or one chosen set restyled to the style's stroke/weight | No whole-library default look on every card; no emoji; no icon fonts |
-| UI motion | **Motion** (`motion/react`) for entrances, hover/press, dialogs, layout transitions | Use `useReducedMotion`; animate `transform`/`opacity`; no `transition: all` |
-| Scroll / timeline motion | **GSAP + ScrollTrigger** for scrubbed scenes (giant-line masks, pinned stories, parallax), **Lenis** for inertia smooth scroll, **SplitType** for line/word splitting when needed | Required for Contour (`styles/contour.md`) and for the scroll scenes of Frame (pinned story) and Orbit (camera scrub); Stage's poster peel and the uncrop reveals of Folio and Atelier are CSS-only. Inertia scroll changes scroll speed, which NN/g counts as scrolljacking (`best-practices.md` §4): keep it desktop-only, leave `respectReducedMotion: true`, keep touch native and note the choice in `DESIGN.md` §2. Lenis has no CSS scroll-snap support, caps at 60 fps on Safari (30 fps in low power) and breaks over iframes. Use `@gsap/react`'s `useGSAP` or clean up in `useEffect`. Import only in client components / islands |
-| Forms | **react-hook-form + zod** (or the project's form layer) | Rules, messages, states in `references/forms.md`; real endpoint with pending/success/error/retry, or an honest demo branch |
+| UI motion | CSS transitions or an existing motion engine | For complex React sequences consider Motion. Respect reduced motion and keep focus immediate. |
+| Scroll and timelines | Native scroll and CSS first. For coordinated scenes, consider GSAP + ScrollTrigger and line splitting as needed. | Use Lenis only for intentional desktop inertia. Keep touch and keyboard native, check nested scroll, anchors, modals and reduced motion. Import in client islands and clean up. |
+| Forms | Native HTML or the project's form layer | Consider react-hook-form and zod if justified. Match fields and confirmation to the specific action in [forms.md](forms.md). |
 | Content | Typed module (`src/content/landing.ts`) or CMS | One source of truth for services, prices, FAQ, contacts so card CTAs and form options cannot drift |
-| Fonts | Self-hosted **Onest variable** (body/UI) from `<skill-dir>/assets/Onest.ttf` + **one display face** from `DESIGN.md` §3 (e.g. Literata, Playfair Display, Cormorant Garamond, Unbounded) via `next/font/local`, Astro `@font-face`, or local `.woff2` | `font-display: swap`, `font-synthesis: none`, both faces loaded and verified; never Inter/Roboto/Space Grotesk/Instrument Serif/Geist as defaults |
+| Fonts | Keep approved faces or choose by content and script. Bundled fallback available at `<skill-dir>/assets/Onest.ttf` with its licence. | Tune size, weight and tracking. Check the actual font file for the language in use. |
 | Images / video | Optimized WebP/AVIF + `srcset`, `width`/`height`, lazy below the fold, poster-first video | Framework image components only when they work with the deploy target (static export / self-hosted); otherwise plain `<picture>` + prepared files |
-| Quality | ESLint, Prettier, `tsc --noEmit`, Vitest for logic, Playwright for browser checks + `<skill-dir>/scripts/slop_audit.py` | Run `lint`, `typecheck`, `build`, `test`, `template_gate`, `slop_audit` before reporting; see §6 |
+| Quality | Existing build, framework checker, lint or focused tests | Choose by risk. See §6 for supported claims. |
 | Deploy | Static output for landings (Astro static / Next static export) or the project's host | No secrets in client code; env in host settings; analytics only with consent |
 
 **Do not add by default:** jQuery, Bootstrap, AOS/ScrollReveal, fullPage.js, template UI kits, shadcn blocks dropped unskinned, CSS frameworks with default looks, carousel libraries for a native scroll rail, icon fonts, analytics scripts without consent, heavy 3D libraries when CSS/canvas-2D does the job.
@@ -42,7 +42,7 @@ Astro (content landing with islands):
 
 ```text
 project/
-├── DESIGN.md                      ← design contract (design-contract.md) — read before every section
+├── DESIGN.md                      ← design decisions for new work or substantial redesign
 ├── src/
 │   ├── pages/index.astro          ← static sections, SEO head, JSON-LD if real
 │   ├── components/
@@ -67,7 +67,7 @@ Next.js App Router:
 project/
 ├── DESIGN.md                      ← design contract (design-contract.md) — read before every section
 ├── app/
-│   ├── layout.tsx                 ← Onest + display face via next/font/local, metadata, lang="en"
+│   ├── layout.tsx                 ← approved faces via next/font/local, metadata, page language
 │   ├── page.tsx                   ← server component composing sections
 │   ├── globals.css + tokens.css
 │   └── api/lead/route.ts          ← only if the project has a backend
@@ -83,7 +83,9 @@ Rules: sections are server-rendered HTML; only motion-dependent and interactive 
 
 ## 4. Motion wiring recipes
 
-### 4.1 Lenis + GSAP ScrollTrigger (inertia scroll and scrub scenes)
+### 4.1 Optional Lenis + GSAP ScrollTrigger integration
+
+Use this recipe only for a chosen inertia effect. Keep native scrolling for ordinary reading and let users reach all content with keyboard, touch and motion reduction. Verify APIs against installed versions.
 
 ```ts
 // lib/smooth-scroll.ts — client only
@@ -155,7 +157,7 @@ The page content scrolls up and away while the footer, pinned under it, is uncov
 ```
 
 - `main` must be an opaque block with a higher stacking context (`position: relative; z-index: 1`); the footer is its sibling with `position: sticky; bottom: 0; z-index: 0`. The footer is pinned at the viewport bottom from the start and is uncovered as the opaque main scrolls past its end.
-- Any ancestor with `overflow: hidden/auto/clip` or a transform breaks `sticky`: keep `html, body` clean (`overflow-x: clip` only if the overflow source was fixed).
+- Find the actual scroll ancestor. An unexpected scroll container created by overflow settings can change the sticky boundary. Fix the source of horizontal overflow and scope clipping to the decorative element.
 - Keep the footer content (contacts, legal, watermark) inside the footer block; give it `scroll-margin-block-start` so anchor `#contacts` is not hidden.
 - Do not animate the reveal with JS; it is a scroll-position effect. Reduced motion needs no change; it is not a transform animation. Check at 320/390 that the footer can grow taller than the viewport on mobile — `min-block-size` not fixed height; if content exceeds viewport, it simply scrolls in normally.
 - For browsers without sticky? All supported browsers have it; no fallback script needed.
@@ -254,43 +256,32 @@ Sources and dates are in `best-practices.md` §4. Prefer what the platform does 
 | Popover | Popover API (widely available) | — | Light dismiss and focus handling come with it |
 | Responsive component | Container queries and `:has()` (widely available) | `matchMedia` in an island | Use container queries and `cqw` type tokens for first-screen studies that fit different containers |
 | Heading wrapping | `text-wrap: balance` (widely available) | — | `text-wrap: pretty` has no Firefox yet |
-| Smooth scroll | Native; `scroll-behavior: smooth` under no-preference | Lenis for Contour's desktop inertia | See the scrolljacking note in §4.1 |
+| Smooth scroll | Native anchors, optional `scroll-behavior: smooth` under no-preference | Lenis for deliberate desktop inertia | Respect focus, touch and reduced motion |
 | Scrubbed or pinned scenes | Scroll-driven animations for simple scrubs | GSAP ScrollTrigger for pinned timelines and staged camera moves | Clean up; disable under reduced motion |
 | Line masks | — | SplitType or GSAP SplitText with `aria: "auto"` on plain headings; `aria: "none"` plus a visually hidden duplicate when the heading contains a link or emphasis; `autoSplit` so masks survive zoom | Keep `auto` on the H1 so it is not indexed in pieces |
 | 3D | — | Three.js or React Three Fiber as a client-only island | OffscreenCanvas, batched strokes, no `shadowBlur`, DPR ≤ 2, paused off-screen |
 
-Fonts: `font-display: swap` for the display face. For the body face, `font-display: optional` with `<link rel="preload">` is the most effective way to guarantee no layout jank, paired with a metric-matched fallback (`size-adjust`) that occupies the same space. Not Baseline yet — do not rely on them: `interpolate-size`, `reading-flow`, `::scroll-marker`, `text-wrap: pretty`.
+Use a suitable font loading strategy with metric-matched fallbacks. Verify language coverage and layout shifts. Platform support above is time-sensitive, so confirm the target browsers before depending on a feature.
 
 ## 5. Commands and conventions
 
 - Detect the package manager from the lockfile (`pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, `bun.lock*` → bun, `package-lock.json` → npm). Do not introduce a second one.
-- `package.json` scripts every project must have: `dev`, `build`, `lint`, `typecheck` (`tsc --noEmit`), `test` (if logic exists), `test:e2e` (Playwright, if browser flows are automated), `preview`/`start`. Also ship `DESIGN.md` and run `<skill-dir>/scripts/slop_audit.py <url>` against the preview build.
+- Read the manifest and existing CLI conventions. A project may offer `check` instead of separate lint and typecheck commands. Avoid adding scripts or dependencies to satisfy a generic checklist.
 - Check the installed framework/package versions in `package.json`/docs before using an API; do not rely on memory. Run installs only when needed, and never add a dependency for something native (`<dialog>`, `<details>`, scroll-snap, CSS clamp).
 - Keep `content/landing.ts` as the single source for facts referenced by multiple components (services → card CTA → form select → success message).
 - No secrets in client code; lead endpoints via server routes/actions, rate-limit and validate server-side as well.
 - Accessibility is part of the stack: `eslint-plugin-jsx-a11y` (or equivalent for the framework), Playwright + `@axe-core/playwright` if available, keyboard pass in a real browser.
 
-## 6. Verification commands (run before reporting)
+## 6. Verification choices
 
-```bash
-npm run lint
-npm run typecheck
-npm run build
-npm test            # if present
-npm run test:e2e    # if present — screenshots at 320/390/768/1440, form, menu, motion
-```
+Respect the project and user’s verification budget. For a markup-only correction, code review may suffice. For an integration, select a relevant command already declared by the package such as `npm run check` for a project with an Astro check script, or the corresponding command for its actual package manager. Use a build when bundling, routing or generated HTML is at risk. Use relevant existing tests for state and validation.
 
-Then run the browser checks from `quality.md` against the built site (`npm run preview` / `npm start` / `next start`), not only `dev`: hydration warnings, no-JS content, console errors, broken assets.
+For an authorized rendering review, the production preview can reveal missing assets or hydration differences. Inspect the relevant state only. Keep device, no-JS, keyboard and screen-reader evidence distinct. See [quality.md](quality.md).
 
 ## 7. Stack review checklist
 
-- [ ] Framework + build tooling present for greenfield work (or a documented explicit exception).
-- [ ] TypeScript strict; no untyped content modules.
-- [ ] Tokens defined once; no scattered literals bypassing them (`gate.sh`).
-- [ ] Motion imports client-side only; heavy libraries code-split or loaded behind interaction; bundle size checked.
-- [ ] Lenis/GSAP/SplitType initialize once, clean up, disabled under reduced motion, touch native.
-- [ ] Curtain footer works without JS; `main` opaque and stacked above the sticky footer.
-- [ ] Content readable without JS / before hydration; no hydration mismatch warnings.
-- [ ] Typed content module feeds cards, select options, CTA copy and success states.
-- [ ] Build, lint, typecheck and tests pass; results reported honestly.
-- [ ] No AI stack tells: no greenfield plain HTML/CSS/JS, no jQuery/AOS, no giant single file, no `transition: all`, no dead handlers, no console spam.
+- [ ] Stack, types, package manager and deployment format fit this project.
+- [ ] Tokens and content have a single maintained source. Repeated prices, service choices and form options agree.
+- [ ] Interactive islands load only where used. Optional motion initializes once, cleans up and respects input and reduced motion.
+- [ ] Essential copy, links and fallback states remain available before hydration. No native demo submission can send personal data.
+- [ ] Report the checks performed, observed failures and important gaps.

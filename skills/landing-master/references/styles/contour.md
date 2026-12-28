@@ -1,16 +1,20 @@
 # Style Contour · lime editorial with scroll-driven motion
 
-A light, airy editorial style: white canvas, one saturated lime field, graphite ink, thin geometric display type, a live wireframe sphere, and a deep scroll scene — desktop inertia smooth scrolling, a footer that rises from under the page content, giant statements revealed line by line with masks, a capsule header. The page feels like an engineering drawing that moves. Derived from the mechanics of `mayasourcing.com` (Tilda build with GSAP + ScrollTrigger + SplitType + Vanta + a custom wheel smooth-scroll): the atmosphere and scroll craft, not its brand, texts, photos or code.
+Contour draws on the precision of a technical drawing. Open fields, graphite lines, shifts in type scale and a concentrated accent organise the work. The lime treatment and scroll effects below illustrate the mechanics of `mayasourcing.com`. Use original assets, copy and code.
 
-Use when the brand wants to feel modern, premium and "designed": studios, agencies, B2B services, tech products, architecture, 3D, consulting, education.
+Use when real work, a process or a technical detail can explain the value of a studio, consultancy or service.
 
 ## When to pick it
 
 - The offer is explained by a few big statements and real work/cases, not by a long price list.
 - The brand can carry a bold two-colour palette (lime + graphite on white) and lots of white space.
-- Scroll-driven motion is welcome: inertia wheel scroll, a curtain footer, masked giant lines, one live hero visual.
+- The work offers a relationship worth tracing, such as the path through a plan or the progression from a wireframe to a finished render.
 
-If the visitor's main need is price / time / booking with 5+ service cards — pick Pulse instead or add its service-card logic in a calm way. A landing that is a plain stack of boxes is not this style.
+If the visitor mainly needs price, time and booking, consider Pulse or bring its service selection into the existing visual system.
+
+## Adapt to the material
+
+For an architecture studio, draw the actual building section and align its callouts with the project photographs. A 3D visualisation studio can show the mesh and finished material of the same object using a shared camera view. A wireframe sphere also fits a brief about projection or a direct request for that scene. Keep the essential information in the static composition.
 
 ## Palette · Set C "lime contour" (measured)
 
@@ -39,13 +43,15 @@ Rules: ink on lime, never white on lime; lime text only on ink/deep; muted text 
 
 **Curtain footer surface:** the revealed footer is either `--lime` (ink content, muted ink `--ink-2-lime`) or `--ink` (white content, muted `rgb(255 255 255 / .62)`, lime accents). Pick one per page; the watermark is a decorative tone of that field (ink at 8–12 % on lime, white at 8–10 % on ink).
 
-## Typography (display + Onest)
+Use [shared defaults and Set C](../tokens.md) for this direction.
+
+## Typography example (display + Onest)
 
 - **Display face** — for example, **Cormorant Garamond** 500–600 (alternatives: Playfair Display, Literata, Unbounded). Use it for H1, H2, giant lines, contact values and the footer watermark. Re-tune tracking/leading for the face; serif x-heights differ, so check wrapping at 320/390/768/1440.
 - **Hero H1:** `clamp(1.85rem, 1.15rem + 3.2vw, 4rem)` · 30 → 64 px in the display face, **weight 500**, leading 1.0–1.02, tracking -0.015em, narrow column (~13–15ch) so it wraps into 4–6 airy lines. No caps. Lower the minimum if the longest word would break at 320 px (never hyphenate a heading).
 - **Section heading:** `clamp(1.9rem, 1.2rem + 2.4vw, 3.25rem)` · 30 → 52 px display face, weight 500, leading 1.05.
 - **Giant lines:** `clamp(2.75rem, 0.6rem + 8.4vw, 9rem)` · 44 → 144 px display face, **weight 500**, leading 1.0–1.06, tracking -0.02em, ink `#242424` on white; staggered indents (line 2 ~30 %, line 3 ~58 % on desktop, no stagger on mobile).
-- **Onest body/UI:** card title 22–24 px / 500; body 16–17 px / 400, leading 1.55; functional labels 12–13 px / 500 uppercase + 0.08em tracking (form labels on dark, card specs, table heads) — never decorative section eyebrows.
+- **Body/UI (e.g. Onest):** card title 22–24 px / 500; body 16–17 px / 400, leading 1.55; functional labels 12–13 px / 500 uppercase + 0.08em tracking (form labels on dark, card specs, table heads) — never decorative section eyebrows.
 - **Big contact values:** phone/email 28–40 px in the display face / 500, `overflow-wrap: anywhere` for the email.
 - **Strip words** ("Interiors · Architecture · Products"): 15–16 px Onest / 400, `--ink-2`, normal style — Onest has no italic, do not fake it.
 - No bracketed micro-labels above headings, no descriptor under the wordmark, no small tracked-out category lines, no all-caps headings. The H1/H2 carries the meaning.
@@ -65,26 +71,26 @@ Rules: ink on lime, never white on lime; lime text only on ink/deep; muted text 
 - **Buttons — capsule family with authored motion:** dark pill (`#242424`, white label), lime pill (`#adf28c`, ink label), ink-outline pill (`1px solid #242424`, ink label). 56–64 px tall on the hero, 44–48 px compact, radius 999. Hover: label roll (label slides up, duplicate slides in) or a lime/ink fill sweep; arrows sit in a 24 px contrasting dot or are omitted on the primary submit. Icon buttons 48–56 px circle, dark + lime icon or lime + ink icon.
 - **Cursor and focus:** pointer cursor only on real controls; focus ring `--focus` / `--focus-on-dark`, 2 px, immediate.
 
-## Page structure
+## Page structure (example for a visualisation studio)
 
 1. **Capsule header.** Transparent/white over the hero with ink text; once scrolling starts it becomes a full-width lime bar with `border-end-start-radius: 56px; border-end-end-radius: 56px` (70 px tall). Wordmark, 3–4 anchors, outline-pill CTA "Discuss a project". Under 64 rem: wordmark + burger (CTA may stay longer) → full-screen dialog sheet (white, big links, lime pill CTA, plain demo note if demo).
-2. **Hero (white).** Live wireframe sphere canvas behind the content (see Motion), H1 top-left, dark primary pill + ink-outline secondary pill, a caption badge (black 64 px circle with lime icon + 1–2 lines of text) beside the sphere, a white pill strip with 2–3 capability words. Plain demo fine print if demo. Height `clamp(40rem, 92svh, 56rem)`, content aligned bottom-left, canvas right.
+2. **Hero (white).** Live wireframe sphere canvas behind the content (see Motion), H1 in the left column, dark primary pill + ink-outline secondary pill, a caption badge (black 64 px circle with lime icon + 1–2 lines of text) beside the sphere, a white pill strip with 2–3 capability words. Plain demo fine print if demo. Minimum height `clamp(40rem, 92svh, 56rem)`, content aligned bottom-left, canvas right.
 3. **Lime field** (`--lime`, bottom corners 56 px, padding-block 72–120 px): big display heading about the studio + 2 short paragraphs on the left; on the right a line-art diagram (axonometric wireframe SVG) with 2–3 floating white pill chips (categories / facts); below, 2–4 **principle rows** in a 2×2 hairline grid (no pale boxes, no four identical cards) with real proof: quality, speed, process, deliverables. Muted text on lime uses `--ink-2-lime`. No "[ ABOUT THE STUDIO ]" eyebrow.
 4. **Works / showcase** (white): heading + 6 photo tiles in a 3-column grid (4:3, radius 28), caption under each: name · type · scope. Photos reveal inside an overflow-clipped mask (scale 1.06 → 1) on scroll. Plain stock note in demos. Optional block — keep it if real projects exist.
 5. **Giant statement** (white, padding-block 120–180 px): three enormous lines with staggered indents, e.g. "Light. / Material. / Frame." + one small supporting line. Each line is uncovered left→right with a mask as it crosses the viewport centre, and recovers when scrolling back (Motion). Real text, no `aria-label` needed.
-6. **Contact** (white): centered heading "Let's start with an idea" + sub-line; twin cards — dark form card (tab "Write to us", 3–4 underline fields, consent, lime pill submit, plain demo note) and light contacts card (tab "Contacts", label + huge phone, label + huge email, two real icon links, short address line). Under 64 rem they stack, form first.
+6. **Contact** (white): centered heading "Let's start with an idea" + sub-line; twin cards — dark form card (tab "Write to us", underlined fields, applicable consent controls, lime pill submit, clear demo state per `../forms.md`) and light contacts card (tab "Contacts", label + huge phone, label + huge email, two real icon links, short address line). Under 64 rem they stack, form first.
 7. **Footer curtain** (revealed under the main sheet): the `main` is the white `--bg` sheet with `border-end-start-radius: 56px; border-end-end-radius: 56px` and `position: relative; z-index: 1`; the footer is its sibling, `position: sticky; bottom: 0; z-index: 0`, filled with `--lime` or `--ink`. Inside: brand + "Back to top ↑", pill nav bar with `/` separators, legal / plain demo line, contacts repeat if useful, and the giant watermark wordmark (weight 500, decorative 8–12 % tone of the field, `aria-hidden`, `user-select: none`) with a big © circle bleeding off the bottom edge. As the visitor scrolls to the end, the white sheet slides up and the footer is uncovered — like a curtain.
 
-## Motion — the scroll craft (mandatory)
+## Optional motion and scroll techniques
 
-The reference uses four mechanisms; reproduce the feel with the framework stack (`../stack.md` §4, `../recipes.md` §8):
+These techniques are independent. Preserve requested effects and use native scrolling by default. Add a reveal only where it shows a relationship in the work. Follow `../stack.md` and `../recipes.md` for integration with the existing project. Skip effects that interfere with reading, keyboard operation or page performance.
 
-### 1. Desktop inertia smooth scroll (Lenis)
+### 1. Desktop inertia smooth scroll (when requested or already present)
 
-- `Lenis({ lerp: 0.09, smoothWheel: true, syncTouch: false })` on desktop; native touch on phones; no smooth scroll without JS; fully disabled under `prefers-reduced-motion: reduce` (do not even initialise).
-- Sync with GSAP: `lenis.on("scroll", ScrollTrigger.update)`; drive `lenis.raf(time * 1000)` from `gsap.ticker`, `gsap.ticker.lagSmoothing(0)`; clean up `ticker.remove`, `lenis.destroy()` on unmount.
+- `new Lenis({ lerp: 0.09, smoothWheel: true, syncTouch: false })` on desktop; native touch on phones; no smooth scroll without JS; fully disabled under `prefers-reduced-motion: reduce` (do not even initialise).
+- If the project already uses GSAP, sync `lenis.on("scroll", ScrollTrigger.update)` and drive `lenis.raf(time * 1000)` from a single `gsap.ticker` callback. Keep shared ticker settings intact. Remove the callback and destroy the owned Lenis instance on unmount.
 - In-page anchors call `lenis.scrollTo(target, { offset: -headerHeight })`; without Lenis the plain `href="#id"` works. Keyboard (Space/PageDown/Home/End) and focus behavior stay native; verify focus is not trapped.
-- The reference's own wheel smooth-scroll is ~600 ms per wheel animation on screens > 767 px with acceleration/pulse and keyboard support; Lenis is the modern equivalent. Do not copy the custom wheel loop.
+- Use the project's existing scroll solution when available. Provide a native path if enhancement fails.
 
 ### 2. Curtain footer reveal (pure CSS)
 
@@ -122,7 +128,7 @@ lines.forEach((line) => {
 ```
 
 - **Default state visible:** create masks only after JS init and only when motion is allowed; without JS or with reduced motion the lines are plain ink text (contrast 15.5:1). Revert SplitType on cleanup/resize; re-run after fonts load.
-- Equivalent approaches are fine: Motion `useScroll` + `useTransform` per line, or a background-coloured overlay with `transform-origin: right` and `transform: scaleX(var(--veil))`. Reduce `--veil` from 1 to 0 as the line crosses the viewport centre; reverse on scroll back. Only add the overlay when motion is permitted and JS is active. Do not animate `width/height/top/left` (`gate.sh` flags it); transforms/clip-path only.
+- Equivalent approaches are fine: Motion `useScroll` + `useTransform` per line, or a background-coloured overlay with `transform-origin: right` and `transform: scaleX(var(--veil))`. Reduce `--veil` from 1 to 0 as the line crosses the viewport centre; reverse on scroll back. Only add the overlay when motion is permitted and JS is active. Do not animate `width/height/top/left` for this reveal. Prefer transforms or clip-path.
 - Keep the lines real text; no canvas/SVG text substitution.
 
 ### 4. Wireframe sphere (canvas 2D)
@@ -149,12 +155,12 @@ lines.forEach((line) => {
 ## Anti-copy rules
 
 - Do not reuse the reference's name, texts ("Big Brands. Small Brands. Your Brands."), map with country pins and flags, LinkedIn/WhatsApp brand colours, Manrope, or its exact section copy.
-- Do not ship Vanta/three.js for the sphere by default — the canvas-2D sphere is the house implementation. GSAP + ScrollTrigger + SplitType + Lenis are the expected motion stack; do not copy the reference's scripts or parameters.
-- Do not copy the lime palette into a brand that has its own colour: the *structure* (white field → saturated field → giant type → twin cards → curtain footer) is the style; the lime is the default skin. Keep contrast measured if you swap.
-- Do not add more than this one scroll scene; no parallax stacks, no cursor followers, no extra pinning.
+- A simple projected sphere can use canvas 2D. Reuse the project's motion tools for more elaborate scenes. Check dependencies before adding libraries.
+- Keep approved brand colours. Use the saturated field to signal a change of subject and remeasure the resulting pairs.
+- Avoid stacked parallax effects, competing pinned layers and cursor followers. Keep controls reachable whenever content grows.
 - Do not fake metrics/logos in the lime cards or works captions — in a demo every invented project is labelled; real reviews only in real projects.
-- No AI chrome: no "[ ABOUT THE STUDIO ]" eyebrows, no descriptor under the wordmark, no "DEMO" pill, no initials avatars, no credits in the footer, no default Inter/Roboto, no purple/violet gradient, no glass cards, no four identical pale icon cards, no fade-up on every section, no gradient text or neon glow.
+- No AI chrome: no "[ ABOUT THE STUDIO ]" eyebrows, no descriptor under the wordmark, no "DEMO" pill, no initials avatars, no purple/violet gradient, no glass cards, no four identical pale icon cards, no fade-up on every section, no gradient text or neon glow.
 
 ## Worked example
 
-Karkas (fictional 3D-visualization studio, Cormorant Garamond display + Onest body): capsule header, sphere hero, lime field with wireframe diagram + four hairline principle rows, 6 works, giant lines "Light. / Material. / Frame." with the veil wipe, dark/light twin cards, pill footer with a watermark. Use the static layout as the fallback. For the overlay-veil variant, Lenis inertia scroll, curtain footer reveal and line-mask scrub, see Motion above and `../stack.md`.
+For an architecture practice, place a section drawing of one completed building across the white opening. Repeat a detail of its stair at the same angle in the project photograph, then show the material decision that resolved the constraint. A line reveal can connect those views. In a static layout the drawing, caption and photograph still tell the story. End with a project inquiry grounded in the actual services.

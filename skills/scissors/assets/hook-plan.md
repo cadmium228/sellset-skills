@@ -9,7 +9,7 @@
 - What the viewer will be able to explain or do afterward: [one sentence]
 - Desired viewer action: [follow / try a sample / buy / other, if applicable]
 - Tone and voice: [conversational / dry / humorous, and what to avoid]
-- Direction: [where the viewer looks first, what shifts their attention and where to hold. Include an approved profile if relevant]
+- Direction: [where the viewer looks first, what shifts attention and where to hold. If reusing a profile, name its version, retained decisions and local exceptions]
 - Available material: [footage / screencast / animation / graphics / voiceover / idea only]
 - Music and tempo: [file, BPM, selected excerpt, source, or “none”]
 - Lyrics: [synced / plain / none / unnecessary]
@@ -17,7 +17,7 @@
 
 ## Promise and payoff
 
-- Payoff: [exact answer, result or resolution and where it comes from]
+- Payoff: [exact answer or resolution, the last visible action or spoken line and its source]
 - First frame: [what catches the eye and why this viewer cares]
 - Opening line: [exact words that add to the picture, or “no speech” and the opening sound or silence]
 - On-screen text at the start: [brief optional text beyond speech captions, or “none”]
@@ -62,4 +62,4 @@ For ideas, use `Variant | First frame | Line or sound | Next action | Why keep w
 - Most likely drop-off point: [first frame / proof / middle / ending]
 - What to measure after publishing: [available metric and expected direction, e.g. higher retention at the first demonstration if a curve is available]
 - One change for the next iteration: [one variable and what stays fixed]
-- Results and observations: complete after publishing using real data. Never invent results.
+- Results and observations: after publishing, identify the cut, data source, audience and reporting window if known. Link measured changes to markers, distinguish possible explanations, and state what would weaken the hypothesis. Leave unavailable results open.

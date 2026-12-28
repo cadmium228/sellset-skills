@@ -107,7 +107,7 @@ Metric availability varies by platform, report type, and video length. If a repo
 
 1. Choice to watch, if reported: check the first frame, opening line, and how well they match expectations set by the traffic source.
 2. Average view duration and average percentage viewed: consider both alongside the actual video length. Do not optimize one percentage at any cost.
-3. Retention curve, if available: match dips and rewatches to specific markers in the plan.
+3. For a retention curve, use `retention.md` to locate measured changes in the published cut. A rise alone cannot identify a rewatch or its cause.
 4. Likes, comments, shares, and subscriptions: treat them as distinct reactions, not substitutes for retention or satisfaction.
 
 ### TikTok

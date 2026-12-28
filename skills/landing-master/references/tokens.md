@@ -1,8 +1,44 @@
 # Tokens and CSS starter
 
-Start with `tokens.css` and the shared base and components below. Use the reference blue palette (Set A), Pulse in chalk & jade (Set B), Contour in lime (Set C) or Vitrine on a dark canvas with white sheets (Set D). For a monochrome fashion capsule like SAINT, use an achromatic inversion palette with CSS custom properties in `src/styles/tokens.css` and local `@font-face` rules in `global.css`. Sets E–O live in the individual specs (`styles/<name>.md` → Tokens), each with a complete `:root` block using the same variable names as the base below. For measured contrast, see `visual-language.md` → Palette sets and each spec’s Palette section.
+Use the project's existing tokens first. For a new system, combine the low-specificity defaults below, **one** direction, then the relevant base and component rules in §§3–4. For Pulse start with B or substitute A’s colours in B. Contour uses C, Vitrine D. Sets E–O live under **Tokens** in [each style](style-picker.md). Keep alternate skins’ colour pairs together. Check the rendered pair on each actual surface, including hover and focus. See [visual language](visual-language.md) for palette notes.
 
-## 1. tokens.css (Set B · chalk & jade, Warm Nose example)
+## Shared defaults
+
+Each set supplies the main text, background, action and focus colours, fonts and layout. Map local names to these roles once. The component consumes `--action-bg`, `--action-ink` and `--action-border`. Outline styles can override these independently of the filled hover pair. Neutrals and control states are resolved again on a new `data-surface` because CSS variables inherited from an ancestor retain that ancestor’s computed values. Place these named surfaces side by side. If nesting, restore the inner surface’s own colour roles explicitly.
+
+```css
+:where(:root) {
+  --radius-control: 0px;  --radius-card: 0px;  --radius-media: 0px;
+  --text-lead: 1.125rem;  --text-card: 1.25rem;
+  --dur-press: 120ms;  --ease-out: ease-out;
+  --dur-ui: 240ms;  --dur-reveal: 650ms;  --stagger-item: 60ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --grid-gap: 1rem;  --z-header: 40;
+  --panel-bg: #161a20;  --focus-on-dark: #fff;
+  --on-media: #fff;  --danger-on-dark: #ffb4ab;  --danger: #a01812;
+}
+:where(:root, [data-surface]) {
+  --surface: var(--bg);  --bg-2: var(--surface);  --surface-tint: var(--bg-2);
+  --hairline: var(--ink-2);  --field-border: var(--ink-2);
+  --focus-halo: var(--bg);
+  --accent-text: var(--ink);  --accent-tint: var(--surface);
+  --accent-hover: var(--accent);  --on-accent-hover: var(--on-accent);
+  --accent-pressed: var(--accent-hover);  --on-accent-pressed: var(--on-accent-hover);
+  --action-bg: var(--accent);  --action-ink: var(--on-accent);
+  --action-border: transparent;  --action-bw: 1px;
+  --disabled-bg: var(--bg);  --disabled-ink: var(--ink-2);
+}
+:where([data-surface="dark"]) {
+  color-scheme: dark;
+  --bg: var(--panel-bg);  --ink: #fff;  --ink-2: #ddd;
+  --focus: var(--focus-on-dark);  --danger: var(--danger-on-dark);
+  --accent: #fff;  --on-accent: var(--panel-bg);  --accent-hover: #e4e8ec;
+}
+```
+
+Choose a face for the actual language and its role. Onest is a bundled example and fallback. Replace `--font-sans` with the approved stack or reuse it as `--font-display` for a single-family design. Copy the font file and licence only when shipping it, and resolve the font URL relative to the CSS.
+
+## 1. tokens.css (Set B · chalk & jade)
 
 ```css
 :root {
@@ -15,6 +51,8 @@ Start with `tokens.css` and the shared base and components below. Use the refere
   --accent: #0f6b63;  --accent-hover: #0b5852;  --accent-pressed: #084742;
   --accent-text: #0c5b54;  --accent-tint: #e3efec;  --on-accent: #ffffff;  --focus: #0c5b54;
 
+  --panel-bg: var(--brand-deep);  --panel-action: var(--accent);
+  --panel-hover: var(--accent-hover);  --panel-pressed: var(--accent-pressed);
   --brand-deep: #0c2b2c;  --brand-deep-ink: #cfe0dc;  --brand-deep-line: rgb(255 255 255 / .16);
   --focus-on-dark: #9fe3d4;
   --on-media: #ffffff;  --on-media-2: rgb(255 255 255 / .84);
@@ -52,12 +90,16 @@ Start with `tokens.css` and the shared base and components below. Use the refere
 
   --z-raised: 10; --z-header: 40; --z-overlay: 100;
 }
+[data-surface="dark"] {
+  --accent: var(--panel-action);  --on-accent: #fff;  --action-border: #fff;
+  --accent-hover: var(--panel-hover);  --accent-pressed: var(--panel-pressed);
+}
 @media (min-width: 48rem) { :root { --header-h: 4.5rem; } }
 ```
 
 ## 2. tokens.css (Set A · reference blue)
 
-Same structure; swap the color block:
+Use Set B with the following colour overrides inside its `:root`. Keep its panel aliases and the dark surface rule.
 
 ```css
 --bg: #ffffff;  --bg-2: #f9f9f9;  --surface: #ffffff;  --surface-tint: #f2f7fc;
@@ -71,7 +113,7 @@ Same structure; swap the color block:
 --danger: #d70015;  --danger-on-dark: #ffb4ab;  --success: #207a39;  --success-on-dark: #9be3bd;
 ```
 
-Measured (Set B): white on `#0f6b63` 6.36; `#0c5b54` on `#e3efec` 6.75; `#53625e` on `#f4f5f1` 5.85; white on `#0c2b2c` 15.03; `#9fe3d4` on `#0c2b2c` 10.31; `#b3261e` on `#f4f5f1` 5.97; `#166a41` on `#f4f5f1` 6.05. (Set A examples: white on `#0564c6` 5.76; `#0564c6` on `#f2f7fc` 5.35; `#707070` on `#f9f9f9` 4.70.) Re-run `<skill-dir>/scripts/contrast.py` after any change.
+Measured (Set B): white on `#0f6b63` 6.36; `#0c5b54` on `#e3efec` 6.75; `#53625e` on `#f4f5f1` 5.85; white on `#0c2b2c` 15.03; `#9fe3d4` on `#0c2b2c` 10.31; `#b3261e` on `#f4f5f1` 5.97; `#166a41` on `#f4f5f1` 6.05. (Set A examples: white on `#0564c6` 5.76; `#0564c6` on `#f2f7fc` 5.35; `#707070` on `#f9f9f9` 4.70.) For new opaque colour pairs, use `<skill-dir>/scripts/contrast.py` when a measurement is warranted.
 
 ## 2b. tokens.css (Set C · lime contour, style Contour)
 
@@ -84,6 +126,9 @@ Measured (Set B): white on `#0f6b63` 6.36; `#0c5b54` on `#e3efec` 6.75; `#53625e
   --lime: #adf28c;  --lime-2: #b2f991;  --lime-hover: #9de874;
   --ink: #242424;  --ink-hover: #3a3a3a;  --ink-2: #6b6b6b;  --ink-2-lime: #3d4a36;  --ink-3: #8a8a8a;
   --deep: #002013;  --hairline: #e8e8e8;  --line-dark: rgb(255 255 255 / .42);
+  --accent: var(--ink);  --on-accent: #fff;  --accent-hover: var(--ink-hover);
+  --radius-control: var(--radius-pill);  --panel-bg: var(--dark);
+  --font-display: "Cormorant Garamond", Georgia, serif;
   --dark: #242424;  --on-dark: #ffffff;  --on-dark-2: rgb(255 255 255 / .62);
   --focus: #242424;  --focus-on-dark: #adf28c;
   --danger: #b3261e;  --danger-on-dark: #ffb4ab;  --success-on-dark: #adf28c;
@@ -114,9 +159,11 @@ Measured (Set B): white on `#0f6b63` 6.36; `#0c5b54` on `#e3efec` 6.75; `#53625e
 
   --z-header: 40;  --z-overlay: 100;
 }
+[data-surface="lime"] { --bg: var(--lime);  --ink-2: var(--ink-2-lime);  --accent-hover: var(--ink-hover); }
+[data-surface="dark"] { --accent: var(--lime);  --on-accent: var(--dark);  --accent-hover: var(--lime-hover); }
 ```
 
-Set C rules: ink on lime, never white on lime; muted text on the lime field uses `--ink-2-lime`; `#b2f991` cards sit on the `#adf28c` field by tone only (all text ink); hero/H2 weight 300–400, giant lines weight 500; buttons and tabs are 999 px pills. Full geometry, blocks and scroll recipes: `styles/contour.md`.
+Set C rules: ink on lime, never white on lime; muted text on the lime field uses `--ink-2-lime`; `#b2f991` cards sit on the `#adf28c` field by tone only (all text ink); hero/H2 weight 500, giant lines weight 500; buttons and tabs are 999 px pills. Full geometry, blocks and scroll recipes: `styles/contour.md`.
 
 ## 2c. tokens.css (Set D · vitrine, style Vitrine)
 
@@ -125,20 +172,23 @@ Set C rules: ink on lime, never white on lime; muted text on the lime field uses
   color-scheme: dark;
 
   /* Dark canvas + white sheets */
-  --bg: #1b1b1b;  --sheet: #ffffff;  --sheet-2: #f5f5f5;
+  --canvas: #1b1b1b;  --bg: var(--canvas);  --sheet: #ffffff;  --sheet-2: #f5f5f5;
   --card-dark: #242424;  --on-dark: #ffffff;  --on-dark-2: #b5b5b5;  --on-dark-3: #9d9d9d;
-  --ink: #1b1b1b;  --ink-2: #5b5b5b;  --ink-3: #8a8a8a;
-  --hairline: #e6e6e6;  --line-dark: rgb(255 255 255 / .16);  --watermark: #e0e0e0;
+  --ink: var(--on-dark);  --ink-2: var(--on-dark-2);  --surface: var(--card-dark);
+  --sheet-ink-2: #5b5b5b;  --ink-3: #8a8a8a;
+  --font-display: "Playfair Display", Georgia, serif;  --header-h: 4rem;
+  --hairline: var(--line-dark);  --line-dark: rgb(255 255 255 / .16);  --watermark: #e0e0e0;
   --dot: #dcdcdc;  --stripe: #e3e3e3;  --giant: #d2d2d2;   /* decorative: hero dots, stage stripes, giant word */
 
   /* Coral accent (only on dark fields / shapes / chips — never text on white) */
   --accent: #ff8562;  --accent-strong: #f95d51;  --green: #62c584;
-  --focus: #ff8562;            /* on dark; .sheet { --focus: #1b1b1b; } */
-  --danger: #b3261e;  --danger-on-dark: #ffb4ab;
+  --on-accent: var(--canvas);  --accent-hover: var(--accent-strong);
+  --focus: var(--accent);  --danger: var(--danger-on-dark);
 
   --font-sans: "Onest", "Onest Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   /* Type: light display + giant wordmark wall */
+  --text-hero: var(--text-display);
   --text-wordmark: clamp(3.4rem, 0.5rem + 19.5vw, 18rem);
   --text-price: clamp(3rem, 2rem + 3.6vw, 4.5rem);
   --text-display: clamp(2rem, 1.2rem + 1.9vw, 2.5rem);
@@ -161,10 +211,16 @@ Set C rules: ink on lime, never white on lime; muted text on the lime field uses
   --dur-hover: 180ms;  --dur-reveal: 650ms;  --stagger-item: 60ms;
   --z-header: 40;  --z-overlay: 100;
 }
-.sheet { --focus: #1b1b1b; }   /* switch the focus ring token inside white sheets */
+[data-surface="sheet"] {
+  color-scheme: light;
+  --bg: var(--sheet);  --bg-2: var(--sheet-2);  --ink: var(--canvas);  --ink-2: var(--sheet-ink-2);
+  --hairline: #e6e6e6;  --focus: var(--ink);  --danger: #b3261e;
+  --accent: var(--ink);  --on-accent: var(--sheet);
+  --action-bg: transparent;  --action-ink: var(--ink);  --action-border: var(--ink);
+}
 ```
 
-Set D rules: the page is dark and the content is white — there is no grey middle field; coral is for dark surfaces, shapes and chips only (ink on coral is allowed: 7.20); on white sheets use ink, `--ink-2`, `--green`, `--danger`. Sheets have 72 px corners; outline buttons are 4 px. Full geometry, sheets and the cutout-over-wordmark recipe: `styles/vitrine.md`.
+Set D rules: the page is dark and the content is white — there is no grey middle field; coral is for dark surfaces, shapes and chips only (dark canvas text on coral has 7.20:1 contrast); on `data-surface="sheet"` use ink, `--ink-2` and `--danger`. Keep green on dark or use it with a dark label. Sheets have 72 px corners; outline buttons are 4 px. Full geometry, sheets and the cutout-over-wordmark recipe: `styles/vitrine.md`.
 
 ## 3. Base and utilities (shared by all sets)
 
@@ -172,31 +228,34 @@ Set D rules: the page is dark and the content is white — there is no grey midd
 @font-face { font-family: "Onest"; src: url("assets/fonts/Onest.ttf") format("truetype"); font-weight: 100 900; font-style: normal; font-display: swap; }
 *, *::before, *::after { box-sizing: border-box; }
 html {
-  font-size: 100%; background: var(--bg); color: var(--ink); font-family: var(--font-sans);
+  font-size: 100%; font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-synthesis: none;
   text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 1rem);
-  accent-color: var(--accent); caret-color: var(--accent);
 }
+html, [data-surface] { background-color: var(--bg); color: var(--ink); accent-color: var(--accent); caret-color: var(--ink); }
 body { margin: 0; min-block-size: 100svh; font-size: var(--text-body); line-height: 1.55; }
-h1, h2, h3, h4 { margin: 0; font-weight: 600; text-wrap: balance; overflow-wrap: break-word; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); text-wrap: balance; overflow-wrap: anywhere; }
+h1 { font-size: var(--text-hero); }
+h2 { font-size: var(--text-display); }
 p { margin: 0; text-wrap: pretty; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 img, video { display: block; max-inline-size: 100%; height: auto; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-halo); }
+@media (forced-colors: active) { :focus-visible { outline-color: Highlight; } }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 .container { inline-size: 100%; max-inline-size: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
 .section { padding-block: var(--section); }
-.section--band { background: var(--bg-2); }
+.section--band { background: var(--bg-2); } /* Same text and control palette only. */
 .accent { color: var(--accent-text); }
 .lead { font-size: var(--text-lead); line-height: 1.45; letter-spacing: -.005em; }
 .fine { font-size: var(--text-caption); line-height: 1.45; color: var(--ink-2); }
 .sr-only { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.nowrap { white-space: nowrap; }
+.nowrap { white-space: nowrap; } /* Only for short units known to fit the narrow layout. */
 ```
 
-On dark fields override the focus ring: `--focus-on-dark` (`#9fe3d4` Set B, `#fff` Set A) and apply it inside `.site-header`, `.hero`, `.booking__panel` with `:focus-visible { outline-color: var(--focus-on-dark) }`. Never use the dark ring on light surfaces.
+On a dark panel apply `data-surface="dark"` to the panel, including its controls. Keep the ring visible on both the control and its surroundings. Check focus at sticky headers and clipped edges. Keep the entire visible H1 legible at narrow widths and enlarged text. Only an additional decorative copy with `aria-hidden="true"` may be cropped.
 
 ## 4. Components (minimal recipes)
 
@@ -206,31 +265,38 @@ On dark fields override the focus ring: `--focus-on-dark` (`#9fe3d4` Set B, `#ff
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
   min-block-size: 44px; max-inline-size: 100%; padding: .7rem 1.35rem;
-  border: 1px solid transparent; border-radius: var(--radius-control);
+  border: var(--action-bw) solid transparent; border-radius: var(--radius-control);
   font: 600 .9375rem/1.25 var(--font-sans); text-align: center; text-decoration: none;
   white-space: normal; overflow-wrap: anywhere; cursor: pointer; touch-action: manipulation;
-  transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease, border-color var(--dur-hover) ease, transform var(--dur-press) var(--ease-out);
+  transition: transform var(--dur-press) var(--ease-out);
 }
-.btn:active:not(:disabled) { transform: scale(.97); }
-.btn--primary { background: var(--accent); color: var(--on-accent); }
-.btn--tinted  { background: var(--accent-tint); color: var(--accent-text); }
-.btn--ghost   { background: rgb(255 255 255 / .10); color: var(--on-media); border-color: rgb(255 255 255 / .45); }
+.btn--primary { background: var(--action-bg); color: var(--action-ink); border-color: var(--action-border); }
+.btn--tinted { background: var(--accent-tint); color: var(--accent-text); border-color: currentColor; }
+.btn--ghost { background: var(--panel-bg); color: var(--on-media); border-color: currentColor; }
 .btn--lg { min-block-size: 54px; padding: .9rem 1.75rem; font-size: 1rem; }
-.btn:disabled { cursor: not-allowed; background: rgb(255 255 255 / .16); color: rgb(255 255 255 / .72); }
 @media (hover: hover) and (pointer: fine) {
-  .btn--primary:hover { background: var(--accent-hover); }
-  .btn--tinted:hover { background: color-mix(in srgb, var(--accent-tint) 86%, var(--accent) 14%); }
-  .btn--ghost:hover { background: rgb(255 255 255 / .18); border-color: rgb(255 255 255 / .72); }
+  .btn--primary:where(:not(:disabled, [aria-disabled="true"])):hover {
+    background: var(--accent-hover); color: var(--on-accent-hover);
+  }
+  .btn:is(.btn--tinted, .btn--ghost):where(:not(:disabled, [aria-disabled="true"])):hover { text-decoration: underline; }
+}
+.btn--primary:where(:not(:disabled, [aria-disabled="true"])):active {
+  background: var(--accent-pressed); color: var(--on-accent-pressed);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn:where(:not(:disabled, [aria-disabled="true"])):active { transform: translateY(1px); }
 }
 .icon-btn { display: inline-flex; align-items: center; justify-content: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
 .icon-btn--outline { border: 1px solid var(--field-border); background: var(--surface); color: var(--ink); }
-.icon-btn--outline:disabled { color: var(--ink-3); border-color: var(--hairline); cursor: not-allowed; }
+:is(.btn, .icon-btn):is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed; color: var(--disabled-ink); background: var(--disabled-bg); border: 1px dashed currentColor;
+}
 .media-toggle { display: inline-flex; align-items: center; gap: .5rem; min-block-size: 44px; padding: .5rem .85rem; border: 1px solid rgb(255 255 255 / .38); border-radius: var(--radius-control); background: rgb(12 31 25 / .55); color: #fff; font: 500 .8125rem/1 var(--font-sans); letter-spacing: .02em; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 ```
 
-Hover and pressed always darken; focus ring is immediate (never animated). Buttons are a designed family (see `visual-language.md` §4): no arrow on every CTA, no generic floating round play triangle — the hero video uses the labelled `.media-toggle` with a custom two-bar/play SVG.
+Switch both colours together when inverting a button. Avoid a low-contrast midpoint from animating opposing fills and labels. Apply style-specific motion only under `prefers-reduced-motion: no-preference`. Keep focus immediate. Use native `disabled` for unavailable buttons, explain why nearby, and block activation explicitly for custom controls using `aria-disabled`. See [forms](forms.md) for a disconnected demo and [visual language](visual-language.md) §4 for button treatments.
 
-### Service card
+### Service card (when applicable)
 
 ```css
 .svc-card { display: flex; flex-direction: column; min-inline-size: 0; background: var(--surface); border-radius: var(--radius-card); overflow: clip; }
@@ -240,15 +306,15 @@ Hover and pressed always darken; focus ring is immediate (never animated). Butto
 .svc-card__title { font-size: var(--text-card); line-height: 1.25; letter-spacing: -.012em; }
 .svc-card__desc { margin-block: .5rem 1.1rem; font-size: .9375rem; line-height: 1.55; color: var(--ink-2); }
 .specs { margin: auto 0 0; padding-block-start: .95rem; border-block-start: 1px solid var(--hairline); display: grid; gap: .3rem; }
-.specs > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.specs > div { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; }
 .specs dt { font-size: .875rem; font-weight: 500; color: var(--ink-2); }
-.specs dd { margin: 0; font-size: .9375rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.specs dd { margin: 0; font-size: .9375rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .svc-card__cta { margin-block-start: 1rem; align-self: flex-start; }
 ```
 
 Grid: `grid-template-columns: repeat(6, minmax(0,1fr))`; cards span 2; cards 4–5 span 3 and become `display: grid; grid-template-columns: .82fr 1.18fr` with the photo filling the left side. Under 64 rem: 2 columns, card 5 spans both; under 40 rem: 1 column.
 
-### Fields on the dark panel
+### Fields on `data-surface="dark"`
 
 ```css
 .field__id { /* label above */ font-size: .875rem; font-weight: 500; color: rgb(255 255 255 / .88); }
@@ -258,13 +324,13 @@ Grid: `grid-template-columns: repeat(6, minmax(0,1fr))`; cards span 2; cards 4�
   color: #fff; font: inherit; font-size: 1rem;
 }
 .field__input::placeholder { color: rgb(255 255 255 / .68); opacity: 1; }
-.field__input:focus { outline: 0; border-color: #fff; background: rgb(255 255 255 / .11); }
-html[data-input="keyboard"] .field__input:focus-visible { outline: 2px solid var(--focus-on-dark); outline-offset: 2px; }
+.field__input:focus { border-color: #fff; background: rgb(255 255 255 / .11); }
+.field__input:disabled { cursor: not-allowed; opacity: 1; color: var(--disabled-ink); border-style: dashed; }
 .field__input[aria-invalid="true"] { border-color: var(--danger-on-dark); }
 .field__error { margin-block-start: .35rem; font-size: .8125rem; line-height: 1.35; color: var(--danger-on-dark); }
 .select { position: relative; }
 .select select { appearance: none; padding-inline-end: 3rem; cursor: pointer; }
-.select select option { background: #fff; color: var(--ink); }
+.select select option { background: var(--bg); color: var(--ink); }
 .select__chevron { position: absolute; inset-block-start: 50%; inset-inline-end: 1rem; inline-size: 1rem; block-size: 1rem; translate: 0 -50%; pointer-events: none; }
 ```
 
@@ -281,16 +347,15 @@ Blended boundaries measured on `#0c2b2c`: 42 % white ≈ 3.4:1; 68 % white place
 
 H2: `font-family: var(--font-display); font-size: var(--text-display); line-height: 1.08; letter-spacing: -.015em; max-inline-size: 17ch` (retune tracking for the chosen display face). On ≥ 60 rem the note sits in a right column aligned to the bottom of the heading block.
 
-- No eyebrow line above the heading (no "[ SERVICES ]", no tracked-out category, no descriptor under the logo).
+- Omit a redundant eyebrow. Keep useful issue numbers, dates or locations.
 - Accent phrase only on 1–3 key headings in Pulse; none in Contour / Vitrine.
 - Demo marking is plain fine print: `<p class="fine">Demo landing: …</p>` — no `demo-badge` pill class.
 
 ## 5. Wiring interactions on top of these tokens
 
-See `recipes.md` and `stack.md` for the wiring patterns. Compare Sets E–O by taking the `:root` block from each style spec and scoping it to the matching first-screen container rather than letting the palettes overwrite one another.
+Use [recipes.md](recipes.md) and [stack.md](stack.md) as needed. Scope tokens to the component when comparing variants. Wire only the interactions that serve the selected direction.
 
-- **Pulse, Set B:** header state, mobile dialog menu, reveal-on-scroll, hero video gating + toggle, gallery rail, form validation + an explicit “nothing sent” demo state, service preselect.
-- **Contour, Set C:** capsule header state, canvas wireframe sphere, giant-line veil scrub, mobile menu, form validation + an explicit “nothing sent” demo state.
+- **Pulse, Set B:** header state, mobile dialog menu, reveal-on-scroll, hero video gating + toggle, gallery rail, live form validation or a clearly disabled demo, service preselect.
+- **Contour, Set C:** capsule header state, canvas wireframe sphere, giant-line veil scrub, mobile menu, live form validation or a clearly disabled demo.
 - **Vitrine, Set D:** static header + mobile sheet, cutout rise-in, gallery rail arrows, FAQ `<details>`, demo cart & specs dialogs with real state.
-- **First-screen comparison (styles 04–14, Sets E–O):** Copy button (`data-copy`), demo form (`data-demo`), `<dialog>` hotspots (`data-dialog`), marquee Pause (`data-marquee-toggle`, `aria-pressed`) and the nav scroll-spy — use one inline script for the comparison and limit motion to the two marquees.
-- Tokens are the single place to re-skin: change the colour block for a new brand, keep the structure and re-run contrast checks.
+- For other styles, start with the tokens in the selected specification. Set the palette in one place and re-evaluate affected contrast pairs after a change.

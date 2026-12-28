@@ -64,6 +64,8 @@ export function Edit() {
 
 To retime the impact, edit only `timing.markers.land` in the JSON and rerun `sync.py .`. Edit `cues.json` to change the sound, its level, or the take. Each run checks the saved WAV, build settings, and external file hashes. It reuses the existing version when possible and leaves earlier WAVs on disk. Select the intended version for export. Changes to color, text, or markers unused by the audio require no stem rebuild.
 
+Before building or reusing a SoundLayer mix, `sync.py` compares any separate audio timeline with `src/timing.json` when present. The frame rate, duration in frames and markers used by effects or speech must agree. `check_plan.py` applies the same comparison to project cues once `SoundLayer.tsx` or `sound-studio.json` exists. Prefer `"timing": "timing.json"` in `src/cues.json`. A standalone WAV rendered with `sound.py` can still use its own timing.
+
 ```bash
 S="$HOME/.agents/skills/scissors"
 python -I -X utf8 "$S/scripts/sync.py" . --check

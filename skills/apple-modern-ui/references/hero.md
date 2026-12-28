@@ -2,6 +2,8 @@
 
 Use this reference after deciding that an image or film carries the opening. If the visitor benefits more from seeing the task, use `art-direction.md` and let the task lead. For a live model, use `scene-direction.md` to frame the subject alongside the actual copy and controls, then `3d.md` for delivery.
 
+For examples of removing competing frames or repositioning controls, see [Composition](visual-examples.md#composition) and [Glass](visual-examples.md#glass).
+
 ## Compose around the actual frame
 
 Inspect the source at full size and as a thumbnail. Identify the part that must stay visible, the direction the subject faces, the brightest area and the space left for text. A crop that removes the one distinguishing feature defeats the purpose of the image. Check with the actual words, controls and navigation in place.

@@ -30,10 +30,9 @@ MAX_AGE = 30 * 24 * 3600  # metadata is 2.7 MB; refresh monthly
 
 # (role, family, when it fits). Every family here is listed with a cyrillic subset by Google.
 CURATED = [
-    ("headline", "Raleway", "HOUSE DEFAULT for all products: variable 100–900, geometric sans with the signature w; 800–900 display, 500–600 text"),
-    ("headline", "Onest", "selective alternative: modern Russian grotesque, very even Cyrillic; tech, minimal, poster cards"),
+    ("headline", "Onest", "modern Russian grotesque, even Cyrillic forms and clear numerals"),
     ("headline", "Montserrat", "geometric, wide; the classic marketplace face for CAPS headlines"),
-    ("headline", "Inter", "neutral UI grotesque; tight and legible at any size, the safe default"),
+    ("headline", "Inter", "neutral UI grotesque, compact labels and numerals"),
     ("headline", "Inter Tight", "Inter with narrower spacing for very large headlines"),
     ("headline", "Manrope", "geometric with squarish curves; tech, gadgets, food — friendly and round"),
     ("headline", "Golos Text", "clean Russian humanist grotesque; warm, good for food and everyday goods"),

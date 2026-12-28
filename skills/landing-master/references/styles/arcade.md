@@ -1,10 +1,10 @@
 # Style Arcade · playful pop
 
-**First-screen example (12 · Character-led):** Piggy, a children’s savings app. Pair the mascot with a scribbled underline and use a native dialog for the interactive preview. This is a fictional brief; mark any mockup as a demo in plain fine print.
+**First-screen example (Character-led):** Piggy, a children’s savings app. Pair the mascot with a scribbled underline and use a native dialog for the interactive preview. This is a fictional brief; mark any mockup as a demo in plain fine print.
 
 Bright flat colour, chunky rounded shapes, friendly illustration drawn for the brand and controls that feel like toys — while the page still reads like a product. Fun is the voice; clarity is still the job. Built from the playful and illustrated pages galleries file (Lapa Ninja "Illustration", Awwwards "Illustration" / "Colorful", Land-book "Pastel Colors") and the flat-minimal discipline that keeps them legible.
 
-Use for consumer apps, kids and education, fitness, food and snack DTC, pets, travel activities, games, family events and fintech for young users. The visitor is unaware or problem-aware, arrives from social on a phone, and decides in seconds. Selling structure: `../landing-structure.md`; evidence: `../best-practices.md` §1 (Playful / illustrated, Retro / Y2K, Memphis) and §3 (Mobile app).
+Use for consumer apps, kids and education, fitness, food and snack DTC, pets, travel activities, games, family events and fintech for young users. The visitor is unaware or problem-aware, arrives from social on a phone, and decides in seconds. See [page structure](../landing-structure.md) and [gallery observations](../best-practices.md) §1 (Playful / illustrated, Retro / Y2K, Memphis) and [offer examples](../offer-types.md) (Mobile app).
 
 ## When to pick it
 
@@ -29,12 +29,12 @@ Not for security, precision, medical, legal or enterprise products — playfulne
 
 Rules: the text on every fill is ink; white only on the dark stage; never white on `--teal`. Four colours plus white: lemon, teal, coral and the illustration's line colour. The retro skin swaps to pink, baby blue and lilac **only for a brand that owns them** — lilac is a violet the audits flag, so record it or choose a non-violet pastel.
 
-## Typography (display + Onest)
+## Typography example (display + Onest)
 
 - **Display face** — rounded and bold. Cyrillic pages: **Comfortaa** 700, **Nunito** 900, **Shantell Sans** (variable, with bounce axes), **M PLUS Rounded 1c** 800, **Rubik** 800–900. Latin-only: **Baloo 2** 800, **Quicksand** 700, **Varela Round**, **Lilita One**, **Chango**. Retro / pixel skin: **Press Start 2P**, **Pixelify Sans**, **Handjet**, **Tiny5** (Cyrillic) or **Silkscreen**, **Jersey 10**, **Micro 5** (Latin) — display only, never below 28 px. Coverage: `../design-cases.md` §5.
 - **Hero H1:** `clamp(2.4rem, 1.4rem + 4.6vw, 6rem)` · 38.4 → 96 px, weight 800–900, leading 1.0–1.04, tracking -0.02em, sentence case. One phrase may carry a hand-drawn underline (an SVG path with `stroke-dasharray`, drawn once on reveal).
 - **Section H2:** `clamp(1.6rem, 1.2rem + 1.8vw, 2.5rem)`, weight 800. **H3:** 20–22 px / 700.
-- **Onest body/UI:** 17 px / 400, leading 1.55–1.6; buttons Onest 700; captions 14 px `--ink-2`.
+- **Body/UI (e.g. Onest):** 17 px / 400, leading 1.55–1.6; buttons Onest 700; captions 14 px `--ink-2`.
 - **Handwritten notes are illustrations, not a third typeface:** arrows, circles and short notes are drawn as inline SVG (paths or outlined text) in the ink line colour.
 
 ## Surfaces, radii, buttons
@@ -50,7 +50,7 @@ Rules: the text on every fill is ink; white only on the dark stage; never white 
 - **Stage:** a full-bleed colour field (lemon, teal with ink text, or ink with white text) holds the hero and one chapter per page; blobs sit behind the product and the mascot.
 - **Illustration system:** flat vector, one stroke logic everywhere (2.5 px round-capped ink stroke, or no stroke and flat fills), four colours from the palette, simple characters. No 3D clay people, no gradient blobs, no sparkles — those are the AI-illustration tells.
 - **Cards:** fill or white, radius 28, no border (2 px ink border in the "sticker" skin), no shadow — or one soft `0 10px 24px rgb(20 20 20 / .08)`.
-- **Buttons:** pill or 16 px radius. Primary: ink fill, white label, Onest 700, 48–52 px; hover `scale(1.03)` 160 ms (the one springy gesture on the screen); press `scale(.97)`. Secondary: teal-ink or lemon fill with an ink label. Focus: 2 px ink ring, offset 3 px; lemon ring on ink.
+- **Buttons:** pill or 16 px radius. Primary: ink fill, white label, weight 700, 48–52 px; hover `scale(1.03)` 160 ms (the one springy gesture on the screen); press `scale(.97)`. Secondary: lemon fill with an ink label. Focus: 2 px ink ring, offset 3 px; lemon ring on ink.
 - **Icons:** rounded 2.5 px stroke, round caps, drawn from the product's world.
 - **Chips:** real UI states floating around the phone ("Goal reached +$10") — pill, white, soft shadow, each a fact the app really shows.
 
@@ -65,7 +65,7 @@ Rules: the text on every fill is ink; white only on the dark stage; never white 
 7. **Pricing:** free and premium as two rounded cards; a family plan as a third.
 8. **FAQ + final stage + footer:** `<details>` list; a closing stage on ink with a lemon button; a compact footer.
 
-## Motion
+## Optional motion
 
 - **Signature scene — the path draws:** as it enters the viewport the dotted path draws itself (`stroke-dashoffset` → 0, 900 ms) and each node pops (`scale(.6 → 1)`, 320 ms, a slight overshoot once); the mascot blinks (a two-frame CSS animation, paused off-screen).
 - **Supporting:** button scale on hover and press; cards lift 4 px; chips float ≤ 6 px on a slow loop — one gesture per screen, all off under reduced motion.
@@ -77,11 +77,11 @@ Rules: the text on every fill is ink; white only on the dark stage; never white 
 - **768:** H1 ≈ 56 px; phone under the text, centred; path horizontal if it fits, else vertical.
 - **390 / 320:** H1 37–40 px; the phone is cropped at the bottom of the stage; chips stack under the CTAs or hide (they are decoration, the CTAs are not); path vertical; tap targets ≥ 44 px.
 
-## Gates and waivers
+## Adapt to the material
 
-- `template_gate.py`: no expected findings. Emoji are banned — the mascot and icons are SVG.
-- `slop_audit.py`: the centred hero passes as long as nothing pill-shaped sits above the H1; the three feature crops are not identical siblings (alternating sides, different classes) so they do not register as an icon-card row.
-- **Default-plan check:** Arcade spends its one tick on **three numbered steps** (the path). Its hero is a single centred stage rather than a split; the pricing is cards; the closing is a stage with a button, not a form band.
+Illustrate the actual change. A savings app can fill a drawn outline of the child’s chosen goal as a contribution is added. A language app can turn a learner’s own sentence into an illustrated scene. Use approved examples and make the result readable as text. A mascot or path is optional.
+
+A centred stage can work when the product remains the focus. On a phone keep the real control next to its result. Move floating chips away from text and touch targets.
 
 ## Anti-copy rules
 
@@ -94,9 +94,11 @@ Rules: the text on every fill is ink; white only on the dark stage; never white 
 
 - Playful / illustrated pages explain through custom illustration, rounded type, bright or pastel flat fills and springy micro-interactions; they fail on an inconsistent finish and for security, precision and medical products (§1 #13).
 - Retro / Y2K: pick three tropes at most, or it looks dated instead of intentional (§1 #12). Memphis: clutter is the risk (§1 #20).
-- Mobile app: a benefit of 30 characters or fewer, real in-app footage, official badges, trial length and renewal stated (§3 Mobile app).
+- Mobile app: a concise benefit, real in-app footage, official badges, trial length and renewal stated ([offer examples](../offer-types.md), Mobile app).
 
 ## Tokens · Set I
+
+Use the [shared defaults and components](../tokens.md) with this set.
 
 ```css
 :root {
@@ -106,6 +108,9 @@ Rules: the text on every fill is ink; white only on the dark stage; never white 
   --teal: #0f9b8e;  --teal-ink: #0f7f75;  --coral: #ff6b57;  --on-ink: #ffffff;
   --focus: #141414;  --focus-on-ink: #ffe33d;
   --danger: #b3170f;  --success: #1a7a3c;
+  --bg-2: var(--lemon);  --surface: var(--bg);
+  --accent: var(--ink);  --on-accent: var(--on-ink);  --accent-hover: #303030;
+  --accent-tint: var(--lemon);  --panel-bg: var(--ink);  --focus-on-dark: var(--focus-on-ink);
 
   --font-display: "Nunito", "Onest", system-ui, sans-serif;
   --font-sans: "Onest", "Onest Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

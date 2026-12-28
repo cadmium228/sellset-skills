@@ -227,14 +227,23 @@ For a section with music, use one `Audio` from `@remotion/media` with `staticFil
 
 ## 17. Word-synced captions over footage
 
-Check speech and timing against `captions.md` first. If the `pages` groups are already verified and their `startMs` and `endMs` are measured from the start of the final speech track on the shared timeline, no additional packages are needed. Use the following in the root composition.
+Prepare `src/speech.json` with `speech_timing.py --captions` per `captions.md` §1. Use `--protect` for spoken reveals and `--regions` for scene-specific placement. Copy the current `assets/CaptionLayer.tsx` into `src/`, load Manrope first and mount once above the picture at composition time zero.
+
+```tsx
+import {CaptionLayer} from './CaptionLayer';
+import speech from './speech.json';
+import timing from './timing.json';
+
+export const Captions = () => <CaptionLayer track={speech} markers={timing.markers} />;
+```
+
+Pass the current markers whenever the track uses reveals or regions. The component stops on stale markers, changed layout dimensions or text overflowing its reserved band. Rebuild the track after changes, including changes to the crop or scene content. For a verified word highlight, add `highlight accent="#89F9D1"`. The text stays still and the color clears between words. For a custom renderer with preverified, nonoverlapping pages, compare the frame time directly and honor any placement in `layout` and `page.bottomPx`.
 
 ```tsx
 const {fps} = useVideoConfig();
-const frame = useCurrentFrame();
-const at = (ms: number) => Math.round(ms * fps / 1000);
-const page = pages.find(p => at(p.startMs) <= frame && frame < at(p.endMs));
-return page ? <div style={captionStyle}>{page.text}</div> : null;
+const ms = useCurrentFrame() * 1000 / fps;
+const page = pages.find(p => p.startMs <= ms && ms < p.endMs);
+return page ? <div style={{...captionStyle, whiteSpace: 'pre-wrap'}}>{page.text}</div> : null;
 ```
 
-Check for zero-length intervals after rounding. Inside `Sequence`, use the local frame number. Highlight the active word only if you have real word-level timestamps. `@remotion/captions` and `@remotion/install-whisper-cpp` are optional dependencies outside the standard template.
+A cue starting at 1010 ms at 30 fps first appears on frame 31. In a nested `Sequence`, use local cue times or map its local frame back to the shared timeline. Keep words without reliable timing plain. The template requires no extra packages.

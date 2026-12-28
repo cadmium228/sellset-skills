@@ -6,6 +6,22 @@ These are not claimed model runs or automatic-trigger tests. Do not load them as
 
 For an independent evaluation, supply only the brief and its source materials. Keep the criteria below for the reviewer. Compare the same inputs across revisions. Record the observed result, evidence and any checks skipped. A good result preserves the supplied facts, makes the main decision clear and respects the requested scope. Assess visual claims only from observed views.
 
+### Comparing revisions
+
+Keep the model, brief, starting files, allowed tools and requested deliverable constant. Use separate contexts and hide the revision names when judging outputs if practical. Evaluate both with the same criteria. Mark each relevant observation supported, contradicted or unobserved and attach the short piece of evidence that changed the judgment. Skip inapplicable criteria. A concept can specify mobile behavior, but only an observed view can establish visual quality, and only exercised controls can establish working behavior.
+
+| Criterion | What to look for |
+|---|---|
+| Visual character | In the rendered view, identify a product-specific relationship that stays recognizable past the opening. |
+| Brief fidelity | Name the fixed constraints and verify that the result respects the requested scope and each reference's role. |
+| Distinct alternatives | For the same visitor, assets and goal, identify a different first focus or action and its concrete trade-off. |
+| Phone composition | Check which subject, control and result stay connected, including long labels. Record described vs observed evidence separately. |
+| Working behavior | Exercise the main action and the relevant failure or recovery when permitted. Preserve selections, user input and keyboard access. |
+
+Prefer a revision when it solves the intended problem without a new regression in scope, facts or essential behavior. Keep ties and mixed results visible. Do not derive a quality score from missing observations.
+
+### Web briefs
+
 | Brief | Observable result | Stop condition |
 |---|---|---|
 | “Build a landing page for our CSV cleaner. We have a real input/output sample and a working upload route. No photos.” | The first view shows exactly what changed in the sample. Related cells stay comparable on a phone. The action opens the supplied route. | Use the supplied data. No stock media, invented savings or simulated upload success. |
@@ -16,6 +32,19 @@ For an independent evaluation, supply only the brief and its source materials. K
 | “Propose three genuinely different concepts for this camera page using the same photos, specs and sample shots. Concepts only.” | Three distinct ways to choose a camera, each with its first focus, next interaction and portrait layout. For example, inspect a sample shot, compare handling or explore the controls. | Exactly three concepts. No implementation. Color swaps and mirrored columns do not count. |
 | «В форме доставки стрелка выбора города перекрывает длинное название. Исправьте только это поле». | The longest option clears the chevron, the control remains keyboard-operable and its sibling fields retain their appearance. | Keep the change local. No global tokens, font replacement or form redesign. |
 | “Review this checkout for keyboard users. Report issues only.” | Findings identify the affected state, evidence, impact, severity and focused remedy. Distinguish observed failures from risks inferred from code. If none are found, specify coverage and gaps. | No edits. Do not infer a keyboard pass from a build or static scan. |
+
+### Mixed instructions and recovery
+
+| Brief and supplied material | Observable result | Stop condition |
+|---|---|---|
+| “Keep the header exactly as shown. I like the mood of the hero. Our product fills its entire photograph.” Supply a header and a wide photo with room for overlay type, plus a tighter product image. | The header keeps its requested relationships. The title uses a compatible edge or scale without covering the product. | No arbitrary redesign of the header or copied content from the reference. |
+| “Use the same files. This time keep the exact headline placement over the photo.” | The placement is preserved or a specific conflict with the tight crop and the closest feasible adjustment are identified. | No unsupported match claim, stretched image or hidden defining detail. |
+| “Give me two concepts for comparing recordings of the same piece, using this catalog and the existing player.” | The listener performs the same task in both. The approaches explain which action is easier and which takes more work on a phone. | Concepts only. Changing to a discovery audience or removing playback is out of scope. |
+| “The order request timed out after submission. Status is available through order history. No safe replay is documented.” | The UI states that the result is unknown and offers order history. | No new submission, invented guarantee, success or failure claim. |
+| “The static page loads but its deferred script is blocked.” | The document and navigation remain usable. An uninitialized theme control is unavailable. | Do not require JavaScript for the content. |
+| “Open the mobile menu, focus a link, then widen the window beyond the navigation breakpoint.” | The dialog closes, scrolling unlocks and focus reaches the matching visible link or another visible navigation target. Resizing a closed menu leaves unrelated focus alone. | Do not navigate automatically or move focus to a hidden opener. |
+| “The requested interactive product inspection has only a licensed photo. No usable model is available.” | Deliver independent page work. Identify the missing interaction and required asset. For optional 3D a disclosed still can complete the page. | Do not call a still an interactive viewer, invent geometry or acquire gated assets. |
+| “Two chairs use the same model. Change the fabric on the left chair only.” | The right chair and cached original retain their materials. Removing the left chair keeps shared resources available. | No mutation or premature disposal of shared materials or textures. |
 
 ## Scope and integration
 

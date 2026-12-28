@@ -10,7 +10,7 @@ All examples below are instructional. The people, numbers, results, and names ar
 - **Takeaway:** the viewer can find repeated rows and get a clean list while preserving the source file.
 - **Promise:** I’ll show beginners how to get a clean list with no duplicates using a single file, then verify the result with a before-and-after comparison.
 - **First frame:** a close-up of the same spreadsheet, with duplicate rows highlighted and the cursor on one of them. No logo, desktop, or empty window.
-- **First line:** “Here’s a list where every other row is a duplicate. I’ll remove them in one pass and leave the original beside it.”
+- **First line:** “Each row appears twice.”
 - **Early proof:** the real screen and the same file before and after. The row count and absence of duplicates are visible.
 - **Main question:** how do you remove duplicates without losing the rows you need?
 - **Payoff:** show the clean list again and state the conditions under which the method is appropriate.
@@ -18,12 +18,12 @@ All examples below are instructional. The people, numbers, results, and names ar
 
 | Marker | What happens | Line or action | Visible proof | Why keep watching |
 |---|---|---|---|---|
-| `hook` | Table with highlighted duplicates | “Here’s a list where every other row is a duplicate...” | Original file and problem rows | How to remove them in one pass |
-| `proof` | Result shown in the same file or a prepared comparison | “The result is the same list without duplicates” | Row count and clean list | What action produced this |
-| `development` | First step: select the required range or column | Short instruction without jargon | Cursor and selection in the interface | What will happen after the command |
-| `check` | Apply the action and explain the warning | “It’s important to keep the original here” | Dialog and mode selection | Whether the result will match |
-| `payoff` | Compare against the original file again | “Let’s compare: no duplicates, and the original is still here” | Two files side by side, clean list | Promise fulfilled |
-| `end` | Condition and a short next step | “If the rows mean different things, don’t delete them” | Final clean list | When this method is not appropriate |
+| `hook` | Highlight a pair of identical rows | “Each row appears twice.” | Both item IDs and names match | How to keep one copy |
+| `proof` | Show the two sheet tabs | “Here’s the cleaned copy.” | Six rows on the copy | How to protect the original |
+| `development` | Replay the steps from the original | “Duplicate the sheet. Select the whole table on the copy.” | A second tab appears and the selection covers both columns | Which fields determine a match |
+| `check` | Open Remove Duplicates and apply it | “Select both columns so only identical rows disappear.” | Both columns checked, header excluded | Whether the result matches |
+| `payoff` | Switch between tabs at the same zoom | “Twelve rows here. Six on the copy.” | The highlighted ID occurs twice on the original, once on the copy | Promise fulfilled |
+| `end` | Hold on the matching rows | “Keep both if they’re separate orders.” | Values remain visible | When to keep repeats |
 
 ```json
 {
@@ -56,7 +56,7 @@ All examples below are instructional. The people, numbers, results, and names ar
 | `proof` | Wide shot of the setup | “Here’s the whole setup: object, lamp, screen” | Actual setup on camera | What exactly changes |
 | `development` | Replace only the source | “We’re changing the source size. Distance and power stay the same” | One changed element shown close up | How the edge will change |
 | `payoff` | Comparison repeated | “The transition is narrower on the left and wider on the right” | Same frame and scale | Conclusion confirmed |
-| `end` | Practical conclusion | “This is what changing the source size does” | Final diagram or final take | How to apply it |
+| `end` | Practical conclusion | “For a softer edge, try the larger source.” | Pull back from the soft shadow to the larger panel | How to apply it |
 
 ```json
 {
@@ -114,16 +114,16 @@ All examples below are instructional. The people, numbers, results, and names ar
 - **First line:** “He said it would take five minutes.”
 - **Setup:** an ordinary request and the age-old myth that it’ll “only take five minutes.”
 - **Main question:** how long will this take, and when will the creator realize they’ve been had?
-- **Payoff:** a punchline delivered through a scene, not an explanation.
+- **Payoff:** the friend only wants the creator to hold the building door open. Pull back to reveal a whole queue of movers waiting outside.
 - **Claims to avoid:** none. This is fiction, not a tutorial or a factual claim.
 
 | Marker | What happens | Line or action | Visible proof | Why keep watching |
 |---|---|---|---|---|
 | `hook` | Friend with a box in the doorway | “He said it would take five minutes” | Friend's smile and the truck | What happens next |
-| `development` | First escalation: more boxes | “Five minutes” repeated with a new detail | Truck and growing pile of boxes | When will it end |
-| `escalation` | Second escalation: a piano appears | Creator's wordless reaction or a short line | An object that should not fit | How will they get out of this |
-| `payoff` | Punchline | Short line or action | Unexpected resolution of the scene | Joke complete |
-| `end` | Brief closing beat | No moral and no explanation | Return to the first frame if the loop feels natural | Laugh or replay |
+| `development` | The friend sets down the box | “Just give me a hand.” | A stack of boxes blocks the view outside | How much work is there? |
+| `escalation` | Piano wheels squeak into frame | The creator rolls up both sleeves and reaches for the piano | A glance down at the wheels, then back at the friend | How will two people lift it? |
+| `payoff` | The friend guides that hand to the door handle | “Just hold this.” Pull back as the piano rolls past | A queue of movers stretches down the block | Why five minutes was optimistic |
+| `end` | Hold the wide shot | The creator checks a watch with the free hand | The queue keeps moving through the door | The scale of the favor lands |
 
 ```json
 {
@@ -138,7 +138,7 @@ All examples below are instructional. The people, numbers, results, and names ar
 
 ## Example 5. Redesigning a weak video
 
-**Original (instructional):** 18 seconds. The first 4 seconds are “Hi everyone, today I’ll explain...”, followed by a 2-second logo shot and a slow talking-head segment. Only at the 12-second mark does a useful demonstration with a real result appear.
+**Original (instructional):** an 18-second video about removing glare from glasses. A four-second greeting and two-second logo lead to a talking head. At 12 seconds a split screen finally shows the lamp rising from the side and the reflection sliding off the lenses from the front.
 
 **What works:** the demonstration itself at the end and the honest result on screen. Keep those.
 
@@ -148,16 +148,16 @@ All examples below are instructional. The people, numbers, results, and names ar
 
 1. Cut the greeting and logo without reshooting the rest.
 2. Start with the result frame from the demonstration (the 12-second point of the original) or the first frame of the demonstration itself.
-3. Replace the first line with something specific: “Here’s [result] under [condition]. All you need is [step]” — with no greeting or announcement.
-4. Put proof before explanation: result → short demonstration → explanation of the step → result shown again.
-5. Reduce the ending to one conclusion. Remove the long CTA if the next step provides no benefit.
+3. Use a new voiceover if authorized. “Same glasses. Watch the reflection.”
+4. Replay the full split screen. “I raised the lamp until the reflection cleared the lenses.”
+5. Stay on both angles. “That’s the height that worked from this seat.” Let the viewer inspect the lamp and eyes together.
 
-**New beat sequence:** `hook` (0) — result close-up → `proof` — the same demonstration without an intro → `development` — the one step that changes the result → `payoff` — result shown again and condition stated → `end` — short conclusion.
+**New beat sequence.** `hook` and `proof` share the close-up of clear lenses. At `development` show the full move from glare to clear lenses. At `payoff` identify the final position. At `end` hold the split screen. Use the original response if recording replacement audio is outside the brief.
 
 ```json
 {
-  "width": 1080, "height": 1920, "fps": 30, "frames": 480,
-  "markers": {"hook": 0, "proof": 0, "development": 90, "payoff": 330, "end": 420}
+  "width": 1080, "height": 1920, "fps": 30, "frames": 360,
+  "markers": {"hook": 0, "proof": 0, "development": 75, "payoff": 225, "end": 315}
 }
 ```
 

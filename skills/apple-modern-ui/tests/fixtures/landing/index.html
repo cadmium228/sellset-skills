@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Fixture landing</title>
   <meta name="description" content="A known-good static page used by the skill maintenance tests.">
+  <meta name="theme-color" id="theme-color" content="#ffffff" data-light="#ffffff" data-dark="#000000">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.replace("no-js", "js");
+      var saved = null;
+      try { saved = localStorage.getItem("fixture-theme"); } catch (error) {}
+      if (saved === "light" || saved === "dark") root.dataset.theme = saved;
+      var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var isDark = root.dataset.theme === "dark" || (!root.dataset.theme && prefersDark);
+      var meta = document.getElementById("theme-color");
+      meta.content = isDark ? meta.dataset.dark : meta.dataset.light;
+    })();
+  </script>
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -13,6 +27,10 @@
 
   <header class="site-header">
     <a class="wordmark" href="#top">Fixture</a>
+    <nav class="header__nav" aria-label="Main navigation">
+      <a href="#top">Top</a>
+      <a href="#main">Back to content</a>
+    </nav>
     <button class="btn" id="menu-btn" type="button" hidden
             aria-haspopup="dialog" aria-controls="menu">Open menu</button>
   </header>
@@ -20,12 +38,19 @@
   <main id="main" tabindex="-1">
     <h1>Fixture landing page</h1>
     <p>This page exists to keep the static guidance honest. It is not a product demo.</p>
-    <button class="btn" id="theme-btn" type="button" aria-pressed="false" hidden>Dark theme</button>
+    <div id="theme-picker" hidden>
+      <div class="segmented" role="radiogroup" aria-label="Theme">
+        <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+        <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+        <label><input type="radio" name="theme" value="system" checked><span>System</span></label>
+      </div>
+    </div>
   </main>
 
   <dialog class="sheet" id="menu" aria-label="Menu">
     <button class="btn" type="button" data-close>Close menu</button>
-    <nav aria-label="Menu links">
+    <nav aria-label="Mobile navigation">
+      <a href="#top">Top</a>
       <a href="#main">Back to content</a>
     </nav>
   </dialog>

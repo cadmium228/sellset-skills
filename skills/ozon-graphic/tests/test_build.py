@@ -102,6 +102,53 @@ class BuildTests(unittest.TestCase):
     def test_aspect_change_is_not_silent(self):
         self.assertIn('[warn] aspect-ratio', self.build('--out-size', 'square'))
 
+    def test_ratio_change_preserves_geometry(self):
+        self.source('', '.card { background: navy }')
+        self.build('--out-size', 'square')
+        with Image.open(self.folder / 'card.png') as image:
+            self.assertEqual(image.size, (1200, 1200))
+            self.assertEqual(image.getpixel((149, 600)), (255, 255, 255))
+            self.assertEqual(image.getpixel((150, 600)), (0, 0, 128))
+            self.assertEqual(image.getpixel((1050, 600)), (255, 255, 255))
+
+    def test_outputs_must_not_replace_html_or_local_assets(self):
+        self.src = self.src.with_name('plain.html')
+        self.source('<img src="product.png">')
+        photo = self.folder / 'product.png'
+        Image.new('RGB', (100, 100), 'navy').save(photo)
+        saved = {p: p.read_bytes() for p in (photo, self.src)}
+        self.build(status=1)
+        self.build('-o', str(photo), status=1)
+        for path, data in saved.items():
+            self.assertEqual(path.read_bytes(), data)
+
+    def test_failed_audit_preserves_dotted_variant_and_original(self):
+        original = self.folder / 'card.png'
+        original.write_bytes(b'original')
+        args = ('--jpg', '-o', str(self.folder / 'card.cover'))
+        self.source('<p>Спортивный топ</p><p>аналоговые часы</p>'
+                    '<aside data-zone-check style="position:absolute;top:1240px;height:80px;width:80px"></aside>')
+        log = self.build(*args)
+        self.assertNotIn('banned-text', log)
+        self.assertIn('[warn] overlay-zone: aside', log)
+        exports = [self.folder / ('card.cover.' + ext) for ext in ('html', 'png', 'thumb.png', 'jpg')]
+        saved = {p: p.read_bytes() for p in exports}
+        self.source('<p>Топ продаж</p>')
+        self.assertIn('[fail] banned-text', self.build(*args, status=1))
+        for path, data in saved.items():
+            self.assertEqual(path.read_bytes(), data)
+        self.assertTrue(any((self.folder / 'diagnostics').glob('*/card.cover.png')))
+        self.assertEqual(original.read_bytes(), b'original')
+
+    def test_cover_requires_visible_marked_product(self):
+        photo = self.folder / 'product.png'
+        Image.new('RGB', (100, 100), 'navy').save(photo)
+        Image.new('RGBA', (100, 100), (0, 0, 120, 0)).save(self.folder / 'blank.png')
+        self.source('<div data-layer="info"><img data-product src="product.png"></div>'
+                    '<img data-product src="blank.png">'
+                    '<img data-product src="product.png" style="position:absolute;right:110vw">')
+        self.assertIn('[fail] missing-product', self.build('--cover', status=1))
+
     def test_cover_does_not_ignore_decorative_text(self):
         self.source('<div data-layer="info">скрыто</div><div data-decor>надпись</div>')
         self.assertIn('[fail] cover-text', self.build('--cover', status=1))
@@ -110,7 +157,7 @@ class BuildTests(unittest.TestCase):
         starter = (ROOT / 'assets' / 'starter.html').read_text(encoding='utf-8')
         starter = '\n'.join(line for line in starter.splitlines() if not line.startswith('<link data-embed'))
         starter = starter.replace('<h1 class="headline"></h1>', '<h1 class="headline">товар</h1>')
-        starter = starter.replace('<p class="chip"></p>', '<p class="chip">1 шт</p>')
+        starter = starter.replace('<p class="chip" data-zone-check></p>', '<p class="chip" data-zone-check>1 шт</p>')
         for layout, size in [('wide', (1800, 900)), ('split', (540, 1620))]:
             with self.subTest(layout=layout):
                 # A flat test colour makes the visible pixels measurable independently of the CSS box.

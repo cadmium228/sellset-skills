@@ -1,30 +1,43 @@
 # Art direction for landings
 
-Read this when the composition is open, the page looks interchangeable, or the user asks for another variant. For a fixed brief, keep the given layout and use the checks. For a new build, fill `design-contract.md` first; the composition primitives in `design-cases.md` §4 (editorial split, poster type over media, product-in-frame, ledger/hairline table, colour chapter, image mosaic, object study) are the first menu to choose from. A centered hero needs a written reason; it is the default AI shape, not the neutral one.
+Use this guide for an open brief or a design that feels interchangeable. For a [variant or experiment](#variants-and-ab-tests), start with the requested scope. Preserve an approved direction, layout and explicit effects. Use [reference-analysis.md](reference-analysis.md) when matching a supplied example.
 
-Style first: all fourteen styles are complete visual systems in `styles/` (choose with `style-picker.md`). This file helps pick a composition *inside* the chosen style (or compare two approaches on the same facts). The five hero archetypes below describe the media-led, split, type-led, utility and collage openings; each style then declares its own opening in its spec — Contour's wireframe sphere, Ledger's type over the grid, Frame's headline over a bleeding frame, Stage's poster, Orbit's stage, Folio's poster over a portrait, Atelier's poster over full-bleed media, Broadsheet's headline with an inline field, Terminal's install line, Arbor's feature opening, Arcade's centred stage, Raw's giant type with a taped photo.
+## Compare open directions
 
-## Decide six things before layout
+In working notes, compare plausible ways to answer the same visitor question. Keep the offer, evidence, brand constraints and destination fixed. Describe each idea in one line if enough — what draws the eye, what the visitor learns, what they encounter next, and what survives on a phone. The number of ideas depends on the material. Skip the comparison if the user has already settled the design or the evidence supports only one approach.
 
-1. **Hero archetype** — what the first screen is built around (below).
-2. **Field plan** — the order of light, tinted, dark and accent surfaces down the page.
-3. **Accent strategy** — one interactive accent family; where the highlighted phrase sits; which dark field carries the brand.
-4. **Card system** — how services/promos are shaped and how many per row.
-5. **Media treatment** — one shoot/light/crop logic for hero, cards, gallery.
-6. **Voice of the headline** — result-led, price-led or process-led; consistent across H1 and H2s.
+**Example.** A parquet restorer has licensed photos of the same room before and after repair, a close-up of the repaired border and a working estimate request. Visitors worry about losing the original pattern.
+
+| Opening and next step | What it shows | Phone and failure modes |
+|---|---|---|
+| A finished room fills the opening. Follow the line of the border to a close-up beside the estimate link. | The room's scale and quality of finish. Visitors still need evidence of what survived the repair. | A tall centre crop could lose the border. Use a deliberate crop or show the detail separately. |
+| Align matching crops of the same corner, labelled before and after. Continue the seam down to the repair notes and estimate link. | A visitor can trace the original inlay from one view to the next. | Keep the same landmark visible in both frames. Stack the pair with captions if two columns hide the join. The comparison works without dragging. |
+
+Choose the paired view for this question if the source angles and resolution support it. With mismatched shots, lead with the finished room and caption the verified repair detail. Avoid implying a precise overlay. A change of accent colour would leave the evidence and reading order unchanged.
+
+Compare candidates by how directly they answer the question, how well the available material supports the composition, and how readily the visitor can act at narrow widths or without an effect. Prefer the simpler treatment when it communicates as much. Carry the decision and the decisive trade-off into [design-contract.md](design-contract.md) when in scope. Use [style-picker.md](style-picker.md) to find the matching spec and [design-cases.md](design-cases.md) §4 for composition ideas. Keep sketches in notes unless the user asked to see alternatives.
+
+## Decisions before layout
+
+1. **Opening** — what the first screen is built around (below).
+2. **Continuity** — which visual relationship carries into the next decision, such as a shared baseline, crop or unit of comparison.
+3. **Emphasis** — how the main action stands out and where a change of surface clarifies a new topic.
+4. **Comparison** — which items need matching rows, independent cards or a common image scale.
+5. **Media treatment** — consistent light, scale and focal points across crops.
+6. **Voice of the headline** — result-led, price-led or process-led, with the deciding condition close by.
 
 ## Hero archetypes
 
-Choose with the material, not by mood. Test each against the actual photo/video and the real headline length.
+Match the opening to the actual material and headline length. A centred opening can work well for a single uninterrupted subject. Use an offset layout when the visitor needs to compare a claim with a detail in the picture.
 
-### A. Media-led full-bleed (the reference)
+### A. Media-led full-bleed
 
-Dark scrimmed photo or video fills the first screen; H1 + sub + CTA sit bottom-left; 3 trust facts stack on the right with hairlines. Header floats transparent above.
+A photo or video fills the opening. Group the heading, support line and action in a quiet region. An overlay can keep this group legible. Leave the subject uncovered.
 
 - **Use when** the media is atmospheric and has a quiet region (wall, floor, dark area) for text; the business is local/emotional (service, clinic, studio, repair).
 - **Watch** the lightest frame and the mobile crop: on a phone the H1 moves to the bottom over the heaviest scrim; trust facts move under the CTA; the header keeps the CTA reachable.
 - **Video variant:** loop ≤ 12–15 s, muted, poster first, JS-gated autoplay, labelled text toggle "Pause" / "Play" with a custom mark (not a floating round play icon). Scrim from the brand's dark tone (not generic black) keeps the brand color in the shadow.
-- **Depth variant:** subtle scroll-linked media scale/translate (≤ 6–8 %, disabled under reduced motion) so the opening has one authored movement instead of a plain static photo.
+- **Depth variant:** a subtle scroll-linked change of scale can bring a repair detail closer if the image has enough resolution. Keep the detail available in a static crop for reduced motion.
 
 ### B. Split hero
 
@@ -55,7 +68,7 @@ Two or three photos of different crops, a compact headline, a stat block, a narr
 
 ## Field plan
 
-A landing reads best when the surface changes when the question changes:
+Consider changing the surface when the visitor's question changes. This example suits a local service with licensed photography and a working lead channel.
 
 | Order | Field | Typical block |
 |---|---|---|
@@ -65,16 +78,16 @@ A landing reads best when the surface changes when the question changes:
 | 4 | Accent/dark panel (`--brand-deep` or accent) | Lead form (+ white reviews card beside) |
 | 5 | Light canvas + dark bottom bar or big statement | Contacts, footer |
 
-Rules: two adjacent blocks on the same field are fine if the spacing and heading hierarchy separate them; a tone change is a stronger separator than a border. Don't alternate light/tinted every section — it turns into stripes. The accent panel appears once, maybe twice (form + small CTA strip), never as a full page background.
+Adjacent blocks can share a field when spacing and heading hierarchy separate them. Use stronger changes for a new decision. Alternating every section mechanically can turn the page into stripes.
 
 ## Headline and accent phrase
 
-- H1: 2–4 content words per line, ≤ 3 desktop lines. Test with the longest real service name.
-- H2: one claim per section. Put one phrase (2–4 words) in the accent color only on 1–3 key headings if it names the outcome or the offer: "We fix **any car issue**", "Save on maintenance today". Colouring a word in every heading is a template tell; Contour and Vitrine use no accent phrase at all.
+- H1: prefer a short line that names the offer. Allow wrapping for the longest service name, translations and enlarged text.
+- H2: one claim per section. Use colour sparingly to draw attention to a meaningful phrase. A consistent type hierarchy can carry the whole page without an accent phrase.
 - **No eyebrow line:** no bracketed category labels ("[ SERVICES ]", "[ PROMOTIONS ]"), no tracked-out category captions, no descriptor under the wordmark. If the heading is a claim, the anchor text and context say which section it is; if a plain label is clearer, use it as the H2 itself ("Services and prices").
 - Numbers are digits with units: "from $1,220", "40 min", "up to 2 years". Use `tnum` for price columns and specs.
 - Uppercase headline: only for a punchy brand; keep tracking near -0.01…0 and leading 1.02–1.06.
-- Copy formulas and 4U test: `landing-structure.md` §5; cliché list: `anti-template.md` §6.
+- See `landing-structure.md` for the 4U test and `anti-template.md` for cliché examples.
 
 ## Card systems
 
@@ -83,7 +96,7 @@ Rules: two adjacent blocks on the same field are fine if the spacing and heading
 - **2 wide:** for two big directions; each card may hold a small spec list.
 - **Promo cards:** shorter, 2–3 across, meaningful visual/icon at top, benefit title, conditions, action pinned bottom. No arrow on every action.
 - **No default row of three identical icon cards** (circle icon + bold title + two lines) unless the content is truly three equal facts and the style's anatomy makes it specific.
-- Card actions: in Pulse use text actions with a drawn underline, in Vitrine outline buttons, in Contour capsule pills with label-roll hover — never the same filled button cloned across every block. The later styles each define a button family in their spec (square invert, press-down box, acid square, hairline box, moss pill, text with a double ring…); use that family.
+- Use one recognisable action family. Examples include underlined text in Pulse, outlined buttons in Vitrine and capsule controls in Contour. Respect the project's existing accessible controls.
 
 ## Showcase treatments
 
@@ -95,14 +108,24 @@ Rules: two adjacent blocks on the same field are fine if the spacing and heading
 ## Compose the narrow view first
 
 - Decide what stays together: the H1, sub, CTA and trust facts; a price with its service title; a caption with its photo; the form with its submit.
-- At 390 px the hero becomes a single column: headline → sub → CTA → demo note → trust facts (2-col grid or list with short dividers). The media fills the top/bottom with a stronger gradient.
+- At narrow widths, try a single column with the headline, explanation, action and relevant terms together. Lead with the image if it carries the proof. Preserve any demo disclosure next to the affected control and keep text legible over changing media.
 - Grids collapse 3 → 2 → 1 at the width where the card text stops breathing; the 3 + 2 layout goes 1 column below ~40 rem, 2 columns is optional between 40–64 rem.
-- Gallery rail keeps 1.15 cards visible on a phone (peek) so the scroll affordance is obvious; arrows hide on touch, swipe + focusable scroll region remain.
-- The header collapses at the real-label breakpoint; phone icon + menu button stay 44×44.
+- A partial next image in a gallery can suggest horizontal movement. Keep focusable navigation and a visible non-drag alternative on touch devices.
+- Collapse navigation when the actual labels stop fitting. Aim for 44×44 CSS px targets for menu and contact controls.
 
-## When asked for another variant
+## Variants and A/B tests
 
-Compare with the previous result. Change the first focus and the path, not just the palette: A (media-led hero) → C (type-led statement) or B (split hero); 3 + 2 cards → list with price rows; gallery rail → single flagship story + row. Keep the brand, facts and working controls stable. If, in grayscale thumbnails, the dominant shapes and first action still sit in the same places, the concept has not changed.
+The goal determines what may change. Keep the original available when an alternative is requested.
+
+| Goal | Change | Keep stable |
+|---|---|---|
+| Explore another concept | Change the focal subject, arrangement and path to the evidence. A project index could become a single repair story. | Facts, offer, brand commitments and working destination. If these concepts are tested, any result applies to the whole treatment. |
+| Offer choices for one element | Return just the requested labels, headlines, crops or other alternatives in the requested format. | The rest of the page. Preserve the meaning of each action and disclose any necessary dependency. |
+| Measure the effect of one change | State the hypothesis and vary only the factor named. For a button label, allow room for both labels so a second line does not also move the content below. | Surrounding copy, offer, proof, placement, interaction, destination and measurement. If multiple things must change, describe what the comparison can establish. |
+
+For an experiment plan, define the eligible visitors, primary outcome, denominator and data source. Assign variants randomly and consistently per visitor during the same period. Agree on a decision rule and stopping point before launch. Report inconclusive results when data are insufficient. Follow [landing-structure.md](landing-structure.md) §6 for the boundary between planning and execution. A request for options or a test plan grants no permission to install analytics, send data, publish or run an experiment.
+
+**Example.** For a piano tuning service, compare «Позвонить мастеру» with «Позвонить и обсудить выезд». Keep the same price, before/after recording and phone destination. If an approved system can attribute connected calls to the variant, compare the share of visitors who connected, including calls via the header. A `tel:` click measures intent only. If that is all the available data, leave the question of actual calls open.
 
 ## The swap test
 

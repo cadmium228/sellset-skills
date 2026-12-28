@@ -1,10 +1,10 @@
 # Style Raw · neo-brutalist
 
-**First-screen example (11 · Character-led):** Loudmouth, a podcast host. Combine a hard-edged poster headline, an offset shadow and one marquee with a Pause button. This is a fictional brief; mark any mockup as a demo in plain fine print.
+**First-screen example (Character-led):** Loudmouth, a podcast host. Combine a hard-edged poster headline, an offset shadow and one marquee with a Pause button. This is a fictional brief; mark any mockup as a demo in plain fine print.
 
 Thick black rules, flat colours that clash on purpose, hard offset shadows with zero blur, stickers, one marquee and type that shouts. The page looks screen-printed rather than rendered, and it sells by personality: loud, handmade, honest about what it is. Built from the neo-brutalist pages galleries file (Land-book "Brutalism" / "Visible Borders", Httpster "Brutalist", Lapa Ninja "Pattern") and NN/g's description: "high contrast, blocky layouts, bold colors, thick borders, and 'unpolished' elements".
 
-Use for indie products and tools with attitude, streetwear, festivals, zines, podcasts, record labels, youth brands and Gumroad-style commerce. The visitor arrives unaware or problem-aware from social and rewards boldness while punishing pretence. Selling structure: `../landing-structure.md`; evidence: `../best-practices.md` §1 (Neo-brutalism, Maximalism).
+Use for indie products and tools with attitude, streetwear, festivals, zines, podcasts, record labels, youth brands and Gumroad-style commerce. The visitor arrives unaware or problem-aware from social and rewards boldness while punishing pretence. See [page structure](../landing-structure.md) and [gallery observations](../best-practices.md) §1 (Neo-brutalism, Maximalism).
 
 ## When to pick it
 
@@ -16,7 +16,7 @@ Not for finance, healthcare, security, enterprise or luxury — the style reads 
 
 ## Palette · Set H "paper & clash" (measured)
 
-| Token | Value | Job on every page | Contrast (measured) |
+| Token | Value | Example role | Contrast (measured) |
 |---|---|---|---|
 | `--bg` | `#f3f4f6` | cool paper — not cream | `--ink` on it 17.16; `--ink-2` 9.87 |
 | `--ink` | `#111111` | every border, all text on fills, the dark slab | `#ffffff` on it 18.88 |
@@ -27,15 +27,15 @@ Not for finance, healthcare, security, enterprise or luxury — the style reads 
 | `--orange` | `#ff8a2b` | warning, promo, the "look here" | ink on it 8.02 |
 | `--bw` / `--offset` | `3px solid var(--ink)` / `6px 6px 0 0 var(--ink)` | the border and the shadow | — |
 
-Rules: text on fills is always ink; white only on the ink slab. Two or three fills per page plus paper, each with one job — that consistency is what keeps the clash readable. Do not add a violet fill (the audits flag the hue) and do not reach for the "cream + terracotta" default: the paper is cool, the palette is the brand's.
+Use ink on bright fills and white on the ink slab. Give each accent a clear role and measure it with the actual background. Pull hues from the brand's printed assets.
 
-## Typography (display + Onest)
+## Typography example (display + Onest)
 
 - **Display face** — heavy, wide or condensed. Cyrillic pages: **Unbounded** 800–900, **Dela Gothic One**, **Rubik Mono One**, **Russo One**, **Rubik** 900, **Oswald** 700 (condensed caps). Latin-only: **Archivo Black**, **Anton**, **Bricolage Grotesque** 800, **Syne** 800, **League Gothic**, **Bungee**. Coverage: `../design-cases.md` §5.
 - **Hero H1:** `clamp(2.6rem, 1.3rem + 6vw, 8rem)` · 41.6 → 128 px, weight 800–900, uppercase, leading .92–.98, tracking -0.02em. It may run past the viewport edge or sit on a fill; 3–8 words.
 - **Highlighter block:** one phrase per page sits on a fill (`.mark { background: var(--lime); padding: 0 .12em; box-decoration-break: clone }`).
 - **Section H2:** `clamp(1.6rem, 1.2rem + 2vw, 3rem)`, uppercase 700, on a 3 px rule.
-- **Onest body/UI:** 17 px / 400 on paper; labels and buttons Onest 700, 16–17 px, sentence case (the contrast with the caps display is the point).
+- **Body/UI (e.g. Onest):** 17 px / 400 on paper; labels and buttons Onest 700, 16–17 px, sentence case (the contrast with the caps display is the point).
 - **Stickers:** short labels (2–4 words) rotated −3°…+3° on a fill with the border and the shadow — at most three per page, each carrying a fact ("SHIPS WORLDWIDE", "NO ADS").
 
 ## Surfaces, radii, buttons
@@ -66,9 +66,9 @@ Rules: text on fills is always ink; white only on the ink slab. Two or three fil
 8. **Quotes:** speech-bubble boxes on lime, name and a link each.
 9. **Final call + footer:** a short ink slab (white type, pink button) before a paper footer — not a dark footer under a giant wordmark; footer: contacts, legal, demo note, a second marquee of the wordmark if the first is far above.
 
-## Motion
+## Optional motion
 
-- **Signature scene — the press:** every control physically presses (translate + shadow collapse, 120 ms) and panels lift on hover; one marquee.
+- **Signature scene — the press:** active buttons press (translate + shadow collapse, 120 ms) and clickable panels lift on hover.
 - **Supporting:** header rule darkens on scroll; selected blocks slide in 12 px with their shadow; summary `+` rotates 45°.
 - **Budget:** no parallax, no cursor followers, no spinning badges beyond one, no wobble loops, no second marquee within one screen. Reduced motion / no JS: everything is visible and still; the marquee shows its first copy.
 
@@ -78,11 +78,11 @@ Rules: text on fills is always ink; white only on the ink slab. Two or three fil
 - **768:** H1 ≈ 80 px; panels stack (tall first); tickets 2 across or stacked.
 - **390 / 320:** H1 32–40 px; borders 2 px, shadows 4 px; panels one column; the marquee's font drops to 40 px; tap targets ≥ 44 px (the border counts toward size).
 
-## Gates and waivers
+## Adapt to the material
 
-- `slop_audit.py` → **"All-caps headings"**: expected. Record in `DESIGN.md` §2: "Raw — uppercase display is the style's signature (screen-print poster), body and labels are sentence case." To limit the finding, set only the H1 and H2 uppercase.
-- The border and shadow checks do not fire: they are pure ink (no saturation).
-- **Default-plan check:** Raw spends its one tick on **label–value rows** (the spec sheet table). Its hero is a poster, its steps are panels with artefacts, and the footer is paper under a short ink slab.
+Let a real artefact set the grid. A podcaster can pair the waveform of a published episode with its transcript. A print studio can expose the registration marks from its own proof. Use stickers for factual details or omit them. Keep audio user-initiated.
+
+An uppercase display may be a deliberate screen-print treatment. If `slop_audit.py` flags it, check long words and use mixed case for explanatory text. Offset shadows should indicate controls clearly even without animation.
 
 ## Anti-copy rules
 
@@ -98,6 +98,8 @@ Rules: text on fills is always ink; white only on the ink slab. Two or three fil
 
 ## Tokens · Set H
 
+Use the [shared defaults and components](../tokens.md) with this set. Add the offset shadow to the button, preserving the focus outline and dropping the shadow when disabled.
+
 ```css
 :root {
   color-scheme: light;
@@ -105,6 +107,9 @@ Rules: text on fills is always ink; white only on the ink slab. Two or three fil
   --bg: #f3f4f6;  --ink: #111111;  --ink-2: #3d3d3d;
   --pink: #ff4fa3;  --sky: #7cc4ff;  --lime: #c6f24b;  --orange: #ff8a2b;  --on-ink: #ffffff;
   --focus: #111111;
+  --accent: var(--pink);  --on-accent: var(--ink);  --accent-hover: #ff73b5;
+  --action-border: var(--ink);  --action-bw: var(--bw);  --panel-bg: var(--ink);
+  --danger: #a01812;
 
   --font-display: "Unbounded", "Onest", system-ui, sans-serif;
   --font-sans: "Onest", "Onest Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

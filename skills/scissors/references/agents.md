@@ -11,7 +11,7 @@ One editor is usually faster for a single short clip. If the user requests a **p
 
 ## Share decisions without a second timeline
 
-For a complex cut built without an editing application, you can store an edit decision list in `edl.json` at the root of `EDIT`. This is an optional input for **your** build. `project.py`, `check_plan.py` and `review.py` do not import it. A one-entry array might look like this.
+For a complex cut built without an editing application, you can store an edit decision list in `edl.json` at the root of `EDIT`. For interviews, `auto-edit.md` covers proposing, selecting and rendering excerpts. Other builds must import the list explicitly. A one-entry array might look like this.
 
 ```json
 [{"marker":"proof","src":"sources/A.mov","in":12.4,"out":14.8,"speed":1,"transition":"cut","why":"The latch visibly slides into the slot"}]
@@ -20,10 +20,15 @@ For a complex cut built without an editing application, you can store an edit de
 - `in` is inclusive and `out` exclusive, both in seconds from the start of **this source**. Check `0 ≤ in < out ≤ available duration`, file access and handles on both sides. Check PTS for VFR footage. `marker` points to the event start in `src/timing.json` rather than duplicating the output frame number. J- and L-cut audio can have its own boundaries. Avoid trimming every track to the video.
 - At a constant positive speed, the clip lasts `(out − in) / speed`. The example above lasts 2.4 s, or 60 frames at 25 fps. For a sequence, sum the exact durations, subtract **actual** overlaps within the same video sequence and account for pauses. Round cumulative boundaries once, then take the differences. Cutaways over dialogue do not shorten the sequence. Use a time map for speed ramps. Compare the result with the allotted interval. Resolve any mismatch by changing the selection or the cut. Never silently freeze the last frame.
 
+For one straight-cut sequence, run `python -I -X utf8 "$S/scripts/check_edl.py" edl.json`. Paths resolve relative to the list. Use a unique marker per selection, a positive constant `speed` (default 1), and optionally `track` for a zero-based audio track (default 0 when audio exists). The checker uses FFprobe to bound each selection by the first non-cover video and selected audio stream, falling back to container duration when a stream length is unavailable. Verify actual availability, handles and editorial context separately.
+
+Add `--timing src/timing.json` once the markers exist. The first marker anchors the sequence, which may cover only part of the edit. Each subsequent marker must agree with the rounded cumulative duration and the sequence must fit the project. Without the flag, only source selections are checked. Use the editor's own timing checks for layered sequences, separate audio edits, nonlinear speed and transitions.
+
 ## Review and efficiency
 
-- Give the independent reviewer the brief and the **render** as well as any explanation from the editor. Request `version | final timecode | observation | requirement violated | smallest fix | recheck`. Provide source links for quotes and authenticity checks. Check facts and sync before style. If the agent had access only to numbers, never claim it heard or saw anything.
-- Reuse proxies, transcripts and contact sheets only when the sources and settings match. If wording or order changes, recalculate affected boundaries, titles, `speech` and dependent effects. A color change alone requires no new transcription or mix. Recheck results from older timeline versions before applying them.
+- For an independent story review, give a fresh reviewer only the **render** and neutral questions first. What did the opening lead you to expect? What did you understand by the end? Where, if anywhere, did you lose the thread? Record observations with times before revealing the brief. If the reviewer already knows the plan or cannot play the video, state that limitation. Skip this pass for purely technical checks.
+- Then provide the brief, source references for quotes, and any constraints. Compare the first reading with the intended result. If a lighting tutorial reads as “the room got brighter,” look for a shot that shows the lamp moving and the reflection leaving the glasses together. One review suggests an edit, without measuring audience retention. Check facts and sync before style. Request `version | final timecode | observation | requirement affected | smallest fix | recheck`. Report only what the reviewer could inspect.
+- Reuse proxies, transcripts and contact sheets only when the sources and settings match per `reuse.md`. If wording or order changes, recalculate affected boundaries, titles, `speech` and dependent effects. A color change alone requires no new transcription or mix. Recheck results from older timeline versions before applying them.
 - Review the corrected range with the surrounding frames, then the entire final cut per `delivery.md`. Stop when the brief is met and no confirmed defects remain. If a fix fails, change methods or identify the specific blocker instead of generating endless variants.
 
 ## Sources

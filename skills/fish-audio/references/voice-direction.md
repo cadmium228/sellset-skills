@@ -1,0 +1,30 @@
+# Direct the performance
+
+Preserve the requested language, accent, delivery and wording. Read the scene once for intent before assigning line-level direction. For long material, keep a small local beat sheet keyed by line ID when it helps consistency. Keep editor notes out of spoken text.
+
+## Build the performance
+
+1. Identify the listener, the speaker's objective and what changed since the previous line. For dialogue, direct the response to the partner's last action. Compare recurring roles with their approved profile and favorite takes.
+2. Mark the one idea that should land, a natural breath point and any emotional turn. Keep a whole thought together. Split at a natural break only for distinct delivery, timing or revision needs.
+3. Check the spoken rhythm. If editing is allowed, simplify awkward constructions while keeping names, numbers, negations and meaning. When wording is fixed, use direction and local gaps. For a precise pause, separate the takes and place the next start on the timeline.
+4. Choose one or two useful performance cues. Write a specific `instructions` for beats that need more than the default profile. A line-specific instruction replaces all defaults. For a rising threat, the direction might progress from «Сдерживай тревогу, чтобы не напугать напарника» to «Ты услышал щелчок. Резко предупреди его об опасности» and then «Убедись, что он понял. Теперь говори тише».
+
+## Profiles
+
+Use `-Profile` with both [preparation and duration estimation](script-preparation.md). These are optional starting points for Russian delivery. Estimated words per minute include ordinary phrasing. They do not set the TTS speed.
+
+| Profile | WPM | Direction and review |
+|---|---:|---|
+| `neutral` | 135 | No automatic instruction. Let the wording carry the intent. |
+| `ad` | 150 | Recommend a benefit to one listener. Keep the price and conditions distinct. |
+| `shorts` | 165 | Start with one thought in one breath, then give the first visual result room. Avoid rushing numbers. |
+| `documentary` | 130 | Controlled curiosity. Slow slightly before the conclusion. |
+| `audiobook` | 125 | Preserve narrative continuity. Pause at changes of scene or point of view. |
+| `game` | 145 | React to a partner, danger or a change in surroundings. Keep short warnings distinct. |
+| `tutorial` | 130 | One action per thought. Separate the button name from its effect. |
+
+## Apply and review
+
+The CLI wraps `--instructions` in square brackets and prepends it to speech. Pass plain directions without brackets. Use one overall direction for continuous conversation, or separate lines for per-speaker control. Do not include labels, camera notes or timecodes in speech. Check model support before relying on special controls.
+
+Start near speed 1 unless the brief or character calls for a different pace. The supported range is 0.5–2. Punctuation cannot guarantee exact pauses. Measure the actual recording. When listening is possible, check the opening, names, numbers, emotional turn and last syllable. Flag any instructions read aloud. Preserve takes and follow the retry policy before requesting new audio.

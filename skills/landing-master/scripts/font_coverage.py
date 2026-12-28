@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""Script coverage and variable axes for Google Fonts families (network, read-only).
+"""Check local font glyphs offline or look up Google Fonts families online.
 
 Usage: font_coverage.py [--require latin,cyrillic] "Playfair Display" "Oswald" ...
-Exit: 0 every family covers the required scripts, 1 coverage gap, 2 usage/setup error.
+       font_coverage.py --file assets/Onest.ttf --text "Ёж 1 250 ₽"
+       font_coverage.py --file page.woff2 --text-file copy.txt
+Exit: 0 no gaps detected, 1 coverage gap, 2 usage/setup error.
+
+Local mode needs fontTools (plus Brotli for WOFF2). It checks the font's
+Unicode cmap against plain UTF-8 copy, not shaping, fallback or actual CSS
+selection. It makes no HTTP requests and never falls back to a family lookup.
 
 Subsets come from the Google Fonts CSS API (one unicode-range block per subset);
 axes come from the Google Fonts metadata endpoint. A listed subset means the
@@ -16,9 +22,11 @@ import json
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -71,15 +79,64 @@ def report_row(family: str, subsets: list[str], axes: list[dict] | None, require
     return line, bool(missing)
 
 
+def check_file(path: Path, text: str) -> int:
+    # Ignore controls, formatting characters and variation selectors. Spaces
+    # such as U+202F in prices can have distinct glyphs, so keep them.
+    codes = {
+        ord(ch) for ch in text
+        if unicodedata.category(ch) not in {"Cc", "Cf"}
+        and not 0xFE00 <= ord(ch) <= 0xFE0F
+        and not 0xE0100 <= ord(ch) <= 0xE01EF
+    }
+    if not any(not chr(code).isspace() for code in codes):
+        print("No printable copy to check.", file=sys.stderr)
+        return 2
+    try:
+        from fontTools.ttLib import TTFont
+    except ImportError:
+        print("Local mode requires fontTools. WOFF2 also needs Brotli.", file=sys.stderr)
+        return 2
+    try:
+        with TTFont(path, lazy=True) as font:
+            cmap = font.getBestCmap()
+            if not cmap:
+                raise ValueError("no usable Unicode cmap")
+            missing = sorted(code for code in codes if cmap.get(code, ".notdef") == ".notdef")
+    except Exception as exc:
+        print(f"Cannot read {path}: {exc}", file=sys.stderr)
+        return 2
+    print(f"{path} | Unicode cmap: checked={len(codes)}, missing={len(missing)}")
+    if missing:
+        print("MISSING " + ", ".join(f"U+{code:04X} {chr(code)!r}" for code in missing))
+        return 1
+    return 0
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Script coverage and axes of Google Fonts families.")
+    ap = argparse.ArgumentParser(description="Check a font file offline or Google Fonts family subsets online.")
     ap.add_argument("families", nargs="*", help='family names in quotes, e.g. "Playfair Display"')
-    ap.add_argument("--require", default="", help="comma-separated subsets every family must have (e.g. latin,cyrillic)")
+    ap.add_argument("--require", help="online only: required subsets (e.g. latin,cyrillic)")
+    ap.add_argument("--file", type=Path, help="offline only: local font file")
+    copy = ap.add_mutually_exclusive_group()
+    copy.add_argument("--text", help="offline only: literal copy to check")
+    copy.add_argument("--text-file", type=Path, help="offline only: plain UTF-8 copy")
     args = ap.parse_args()
+    if args.file is not None or args.text is not None or args.text_file is not None:
+        if args.families or args.require is not None:
+            ap.error("local font checks cannot be mixed with family names or --require")
+        if args.file is None or (args.text is None and args.text_file is None):
+            ap.error("offline mode needs --file and either --text or --text-file")
+        try:
+            text = args.text_file.read_text(encoding="utf-8-sig") if args.text_file else args.text
+        except (OSError, ValueError) as exc:
+            ap.error(f"cannot read copy: {exc}")
+        return check_file(args.file, text)
     if not args.families:
         ap.print_usage(sys.stderr)
         return 2
-    required = [s.strip() for s in args.require.split(",") if s.strip()]
+    if any(re.search(r"[/\\]|\.(?:ttf|otf|ttc|woff2?)$", name, re.I) for name in args.families):
+        ap.error("use --file with --text or --text-file for local fonts")
+    required = [s.strip() for s in (args.require or "").split(",") if s.strip()]
 
     try:
         meta = parse_axes(fetch(METADATA_URL, timeout=40))

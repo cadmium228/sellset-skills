@@ -14,7 +14,7 @@ Photos and video make or break a local-service landing. Source them legally, kee
 
 Rules:
 
-- Record every asset in `assets/credits.md`: local file, source page URL, author, licence name, download date. One line per asset. **Never print stock/font credits in the visible footer** — the footer holds contacts, real legal links, copyright and a plain demo note.
+- Record the local file, source page, author, licence and acquisition date in the project's `assets/credits.md`. Preserve licence files. Include visible attribution if the terms require it. For a self-contained single HTML file keep the record and required licence text inside that document. Use only media that can be embedded with those terms.
 - Do not use a photo of a real person in a way that implies they endorse the business, are a doctor of this clinic, or are a patient. In a demo the whole business is fictional and labelled; in a real project use the client's own shoot or a clearly illustrative photo with a caption. For demo review avatars use a licensed portrait photo with a plain demo note or no avatar at all — never initials circles, silhouettes or emoji.
 - Do not download, re-host or hotlink the reference site's images, logos or texts.
 - Download originals into a build folder (not into the repo's final assets); commit only the processed web-friendly variants.
@@ -28,21 +28,11 @@ Rules:
 4. Collect candidates, make a contact sheet, and choose by: does the subject survive a 16:10 and 4:5 crop? Is there quiet space for text (hero)? Does it show a specific action rather than a posed handshake?
 5. Note the author name while you are on the page — you will need it for credits.
 
-### Getting files without an API key
+### Obtaining files
 
-Pexels image pattern (works with curl; `w` up to 1800–2400):
+Use approved project files first. Follow the host’s search and retrieval rules for public sources. Check the original licence and use the provider’s authorized download option. A preview, an accessible URL or a successful request alone does not confer usage rights. If an asset is unavailable, choose another suitable source or explain the missing material.
 
-```bash
-curl -sL "https://images.pexels.com/photos/6235017/pexels-photo-6235017.jpeg?auto=compress&cs=tinysrgb&w=1800" -o build/src_photos/6235017.jpg
-```
-
-Pexels video page `https://www.pexels.com/video/<slug>-<id>/` is behind Cloudflare for plain curl; read it with a browser tab or the WebFetch tool and take the direct file URL. Pexels video files follow:
-
-```text
-https://videos.pexels.com/video-files/<id>/<id>-hd_1280_720_25fps.mp4   # probe 25/30/24 fps, hd_1280_720 / sd_640_360 / uhd_2560_1440
-```
-
-Check availability with `curl -sI` before downloading; a 200 with `Content-Length` is your file. A 720p clip of 10–17 s is typically 1–4 MB.
+Keep the original separate from processed variants. Verify the file format, dimensions or duration and crop before embedding. Never transmit private project files to an external service as part of sourcing.
 
 ## 3. Processing with `<skill-dir>/scripts/prepare_media.py`
 
@@ -109,9 +99,9 @@ Rules and wiring:
 
 - **No `autoplay` attribute in HTML.** JS attaches `data-src` and calls `play()` only when `matchMedia('(prefers-reduced-motion: no-preference)').matches` and `navigator.connection?.saveData !== true`. Otherwise the poster stays — that is also the no-JS state.
 - While the video loads, the poster is visible; give the hero container a solid deep-brand background so the first paint is never white text on white.
-- **Pause control:** any auto-playing motion over 5 s needs a visible pause mechanism (WCAG 2.2.2). Use a **labelled text toggle** — "Pause" / "Play" with a custom two-bar/play mark on a compact solid or scrimmed surface in a corner — not a floating generic round icon button with a play triangle. 44 px target, label and `aria-label` change with state, starts hidden and appears when `playing` fires. Pause when the hero scrolls out of view (IntersectionObserver) to save battery, resume only if the user has not paused manually. Framework implementation: `recipes.md` §5.
+- **Pause control:** any auto-playing motion over 5 s needs a visible pause mechanism (WCAG 2.2.2). Use a **labelled text toggle** — "Pause" / "Play" with a custom two-bar/play mark on a compact solid or scrimmed surface in a corner — not a floating generic round icon button with a play triangle. 44 px target, label and `aria-label` change with state, starts hidden and becomes available when playback can be attempted. A blocked autoplay keeps an explicit Play control. Preserve a manual pause when the tab or hero is hidden and shown again. Use the shared playback checks in [recipes.md](recipes.md) §5. Pause when the hero scrolls out of view (IntersectionObserver) to save battery, resume only if the user has not paused manually. Framework implementation: `recipes.md` §5.
 - `muted` + `playsinline` are required for mobile autoplay; `loop`; no audio track (`-an`).
-- **Contrast:** the scrim is part of the media layer. Check the poster and the brightest frame (sample the screenshot in the browser or render a frame with ffmpeg) against `references/visual-language.md` → Dark media overlay. Fix with a stronger gradient or reposition copy, never with text-shadow alone.
+- **Contrast:** the scrim is part of the media layer. Check the poster and the brightest frame (sample the screenshot in the browser or render a frame with ffmpeg) against `visual-language.md` → Dark media overlay. Fix with a stronger gradient or reposition copy, never with text-shadow alone.
 - Mobile: keep the video (it is small) or hide it under `@media (max-width: …)` and show the poster (`<img>` or `poster` only). Ensure the crop keeps the subject: `object-fit: cover; object-position: 60% 40%`.
 - Do not put essential information only in the video; captions/transcript are needed only if it carries spoken content (ours does not: silent B-roll).
 
@@ -142,4 +132,4 @@ Orbit needs a real model: export glTF/GLB from Blender with Draco or meshopt com
 | assets/img/svc-terapevt-*.webp | Veterinarian with a stethoscope | https://www.pexels.com/photo/6235017/ | Tima Miroshnichenko | Pexels License | 2026-12-19 |
 ```
 
-Notes: stock photos show models who are not affiliated with the demo business; in a demo the business itself is fictional and labelled. The licences above were checked on the source sites at download time — re-verify before a public launch. This file and `OFL.txt` are the only place credits live; do not copy them into the page footer.
+Record the licence checks actually performed. Identify illustrative stock where it could be mistaken for a client, patient, endorser or finished project. Keep any required public attribution and ship the applicable licence text.

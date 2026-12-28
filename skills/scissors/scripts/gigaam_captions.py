@@ -1,4 +1,4 @@
-"""Local Russian ASR for scissors. The cache contains only software and weights."""
+"""Local Russian ASR. Keep optional audio-chunk transcripts in private project storage."""
 import argparse
 import hashlib
 import importlib.util
@@ -82,39 +82,105 @@ def prepare(offline):
     sys.path.insert(0, str(LIB))
 
 
+def cached_words(folder, key):
+    """Read only intact local word estimates. They contain no project offsets."""
+    try:
+        document = (folder / f'{key}.json').read_bytes()
+        data = json.loads(document)
+        words = data['words']
+        if data['key'] != key or data['checksum'] != checksum(key, words):
+            return None
+        if (isinstance(words, list) and all(
+                isinstance(w, list) and len(w) == 3 and isinstance(w[0], str)
+                and type(w[1]) is int and type(w[2]) is int and 0 <= w[1] <= w[2]
+                for w in words)):
+            return words
+    except (OSError, KeyError, TypeError, ValueError):
+        pass
+    return None
+
+
+def checksum(key, words):
+    return hashlib.sha256(json.dumps([key, words], separators=(',', ':')).encode()).hexdigest()
+
+
+def save_words(folder, key, words):
+    folder.mkdir(parents=True, exist_ok=True)
+    document = dict(key=key, words=words, checksum=checksum(key, words))
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        path = Path(tmp) / 'words.json'
+        path.write_text(json.dumps(document, ensure_ascii=False), encoding='utf-8')
+        dest = folder / f'{key}.json'
+        if not dest.exists() and not dest.is_symlink():
+            try:
+                # Never replace a manually changed or concurrently created file.
+                os.link(path, dest)
+            except FileExistsError:
+                pass
+
+
 def transcribe(args):
-    from speech_audio import chunks, RATE
+    from speech_audio import chunks, trailing_word_end, RATE
     from speech_cues import render
     import numpy as np
 
     model = None
     words = []
+    corrected = {}
+    cache = args.cache_dir
+    hits = misses = 0
+    # Cache only model inputs/outputs. Redo offsets, clipping, silence and layout on every edit.
+    prefix = f'gigaam-words-v1:{CODE_SHA}:{MODEL_SHA}:{args.device or "auto"}:{RATE}:'.encode()
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / 'speech.wav'
         for samples, offset in chunks(args.source, args.track):
             duration = offset + len(samples) * 1000 // RATE
             if not samples.any():
                 continue
-            if model is None:
-                prepare(args.offline)
-                import gigaam
-                import torch
-                device = args.device or ('cuda' if torch.cuda.is_available() else 'cpu')
-                print(f'Transcribing on {device}', flush=True)
-                model = gigaam.load_model(str(MODEL), device=device)
-            with wave.open(str(wav), 'wb') as f:
-                f.setparams((1, 2, RATE, 0, 'NONE', 'PCM'))
-                f.writeframes((np.clip(samples, -1, 1) * 32767).astype('<i2').tobytes())
-            with torch.inference_mode():
-                result = model.transcribe(str(wav), word_timestamps=True)['e2e']
-            if result.text.strip() and not result.words:
-                raise RuntimeError(f'No word timestamps at {offset} ms.')
-            for word in result.words or ():
-                start = offset + round(word.start * 1000)
-                end = offset + round(word.end * 1000)
-                words.append((word.text, start, min(end, duration)))
+            pcm = (np.clip(samples, -1, 1) * 32767).astype('<i2').tobytes()
+            chunk_words = None
+            if cache:
+                key = hashlib.sha256(prefix + pcm).hexdigest()
+                chunk_words = cached_words(cache, key)
+            if chunk_words is None:
+                misses += 1
+                if model is None:
+                    prepare(args.offline)
+                    import gigaam
+                    import torch
+                    device = args.device or ('cuda' if torch.cuda.is_available() else 'cpu')
+                    print(f'Transcribing on {device}', flush=True)
+                    model = gigaam.load_model(str(MODEL), device=device)
+                with wave.open(str(wav), 'wb') as f:
+                    f.setparams((1, 2, RATE, 0, 'NONE', 'PCM'))
+                    f.writeframes(pcm)
+                with torch.inference_mode():
+                    result = model.transcribe(str(wav), word_timestamps=True)['e2e']
+                if result.text.strip() and not result.words:
+                    raise RuntimeError(f'No word timestamps at {offset} ms.')
+                chunk_words = [[w.text, round(w.start * 1000), round(w.end * 1000)]
+                               for w in (result.words or ())]
+                if cache:
+                    try:
+                        save_words(cache, key, chunk_words)
+                    except OSError as exc:
+                        print(f'Chunk cache unavailable, continuing without it: {exc}', file=sys.stderr)
+                        cache = None
+            else:
+                hits += 1
+            for index, (text, local_start, local_end) in enumerate(chunk_words):
+                start = offset + local_start
+                raw_end = offset + local_end
+                end = min(raw_end, duration)
+                if index == len(chunk_words) - 1:
+                    end = offset + trailing_word_end(samples, start - offset, end - offset)
+                if end != raw_end:
+                    corrected[len(words)] = raw_end
+                words.append((text, start, end))
+    if args.cache_dir:
+        print(f'GigaAM chunks: {hits} reused, {misses} transcribed')
     text = render(words, duration, vtt=args.output.suffix.lower() == '.vtt')
-    return text, words, duration
+    return text, words, duration, corrected
 
 
 def word_track(source, target, track, words, duration):
@@ -141,12 +207,29 @@ def main():
                    help='Also save ASR word timings before caption grouping to a new JSON file')
     p.add_argument('--track', type=int, default=0, help='Zero-based audio track number')
     p.add_argument('--offline', action='store_true', help='Use only the existing cache')
+    p.add_argument('--cache-dir', type=Path,
+                   help='Reuse identical PCM chunks in a private project directory, e.g. work/.scissors/asr')
     p.add_argument('--device', choices=('cpu', 'cuda'))
     args = p.parse_args()
     if args.output.suffix.lower() not in ('.srt', '.vtt'):
         p.error('Specify an .srt or .vtt output file')
     if args.words_json and args.words_json.suffix.lower() != '.json':
         p.error('Specify a .json file for --words-json')
+    if not args.source.is_file() or not shutil.which('ffmpeg'):
+        p.error('A local source file and ffmpeg on PATH are required')
+    if args.track < 0:
+        p.error('Audio track number must be nonnegative')
+    if args.cache_dir:
+        folder = args.cache_dir.resolve()
+        if (folder.is_relative_to(CACHE.resolve()) or 'public' in (part.casefold() for part in folder.parts)
+                or (folder.exists() and not folder.is_dir())):
+            p.error('Keep ASR chunks in a private directory outside public and the GigaAM model cache')
+        if any(pth and folder.is_relative_to(pth.resolve()) for pth in (args.output, args.words_json)):
+            p.error('A transcript output cannot be the cache directory or its parent')
+        args.cache_dir = folder
+    if args.words_json and (args.output.resolve() in args.words_json.resolve().parents
+                            or args.words_json.resolve() in args.output.resolve().parents):
+        p.error('A transcript file cannot also be an output directory')
     for path in (args.output, args.words_json):
         if path is None:
             continue
@@ -154,12 +237,14 @@ def main():
             p.error(f'File already exists: {path}')
         if path.resolve().is_relative_to(CACHE.resolve()):
             p.error('Keep transcripts out of the GigaAM cache')
-        path.parent.mkdir(parents=True, exist_ok=True)
-    if not args.source.is_file() or not shutil.which('ffmpeg'):
-        p.error('A local source file and ffmpeg on PATH are required')
-    text, words, duration = transcribe(args)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    if args.words_json:
+        args.words_json.parent.mkdir(parents=True, exist_ok=True)
+    text, words, duration, corrected = transcribe(args)
     if args.words_json:
         data = word_track(args.source, args.words_json, args.track, words, duration)
+        for index, raw_end in corrected.items():
+            data['words'][index]['asr_end_ms'] = raw_end
     with args.output.open('x', encoding='utf-8', newline='\n') as output:
         output.write(text)
     print(args.output)

@@ -5,67 +5,74 @@
 <title>Product card</title>
 <!--
   Copy to cards/<slug>/card.src.html beside product.png. Fill only confirmed fields and supply alt text.
-  Pick data-layout on .card: stage (default), wide (horizontal), split (narrow cutout + side column).
-  Use the photo's palette. Keep the title clear of the favourite icon; check the actual silhouette at 240 px.
-  For a photo-only source remove the font link and empty info blocks. For --size square set --h: 1200px.
+  Keep data-product on the photo. Put data-zone-check on each visible plaque or icon backing, not whole columns.
+  Pick data-layout from references/composition.md. For measured overlays and photo grids see references/layouts.md.
+  Set palette, local fonts and framing from the brief and photo. Check the actual silhouette at 240 px.
+  For a photo-only source remove empty info blocks. For --size square set --h: 1200px.
   build.py card.src.html --cover sets html[data-cover] and hides all data-layer="info" wrappers.
   Put added plaques, labels, icons, effects and their backgrounds inside those wrappers, not on the hero.
 -->
-<link data-embed href="https://fonts.googleapis.com/css2?family=Raleway:wght@400..900&amp;display=swap">
 <style>
   :root {
     --w: 1200px;
     --h: 1600px;
     --pad: 96px;
     --gap: 24px;
-    --bg-1: #fffaf2;
-    --bg-2: #e9dfd3;
+    --space-top: calc(var(--h) * .14);
+    --clear-top: max(var(--space-top), calc(var(--h) * .17));
+    --clear-bottom: calc(var(--h) * .21);
+    --bg-1: #fff;
+    --bg-2: var(--bg-1);
     --cover-bg: #fff;
     /* Optical adjustment for uneven silhouettes; keep the full item inside the canvas. */
     --hero-x: 0px;
     --hero-y: 0px;
     --cover-x: 0px;
     --cover-y: 0px;
-    --ink: #241e1d;
-    --ink-soft: #524940;
+    --ink: #17191c;
+    --ink-soft: #40454a;
     --paper: #fff;
-    --accent: #8d242e;
-    --accent-ink: #fff;
-    --radius: 28px;
-    --shadow: 0 24px 36px rgb(51 28 18 / 22%);
-    --font-head: 'Raleway', Arial, sans-serif;
-    --font-text: 'Raleway', Arial, sans-serif;
-    --display: 164px;
-    --fact: 50px;
+    --accent: var(--ink);
+    --accent-ink: var(--paper);
+    --radius: 0px;
+    --shadow: 0 0 0 transparent;
+    --font-head: system-ui, sans-serif;
+    --font-text: system-ui, sans-serif;
+    --display: calc(var(--w) * .11);
+    --fact: calc(var(--w) * .05);
+    --focus: 50% 50%;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: var(--w); height: var(--h); }
   body { font-family: var(--font-text); color: var(--ink); text-rendering: optimizeLegibility; }
   .card {
     position: relative; width: var(--w); height: var(--h); overflow: hidden;
-    display: grid; grid-template: auto auto minmax(0, 1fr) / 100%; padding: var(--pad) 0 6%;
-    background: radial-gradient(ellipse at 52% 32%, var(--bg-1) 20%, var(--bg-2));
+    display: grid; grid-template: auto auto minmax(0, 1fr) / 100%; padding: var(--space-top) 0 6%;
+    background: var(--bg-1);
   }
+  .card[data-gradient] { background: linear-gradient(var(--bg-1), var(--bg-2)); }
+  .card > * { min-width: 0; min-height: 0; }
   .top { grid-area: 1 / 1 / 2 / -1; margin-left: var(--pad); width: 67%; }
   .headline { font: 900 var(--display)/1 var(--font-head); letter-spacing: -.025em; text-wrap: balance; }
   .headline .accent { color: var(--accent); }
-  .lead { margin-top: var(--gap); font: 600 48px/1.12 var(--font-text); color: var(--ink-soft); }
+  .lead { margin-top: var(--gap); font: 600 var(--fact)/1.15 var(--font-text); color: var(--ink-soft); }
   .facts {
     grid-area: 2 / 1; margin: calc(var(--gap) * 1.5) var(--pad) var(--gap);
     display: flex; flex-wrap: wrap; gap: var(--gap); align-items: center;
   }
-  .chip { padding: 20px 32px; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink);
-          font: 800 var(--fact)/1.08 var(--font-head); }
-  .feature { font: 600 40px/1.15 var(--font-text); }
+  .chip { font: 800 var(--fact)/1.08 var(--font-head); color: var(--accent); }
+  .chip[data-fill] { padding: .32em .54em; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); }
+  .feature { font: 600 calc(var(--w) * .036)/1.15 var(--font-text); }
   .headline:empty, .lead:empty, .chip:empty, .feature:empty, .facts:not(:has(> :not(:empty))) { display: none; }
   .hero {
     grid-area: 3 / 1; place-self: center; min-height: 0; min-width: 0; width: 90%; height: 100%;
-    object-fit: contain; object-position: center; filter: drop-shadow(var(--shadow));
+    object-fit: contain; object-position: var(--focus);
     translate: var(--hero-x) var(--hero-y);
   }
+  .hero[data-shadow] { filter: drop-shadow(var(--shadow)); }
 
   /* Let a wide silhouette use the horizontal span; don't squeeze it beside a fact column. */
-  .card[data-layout="wide"] { padding-top: 19%; padding-bottom: 14%; }
+  .card[data-layout="wide"] { padding-top: var(--clear-top); padding-bottom: calc(var(--h) * .1); }
   [data-layout="wide"] .top { width: calc(100% - 2 * var(--pad)); }
   [data-layout="wide"] .hero { width: 94%; }
 
@@ -77,11 +84,113 @@
   }
   [data-layout="split"]:has(.facts > :not(:empty)) .hero { grid-area: 2 / 2; width: 94%; }
 
+  /* A broad text row starts below the estimated favourite icon. */
+  .card:where([data-layout="editorial"], [data-layout="macro"], [data-layout="callouts"],
+              [data-layout="hero-number"], [data-layout="dimensions"], [data-layout="lifestyle"],
+              [data-layout="kit"], [data-layout="comparison"]) {
+    padding: var(--clear-top) var(--pad) calc(var(--h) * .05);
+    row-gap: var(--gap);
+  }
+  :where([data-layout="editorial"], [data-layout="macro"], [data-layout="callouts"],
+         [data-layout="hero-number"], [data-layout="dimensions"], [data-layout="lifestyle"],
+         [data-layout="kit"], [data-layout="comparison"]) > :is(.top, .facts) { margin: 0; width: auto; }
+
+  /* A short title and a quieter caption share one row above the photograph. */
+  .card[data-layout="editorial"] {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1.65fr) minmax(0, 1fr); column-gap: var(--gap);
+  }
+  [data-layout="editorial"] .facts { grid-area: 1 / 2; align-self: end; flex-direction: column; align-items: start; }
+  [data-layout="editorial"] .hero { grid-area: 2 / 1 / 3 / -1; width: 100%; }
+  [data-layout="editorial"]:has(.facts > :not(:empty)) .top { grid-column-end: 2; }
+
+  /* Close view below a compact text band. Crop a real photo around --focus. */
+  .card[data-layout="macro"] { padding: var(--clear-top) 0 0; }
+  [data-layout="macro"] > :is(.top, .facts) { margin-inline: var(--pad); }
+  [data-layout="macro"] .hero { width: 100%; object-fit: cover; }
+
+  /* A pin's x/y is the dot centre on the finished canvas. Its box includes the leader. */
+  [data-layout="callouts"] .hero { width: var(--subject-width, 64%); }
+  [data-layout="callouts"] .pin {
+    position: absolute; z-index: 1; left: var(--x); top: var(--y); translate: calc(8px - 100%) -50%;
+    display: flex; gap: .24em; align-items: center; width: max-content;
+    font: 650 calc(var(--w) * .04)/1.12 var(--font-text);
+  }
+  [data-layout="callouts"] .pin::after {
+    content: ""; width: var(--reach, 104px); height: 16px;
+    background: radial-gradient(circle at calc(100% - 8px) 50%, currentColor 7px, transparent 8px),
+                linear-gradient(currentColor, currentColor) left center / calc(100% - 8px) 4px no-repeat;
+  }
+  [data-layout="callouts"] .pin[data-side="right"] { flex-direction: row-reverse; translate: -8px -50%; }
+  [data-layout="callouts"] .pin[data-side="right"]::after { transform: scaleX(-1); }
+
+  /* Reserve a column for a verified value with its unit and any qualification. */
+  .card[data-layout="hero-number"] {
+    grid-template: auto minmax(0, 1fr) / var(--number-width, 44%) minmax(0, 1fr); column-gap: var(--gap);
+  }
+  [data-layout="hero-number"] .facts { align-self: start; flex-flow: column nowrap; align-items: start; padding-top: var(--gap); }
+  [data-layout="hero-number"] .hero { grid-area: 2 / 2; width: 100%; }
+  [data-layout="hero-number"] :is(.stat, .chip) {
+    color: var(--accent); font: 850 var(--number-size, calc(var(--w) * .145))/1 var(--font-head);
+    white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  [data-layout="hero-number"] :is(.unit, .qualifier) { font: 700 var(--fact)/1 var(--font-text); }
+
+  /* Reserve space above and beside the image for calibrated horizontal/vertical spans. */
+  .card[data-layout="dimensions"] { padding-bottom: var(--clear-bottom); }
+  [data-layout="dimensions"] .hero { place-self: end start; width: 78%; height: 84%; }
+  [data-layout="dimensions"] .measure {
+    position: absolute; z-index: 1; left: var(--x); top: var(--y); translate: 0 -50%; width: var(--span);
+    display: flex; gap: .22em; align-items: center; white-space: nowrap;
+    font: 700 calc(var(--w) * .044)/1.1 var(--font-text); font-variant-numeric: tabular-nums;
+  }
+  .measure::before, .measure::after {
+    content: ""; flex: 1 1 0; height: 28px; border: 0 solid currentColor;
+    background: linear-gradient(currentColor, currentColor) center / 100% 4px no-repeat;
+  }
+  .measure::before { border-left-width: 4px; }
+  .measure::after { border-right-width: 4px; }
+  [data-layout="dimensions"] .measure[data-axis="y"] {
+    flex-direction: column; translate: -50% 0; width: max-content; height: var(--span);
+  }
+  .measure[data-axis="y"]::before, .measure[data-axis="y"]::after {
+    height: auto; width: 28px; background-size: 4px 100%; border-inline-width: 0;
+  }
+  .measure[data-axis="y"]::before { border-top-width: 4px; }
+  .measure[data-axis="y"]::after { border-bottom-width: 4px; }
+
+  /* An actual scene supplies the entire background. Put copy over a quiet region. */
+  .card[data-layout="lifestyle"] {
+    display: flex; flex-direction: column; align-items: var(--side, start); justify-content: var(--stack, start);
+    padding-bottom: var(--clear-bottom);
+  }
+  [data-layout="lifestyle"] .hero { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  [data-layout="lifestyle"] > :is(.top, .facts) { position: relative; z-index: 1; width: var(--copy-width, 62%); }
+  [data-layout="lifestyle"] [data-panel] { padding: var(--gap); background: var(--paper); border-radius: var(--radius); }
+
+  /* Keep a group shot intact or place distinct supplied photographs in separate cells. */
+  [data-layout="kit"] .facts:has(> :not(:empty)) { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
+  [data-layout="kit"] .hero { width: 100%; }
+  .card:is([data-layout="kit"], [data-layout="comparison"]):has(> .items) { padding-bottom: var(--clear-bottom); }
+  .items {
+    grid-area: 3 / 1 / 4 / -1; display: grid; gap: var(--gap);
+    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr);
+  }
+  .item { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--gap); min-width: 0; min-height: 0; }
+  .item img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
+  .item figcaption { text-align: center; font: 650 calc(var(--w) * .042)/1.15 var(--font-text); }
+  [data-layout="comparison"] .items { grid-template-rows: minmax(0, 1fr) auto; column-gap: calc(2 * var(--gap)); }
+  [data-layout="comparison"] .item { grid-row: 1 / 3; grid-template-rows: subgrid; }
+  [data-layout="comparison"] figcaption { font-variant-numeric: tabular-nums; }
+
   /* Same photograph, independent composition. Reset any additional poster effects here too. */
+  html[data-cover] [data-layer="info"], html[data-cover] .card::before,
+  html[data-cover] .card::after, html[data-cover] .decor,
+  html[data-cover] .items { display: none !important; } /* A multi-photo grid needs its own genuine cover source. */
   html[data-cover] .card[data-layout] { display: block; padding: 0; background: var(--cover-bg); }
   html[data-cover] .card[data-layout] .hero {
     position: absolute; inset: 5%; width: 90%; height: 90%; object-fit: contain; object-position: center;
     translate: var(--cover-x) var(--cover-y); filter: none; transform: none; mix-blend-mode: normal;
+    rotate: none; scale: none; clip-path: none; mask: none; box-shadow: none;
   }
 </style>
 </head>
@@ -92,10 +201,10 @@
     <p class="lead"></p>
   </header>
   <div class="facts" data-layer="info">
-    <p class="chip"></p>
+    <p class="chip" data-zone-check></p>
     <p class="feature"></p>
   </div>
-  <img class="hero" src="product.png" alt="">
+  <img class="hero" data-product data-required src="product.png" alt="">
 </main>
 </body>
 </html>

@@ -61,7 +61,7 @@ class TokenTests(unittest.TestCase):
         css = css_tokens()
         table = color_table()
         shared = sorted(set(css) & set(table))
-        missing = set(HEX_TOKENS) - {"on-accent"} - set(shared)
+        missing = set(HEX_TOKENS) - set(shared)
         self.assertFalse(missing, f"Missing CSS or color table tokens: {sorted(missing)}")
         mismatches = {name: (css[name], table[name]) for name in shared if css[name] != table[name]}
         self.assertEqual({}, mismatches, f"tokens.md and color.md disagree: {mismatches}")

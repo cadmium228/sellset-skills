@@ -15,6 +15,12 @@ if local.is_file():
     config.update(json.loads(local.read_text(encoding='utf-8-sig')))
 engine = Path(os.environ.get('MOTIONLAB_HOME') or config.get('remotionHome') or runtime).resolve()
 blender = Path(os.environ.get('BLENDER_EXE') or config.get('blender') or shutil.which('blender') or 'blender')
+REMOTION_PACKAGES = ('remotion', '@remotion/cli', '@remotion/studio', '@remotion/renderer',
+                     '@remotion/fonts', '@remotion/media')
+
+
+def render_browsers():
+    return list((engine / 'node_modules/.remotion/chrome-headless-shell').glob('*/win64/*/chrome-headless-shell.exe'))
 
 
 def check(*, flat=False):
@@ -22,7 +28,7 @@ def check(*, flat=False):
         if not shutil.which(name):
             raise SystemExit(f'Missing {name} on PATH')
     active = engine / 'node_modules'
-    for name in ['remotion', '@remotion/cli', '@remotion/studio', '@remotion/renderer', '@remotion/fonts', '@remotion/media']:
+    for name in REMOTION_PACKAGES:
         path = active / name / 'package.json'
         if not path.is_file() or json.loads(path.read_text(encoding='utf-8'))['version'] != config['version']:
             raise SystemExit(f'Check {path} and restore the pinned packages with npm ci')
@@ -31,7 +37,7 @@ def check(*, flat=False):
             raise SystemExit('Set BLENDER_EXE to blender.exe, or use --flat for 2D projects.')
         print(subprocess.check_output([str(blender), '--version'], text=True, errors='replace').splitlines()[0])
     print(f"Remotion {config['version']}\n{engine}")
-    bins = list((active / '.remotion' / 'chrome-headless-shell').glob('*/win64/*/chrome-headless-shell.exe'))
+    bins = render_browsers()
     if len(bins) != 1:
         raise SystemExit('Expected one pinned browser. In MotionLab run: npx --no-install remotion browser ensure')
     print('Browser:', bins[0])
@@ -55,7 +61,7 @@ def create(folder, example, browser):
     shutil.copyfile(SKILL / 'assets' / 'zoom.ts', target / 'src' / 'zoom.ts')
     shutil.copyfile(SKILL / 'assets' / 'Open-Studio.cmd', target / 'Open-Studio.cmd')
     (target / 'out').mkdir(exist_ok=True)
-    (target / '.gitignore').write_text('node_modules/\nout/\n*.blend1\n__pycache__/\n', encoding='utf-8')
+    (target / '.gitignore').write_text('node_modules/\nout/\nwork/.scissors/\n*.blend1\n__pycache__/\n', encoding='utf-8')
     (target / 'remotion.config.ts').write_text(
         "import {Config} from '@remotion/cli/config';\nimport {existsSync} from 'node:fs';\n"
         f"const localBrowser = {json.dumps(browser.as_posix())};\n"

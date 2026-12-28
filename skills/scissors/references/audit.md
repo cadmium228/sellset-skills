@@ -7,6 +7,7 @@ Find the first point where viewers lose track of the subject, stop understanding
 - **File or project:** Inspect the actual frames, audio, and tracks. If `src/timing.json`, `src/hook-plan.md`, and `src/cues.json` are available, run `scripts/check_plan.py` and the technical picture and sound checks in `scissors`.
 - **Link or written description:** Do not pretend to have reviewed the video frame by frame or invent timecodes. Propose a new structure based on the description. Separately list what to confirm against the actual file: the first frame, opening line, order of the evidence, and ending.
 - **Script or text only:** Review the message and spoken lines. Flag any claims about the visuals for verification against the footage.
+- **Retention table:** Use `retention.md` with the exact published version. Record a first impression before reading the graph when possible. Then inspect the interval and its lead-in. With the table alone, report the observed difference and what to inspect. Leave the cause open.
 
 ## If you have neither the file nor a retention curve
 

@@ -1,6 +1,4 @@
-> **apple-modern-ui** skill · `references/copy.md` · holds §12. Section numbering (§) is canonical across the package; the file map in `SKILL.md` resolves cross-references.
-
-## 12. Copy (UI)
+# UI copy
 
 - **Copy first, layout second:** a copy deck with real wording before markup.
 - **Swap test:** if a competitor could say the phrase, rewrite it around what only this product has (something you can picture and verify).
@@ -10,6 +8,7 @@
 - **Errors:** what, why, what to do. Never blame the user.
 - **Tone:** calm, confident, concrete. Active voice. No filler or bureaucratese: "is carried out", "represents", "within the framework of", "for the purpose of", "in order to".
 - Digits for numbers, non-breaking space before units, no exclamation marks, **no Unicode emoji**, sentence case. Use Lucide or another open vector set for icons, never an emoji as a substitute. Avoid dash chains in UI copy; a single em dash is normal punctuation where the language uses it.
+- Never invent testimonials, clients, ratings, scarcity, activity, prices, contact details or performance results. Use verified facts or omit the claim.
 - No leading-zero labels (`01`, `02`, `03`) as eyebrows, sections, cards or slide markers. Plain `1`, `2`, `3` are valid digits but do not add a fake sequence when order is not meaningful.
 - Do not stack filler meta above a heading. "Interactive concept · 2026", "01 · Roast profile demo" above "Medium roast", or "Slide 03" are banned: they repeat the title or invent a year/category. Remove the eyebrow or replace it with a verified, useful fact.
 

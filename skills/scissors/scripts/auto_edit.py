@@ -7,11 +7,13 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 
 if __name__ == '__main__':
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_edl import check, read_json
+from check_edl import check, media_end, probe, read_json
+from speech_timing import validate_words
 
 
 def new_file(path, suffixes):
@@ -26,51 +28,53 @@ def suggest(args):
     if not 0 <= 2 * args.handle_ms < args.pause_ms:
         raise ValueError('pause-ms must exceed twice the nonnegative handle-ms')
     data = read_json(args.words)
-    if not isinstance(data, dict) or not isinstance(data.get('words'), list) or not data['words']:
-        raise ValueError('Expected a nonempty words array')
-    track, duration = data.get('track', 0), data.get('duration_ms')
-    if type(track) is not int or track < 0 or type(duration) is not int or duration <= 0:
-        raise ValueError('Expected a nonnegative track and positive integer duration_ms')
+    words = validate_words(data)
+    track, duration = data.get('track', 0), data['duration_ms']
     source = args.source
     if source is None:
         if not isinstance(data.get('source'), str) or not data['source'].strip():
             raise ValueError('Missing source, specify --source')
         source = args.words.parent / data['source']
     source = source.resolve(strict=True)
-    if not source.is_file():
-        raise ValueError('Expected a local media file')
+    fmt, video, audio = probe(source)
+    if type(track) is not int or not 0 <= track < len(audio):
+        raise ValueError(f'Audio track {track!r} not available')
     try:
         src = os.path.relpath(source, args.edl.parent)
     except ValueError:  # Different Windows drives.
         src = str(source)
 
     rows, tokens = [], []
-    previous, last, begin = 0, 0, 0
+    last, begin = 0, 0
 
     def keep(stop):
         rows.append({'marker': 'hook' if not rows else f'cut{len(rows) + 1:03d}',
                      'src': src, 'track': track, 'in': begin / 1000, 'out': stop / 1000,
                      'speed': 1, 'transition': 'cut', 'why': 'Proposed speech range, verify in context'})
 
-    for i, word in enumerate(data['words'], 1):
-        if not isinstance(word, dict) or not isinstance(word.get('text'), str) or not word['text'].strip():
-            raise ValueError(f'Word {i}: missing text')
-        start, end = word.get('start_ms'), word.get('end_ms')
-        if type(start) is not int or type(end) is not int or not previous <= start < end <= duration:
-            raise ValueError(f'Word {i}: invalid or unordered times')
+    for i, word in enumerate(words, 1):
+        start, end = word['start_ms'], word['end_ms']
         if start - last >= args.pause_ms:
             if i > 1:
                 keep(last + args.handle_ms)
             begin = start - args.handle_ms
-        previous, last = start, max(last, end)
+        last = max(last, end)
         token = re.sub(r'[^\w]+', '', word['text'].casefold())
         tokens.append(token)
         for size in range(min(6, i // 2), 0, -1):
             if token and tokens[-size:] == tokens[-2 * size:-size]:
-                first = data['words'][i - 2 * size]['start_ms']
+                first = words[i - 2 * size]['start_ms']
                 print(f'Possible repetition {first / 1000:.3f}–{end / 1000:.3f}s, kept both occurrences')
                 break
-    keep(last + args.handle_ms if duration - last >= args.pause_ms else duration)
+    stop = last + args.handle_ms if duration - last >= args.pause_ms else duration
+    # A decoded AAC tail can include padding beyond the muxed track duration.
+    limit = int(1000 * min(media_end(fmt, s) for s in (video, audio[track]) if s))
+    if stop > limit:
+        if audio[track].get('codec_name') != 'aac' or last > limit or duration - limit > 100:
+            raise ValueError(f'Check words and source lengths near {limit / 1000:.3f}s before cutting')
+        print(f'Limited the untranscribed AAC tail to {limit / 1000:.3f}s. Check the last word.')
+        stop = limit
+    keep(stop)
     args.edl.parent.mkdir(parents=True, exist_ok=True)
     with args.edl.open('x', encoding='utf-8', newline='\n') as output:
         json.dump(rows, output, ensure_ascii=False, indent=2)
@@ -90,25 +94,14 @@ def video_format(video):
             Fraction(video['avg_frame_rate']))
 
 
-def render(args):
-    new_file(args.output, ('.wav', '.mp4'))
-    clips, seconds = check(args.edl, args.timing)
-    picture = args.output.suffix.lower() == '.mp4'
+def render_group(clips, picture, path):
     command = ['ffmpeg', '-nostdin', '-n', '-v', 'error', '-xerror', '-filter_complex_threads', '2']
     filters, inputs = [], []
-    if picture:
-        spec = video_format(clips[0][4])
-    for i, (src, start, end, speed, video, sound) in enumerate(clips):
-        if speed != 1 or not sound:
-            raise ValueError(f'Clip {i+1}: use real-time selections with audio')
+    for i, (src, start, end, _, video, sound) in enumerate(clips):
         # Input seeking keeps a selection near the end of a long interview practical.
         command += ['-protocol_whitelist', 'file', '-threads', '1', '-ss', f'{float(start):.9f}',
                     '-t', f'{float(end-start):.9f}', '-i', str(src)]
         if picture:
-            if video_format(video) != spec or spec[-1] <= 0:
-                raise ValueError('Use working copies with matching size, rotation, aspect and rate')
-            if (end - start) * spec[-1] < 1:
-                raise ValueError(f'Clip {i+1}: shorter than one frame')
             filters.append(f"[{i}:{video['index']}]setpts=PTS-STARTPTS,format=yuv420p[v{i}]")
             inputs.append(f'[v{i}]')
         filters.append(f"[{i}:{sound['index']}]aresample=48000:async=1:first_pts=0,"
@@ -119,12 +112,49 @@ def render(args):
     command += ['-filter_complex', ';'.join(filters)]
     if picture:
         command += ['-map', '[video]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20',
-                    '-fps_mode', 'vfr', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k']
+                    '-fps_mode', 'vfr']
+    if path.suffix.lower() == '.mp4':
+        command += ['-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k']
     else:
         command += ['-c:a', 'pcm_s16le']
-    command += ['-map', '[audio]', '-map_metadata', '-1', str(args.output.absolute())]
-    args.output.parent.mkdir(parents=True, exist_ok=True)
+    command += ['-map', '[audio]', '-map_metadata', '-1', str(path.absolute())]
     subprocess.run(command, check=True)
+
+
+def render(args):
+    new_file(args.output, ('.wav', '.mp4'))
+    clips, seconds = check(args.edl, args.timing)
+    picture = args.output.suffix.lower() == '.mp4'
+    if picture:
+        spec = video_format(clips[0][4])
+    for i, (_, start, end, speed, video, sound) in enumerate(clips, 1):
+        if speed != 1 or not sound:
+            raise ValueError(f'Clip {i}: use real-time selections with audio')
+        if picture:
+            if video_format(video) != spec or spec[-1] <= 0:
+                raise ValueError('Use working copies with matching size, rotation, aspect and rate')
+            if (end - start) * spec[-1] < 1:
+                raise ValueError(f'Clip {i}: shorter than one frame')
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    # Bound decoder memory and the Windows command line. Encode AAC only once.
+    batch = 8
+    if len(clips) <= batch:
+        render_group(clips, picture, args.output)
+    else:
+        with tempfile.TemporaryDirectory(dir=args.output.parent) as temp:
+            manifest = Path(temp) / 'parts.ffconcat'
+            with manifest.open('x', encoding='ascii', newline='\n') as listing:
+                for index in range(0, len(clips), batch):
+                    part = Path(temp) / f'part-{index}.mov'
+                    render_group(clips[index:index + batch], picture, part)
+                    listing.write(f'file {part.name}\n')
+            command = ['ffmpeg', '-nostdin', '-n', '-v', 'error', '-xerror', '-f', 'concat',
+                       '-safe', '1', '-i', str(manifest.absolute())]
+            if picture:
+                command += ['-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart']
+            else:
+                command += ['-c:a', 'copy', '-rf64', 'auto']
+            subprocess.run(command + [str(args.output.absolute())], check=True)
     print(f'Rough cut: {args.output}. Planned {float(seconds):.3f}s. Check actual boundaries and sync.')
 
 

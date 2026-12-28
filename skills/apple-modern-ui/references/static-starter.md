@@ -2,15 +2,15 @@
 
 ## 22. Static HTML starter (no build step)
 
-Use when the deliverable is plain HTML/CSS/JS: a demo, a one-page landing or a prototype with no framework. If the project already has a brand, stack or components, keep those and borrow only the behavior patterns. Visual recipes live in §6–7, §10 and §16; this file covers the wiring that is easy to forget.
+Use when the deliverable is plain HTML/CSS/JS: a demo, a one-page landing or a prototype with no framework. If the project already has a brand, stack or components, keep those and borrow only the behavior patterns. See `layout-glass.md`, `components.md` and `tokens.md` for visual recipes. This file covers integration.
 
 ### 22.1 Files and ground rules
 
 ```text
 site/
 ├── index.html
-├── tokens.css      ← §16.1
-├── styles.css      ← §16.2 base + page rules
+├── tokens.css      ← tokens.md §16.1
+├── styles.css      ← tokens.md §16.2 base + page rules
 └── app.js          ← deferred classic script, no bundler
 ```
 
@@ -30,7 +30,7 @@ site/
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Page title</title>
   <meta name="description" content="One sentence about what is here.">
-  <meta name="theme-color" id="theme-color" content="#ffffff">
+  <meta name="theme-color" id="theme-color" content="#ffffff" data-light="#ffffff" data-dark="#000000">
 
   <!-- If the site supports themes, insert the inline setup from Theme here. -->
   <link rel="stylesheet" href="tokens.css">
@@ -72,7 +72,7 @@ site/
 ```
 
 - Replace all sample titles and metadata. Adapt the language, shell, order of media and placement of the heading. Remove unused menu, navigation and sentinel markup.
-- Pick a navigation breakpoint by testing the real labels. Once the menu is wired, use `.menu-ready` to switch between visible links and the menu trigger at that breakpoint. Keep the trigger hidden at wide widths. Preserve a 44×44 target.
+- Pick the navigation breakpoint from the real labels. Keep links usable when the menu script fails. The single media query in §22.4 controls both navigation visibility and dialog cleanup.
 - `.sentinel { position: absolute; top: 0; left: 0; width: 1px; height: 1px; }`
 - Make the skip link visible on focus and check it lands on the main content. See `tokens.md` for base styles and the focus ring.
 
@@ -92,7 +92,8 @@ Include theme logic only when the project supports switching. For a single-theme
 
     var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     var isDark = root.dataset.theme === "dark" || (!root.dataset.theme && prefersDark);
-    document.getElementById("theme-color").setAttribute("content", isDark ? "#000000" : "#ffffff");
+    var meta = document.getElementById("theme-color");
+    if (meta) meta.content = isDark ? meta.dataset.dark : meta.dataset.light;
 
     setTimeout(function () {
       if (!window.__motionReady) root.classList.add("motion-failsafe");
@@ -102,18 +103,22 @@ Include theme logic only when the project supports switching. For a single-theme
 ```
 
 ```html
-<div class="segmented" role="radiogroup" aria-label="Theme">
-  <label><input type="radio" name="theme" value="light"><span>Light</span></label>
-  <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
-  <label><input type="radio" name="theme" value="system" checked><span>System</span></label>
+<div id="theme-picker" hidden>
+  <div class="segmented" role="radiogroup" aria-label="Theme">
+    <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+    <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+    <label><input type="radio" name="theme" value="system" checked><span>System</span></label>
+  </div>
 </div>
 ```
 
 ```js
 const THEME_KEY = "theme";
 const root = document.documentElement;
-const themeInputs = Array.from(document.querySelectorAll('input[name="theme"]'));
+const themePicker = document.getElementById("theme-picker");
+const themeInputs = document.querySelectorAll('#theme-picker input[name="theme"]');
 const themeMeta = document.getElementById("theme-color");
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 
 function readTheme() {
   try {
@@ -128,9 +133,8 @@ function applyTheme(value) {
   if (value === "light" || value === "dark") root.dataset.theme = value;
   else delete root.dataset.theme;
 
-  const dark = value === "dark" ||
-    (value === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  themeMeta.setAttribute("content", dark ? "#000000" : "#ffffff");
+  const dark = value === "dark" || (value === "system" && systemDark.matches);
+  if (themeMeta) themeMeta.content = dark ? themeMeta.dataset.dark : themeMeta.dataset.light;
 }
 
 const initialTheme = readTheme();
@@ -147,14 +151,15 @@ themeInputs.forEach((input) => {
 });
 
 applyTheme(initialTheme);
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+systemDark.addEventListener("change", () => {
   if (!root.dataset.theme) applyTheme("system");
 });
+if (themePicker && themeInputs.length) themePicker.hidden = false;
 ```
 
-- The inline script runs before CSS so the first paint is already in the right theme; the deferred code only syncs controls and `meta theme-color`.
+- The inline script runs before CSS. Match the meta element's light and dark values to the page. Keep `hidden` on the outer wrapper so the segmented control's display rule cannot expose a dead picker if the deferred script fails.
 - A manual choice wins over the system one. "System" removes `data-theme`, it does not pin the current value.
-- If the project must support browsers without `light-dark()`, read §16.1.1 first; this recipe assumes the modern palette.
+- If the project must support browsers without `light-dark()`, read Support baseline and fallback in `tokens.md` first.
 
 ### 22.4 Header edge, mobile sheet, scroll lock
 
@@ -173,30 +178,46 @@ if (header && sentinel && "IntersectionObserver" in window) {
 ```js
 const sheet = document.getElementById("menu");
 const menuButton = document.getElementById("menu-btn");
+const headerNav = document.querySelector(".header__nav");
 
-if (sheet && menuButton && typeof sheet.showModal === 'function' && sheet.querySelector('nav a[href]')) {
-  menuButton.addEventListener('click', () => {
+if (sheet && menuButton && headerNav && typeof sheet.showModal === "function" &&
+    sheet.querySelector("nav a[href]") && headerNav.querySelector("a[href]")) {
+  const narrow = window.matchMedia("(max-width: 42rem)");
+  const syncScrollLock = () => root.classList.toggle("menu-open", sheet.open);
+
+  function syncNavigation() {
+    const focused = document.activeElement;
+    const closing = !narrow.matches && sheet.open;
+    const href = closing ? focused?.closest("a[href]")?.href : null;
+    headerNav.hidden = narrow.matches;
+    menuButton.hidden = !narrow.matches;
+
+    if (closing) {
+      sheet.close();
+      syncScrollLock();
+      const links = Array.from(headerNav.querySelectorAll("a[href]"))
+        .filter(link => link.getClientRects().length);
+      (links.find(link => link.href === href) || links[0])?.focus();
+    }
+  }
+
+  menuButton.addEventListener("click", () => {
     sheet.showModal();
-    root.classList.add('menu-open');
+    syncScrollLock();
   });
   sheet.querySelectorAll('[data-close], a[href^="#"]').forEach((target) => {
-    target.addEventListener('click', () => sheet.close());
+    target.addEventListener("click", () => sheet.close());
   });
-  const syncScrollLock = () => root.classList.toggle('menu-open', sheet.open);
-  sheet.addEventListener('close', syncScrollLock);
-  sheet.addEventListener('toggle', syncScrollLock);
-  menuButton.hidden = false;
-  root.classList.add('menu-ready');
+  sheet.addEventListener("close", syncScrollLock);
+  sheet.addEventListener("toggle", syncScrollLock);
+  narrow.addEventListener("change", syncNavigation);
+  syncNavigation();
 }
 ```
 
 ```css
-/* Replace 42rem with the width where this navigation needs to collapse. */
-#menu-btn { display: none; }
-@media (max-width: 42rem) {
-  .menu-ready #menu-btn:not([hidden]) { display: inline-flex; min-block-size: 44px; min-inline-size: 44px; }
-  .menu-ready .header__nav { display: none; }
-}
+#menu-btn[hidden], .header__nav[hidden], .sheet:not([open]) { display: none; }
+#menu-btn:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; min-block-size: 44px; min-inline-size: 44px; }
 html.menu-open { overflow: hidden; }
 .sheet {
   width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh;
@@ -206,9 +227,9 @@ html.menu-open { overflow: hidden; }
 .sheet::backdrop { background: rgb(0 0 0 / .4); }
 ```
 
-- Native `<dialog>` + `showModal()` provides `inert` background, focus containment and Escape. Focus return is native when the opener was focused.
-- The sheet header keeps a close button; Esc must not be the only exit (§10.8).
-- Do not animate the sheet with `transition: all`; use transform/opacity under `prefers-reduced-motion: no-preference` (§9).
+- Native `<dialog>` + `showModal()` provides an inert background, focus containment and Escape. Native focus return works with a focused opener that remains visible. When widening closes an open sheet, focus the corresponding visible header link or the first link if no destination was focused. Keep ordinary resizes free of focus changes.
+- The sheet header keeps a close button; Esc must not be the only exit (see Dialogs and sheets in `components.md`).
+- Do not animate the sheet with `transition: all`; use transform/opacity under `prefers-reduced-motion: no-preference` (see `motion.md`).
 
 ### 22.5 Reveal without a library
 
@@ -223,11 +244,11 @@ html.menu-open { overflow: hidden; }
     transform: translateY(24px);
     transition: opacity var(--dur-reveal) var(--ease-out-expo),
                 transform var(--dur-reveal) var(--ease-out-expo);
-    transition-delay: calc(var(--i, 0) * var(--stagger-item));
+    transition-delay: calc(clamp(0, var(--i, 0), 5) * var(--stagger-item));
   }
   .js [data-reveal][data-inview] { opacity: 1; transform: none; }
 }
-.motion-failsafe [data-reveal] { opacity: 1 !important; transform: none !important; }
+.motion-failsafe [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
 ```
 
 ```js
@@ -240,7 +261,7 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "Intersect
       entry.target.dataset.inview = "";
       observer.unobserve(entry.target);
     }
-  }, { rootMargin: "0px 0px -12% 0px" });
+  });
   reveals.forEach((element) => observer.observe(element));
 } else {
   reveals.forEach((element) => { element.dataset.inview = ""; });
@@ -256,8 +277,8 @@ window.__motionReady = true;
 ### 22.6 What not to copy
 
 - Three identical feature cards, a decorative dashboard or a fake logo row just because a skeleton has sections.
-- Autoplaying video, scroll hijacking or a custom cursor for “premium” feel (§3.5, §9).
+- Autoplaying video, scroll hijacking or a custom cursor for “premium” feel (see `motion.md`).
 - A theme switch on a brand that ships one theme; a mobile sheet with links that do not exist; `href="#"` (use `<button>` for actions).
-- Hero copy that could describe any product. The swap test still applies (§12).
+- Hero copy that could describe any product. The swap test still applies (see `copy.md`).
 
-Run the checks from the Delivery Gate that apply. Include intermediate widths and the actual `scrollWidth` vs `innerWidth` at 320. For a collapsing menu test keyboard open, Escape, focus return and scroll lock release. If the page ships manual themes, test persistence after reload. Check the console.
+Within the Delivery Gate limits, consider intermediate widths and actual `scrollWidth` vs `innerWidth` at 320. For a collapsing menu check keyboard open, Escape, focus return and scroll lock release, including widening with a menu link focused. For manual themes check persistence after reload. With deferred JS unavailable, links should remain reachable and the picker hidden.

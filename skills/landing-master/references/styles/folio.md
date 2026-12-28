@@ -1,14 +1,14 @@
 # Style Folio · image-led portfolio
 
-**First-screen example (08 · Craft-led):** Mara Voss, architectural photographer. Let one strong image and the name set the scale; keep an index of real project links. This is a fictional brief; mark any mockup as a demo in plain fine print.
+**First-screen example (Craft-led):** Mara Voss, architectural photographer. Let one strong image and the name set the scale; keep an index of real project links. This is a fictional brief; mark any mockup as a demo in plain fine print.
 
 The work is the page: large photographs in a deliberate grid, tiny utilitarian type and a monochrome chrome that recedes until it is needed. Navigation is an index; each project is a picture with a caption line. Nothing competes with the image. Built from the monochrome and photographic pages galleries file (Land-book "Black & White", Httpster "Monotone" / "Photographic", Siteinspire "Minimal") and the Human Interest case in `../design-cases.md` §2.
 
-Use for photographers, architects, interior and set designers, stylists, model agencies and any brand whose work is seen rather than explained. The visitor is solution-aware and judging taste. Selling structure: `../landing-structure.md`; evidence: `../best-practices.md` §1 (Monochrome black & white, Flat minimal) and §3 (Agency / portfolio).
+Use for photographers, architects, interior and set designers, stylists, model agencies and any brand whose work is seen rather than explained. The visitor is solution-aware and judging taste. See [page structure](../landing-structure.md) and [gallery observations](../best-practices.md) §1 (Monochrome black & white, Flat minimal) and [offer examples](../offer-types.md) (Agency / portfolio).
 
 ## When to pick it
 
-- There are at least eight strong images of real work, in one consistent grade.
+- There is enough real, licensed work for a coherent visual sequence or project index. A single well-documented project can lead.
 - The next step is an enquiry, a commission or a call — not a priced cart.
 - The brand is comfortable saying little.
 
@@ -28,9 +28,9 @@ Not when there is little imagery (Contour, Pulse), when work must be quantified 
 
 There is no accent: state is carried by inversion (black on white ↔ white on black). A brand that owns one colour may replace black with it after measuring ink, muted, the inverted label and the focus ring against every field.
 
-## Typography (display + Onest)
+## Typography example (display + Onest)
 
-- **Display face** — a quiet grotesque or a plain serif. Cyrillic pages: **Golos Text** 500–600, **Jost** 500, **Wix Madefor Display**, **Tenor Sans**, or **Playfair Display** / **Literata** for a serif studio. Latin-only: **Archivo**, **Schibsted Grotesk**, **Familjen Grotesk**, **Host Grotesk**, **Bricolage Grotesque**. Onest alone is allowed as the documented one-family exception when scale and crop are extreme (the Human Interest case: 226 px over a monochrome portrait) — record it in `DESIGN.md` §3. Coverage: `../design-cases.md` §5.
+- **Display face** — a quiet grotesque or a plain serif. Cyrillic pages: **Golos Text** 500–600, **Jost** 500, **Wix Madefor Display**, **Tenor Sans**, or **Playfair Display** / **Literata** for a serif studio. Latin-only: **Archivo**, **Schibsted Grotesk**, **Familjen Grotesk**, **Host Grotesk**, **Bricolage Grotesque**. One family can carry both roles through scale and weight, as in the Human Interest portrait. Coverage: `../design-cases.md` §5.
 - **Name / wordmark:** `clamp(2.5rem, 1rem + 9vw, 11rem)` · 40 → 176 px, weight 500–600, tracking -0.03em, leading .96–1.0; it may sit over the hero portrait.
 - **Hero H1:** the name, or a positioning line ("Photographer of quiet buildings") — `clamp(2.4rem, 1.4rem + 4.8vw, 6rem)`, weight 500–600, leading .96–1.0.
 - **Captions:** Onest 12–13 px, `--ink-2`, one line: "House on the Hill — Lisbon, 2025"; index numbers tabular.
@@ -61,7 +61,7 @@ There is no accent: state is carried by inversion (black on white ↔ white on b
 7. **Contact:** the email at display size (`overflow-wrap: anywhere`), phone, studio address, one social link that is real, and an optional three-field form on underline inputs.
 8. **Footer:** tiny — copyright, city, "Back to top".
 
-## Motion
+## Optional motion
 
 - **Signature scene — the index preview:** as a row is hovered or focused its thumbnail fades and slides in beside it (240 ms); and images uncrop on first entry (scale 1.06 → 1 inside a clip, 700 ms).
 - **Supporting:** the header inverts when it leaves the image (an IntersectionObserver sentinel sets `data-on-image`); caption underlines.
@@ -73,10 +73,11 @@ There is no accent: state is carried by inversion (black on white ↔ white on b
 - **768:** name ≈ 96 px; mosaic 2 columns; the preview thumbnail is dropped (rows link).
 - **390 / 320:** name 44–56 px; mosaic 1–2 columns; index rows stack (year above the title); the email wraps anywhere; tap targets ≥ 44 px.
 
-## Gates and waivers
+## Adapt to the material
 
-- `template_gate.py`: no expected findings. `slop_audit.py` → **"All-caps headings"**: expected for the name — Folio sets the name in uppercase as the poster. The hero photograph is a CSS background under a scrim, so the audit adds its "No `<img>` elements" and gradient notes: both are that hero. A page built mostly of `<img>` elements will pass the placeholder check only with real files.
-- **Default-plan check:** Folio spends its one tick on **label–value rows** (the index). Its hero is a poster, About is a margin-note column rather than a split, and the footer is tiny.
+Edit by what the client needs to see. A single renovation can read as a sequence from site to threshold to inhabited room. A photographer with many commissions can offer an index by location or series. Match crops to the work and retain rights and credit details.
+
+A large uppercase name may be intentional poster type. If a scan flags it, check wrapping and reading order. Give meaningful artwork a text equivalent. Put informative photographs in semantic markup and make an index usable without hover.
 
 ## Anti-copy rules
 
@@ -88,9 +89,11 @@ There is no accent: state is carried by inversion (black on white ↔ white on b
 ## Research notes
 
 - Monochrome black & white: one family, contrast, scale and rules carry everything, monochrome photography; avoid grey-on-grey under 4.5:1 and hidden navigation, prices or buttons (§1 #4).
-- Agency and portfolio pages reviewed best lead with the work (one flagship result), then 3–4 case studies with metrics, who you serve, process, and a single "Book a call" (§3 Agency / portfolio).
+- A portfolio can lead with one flagship work, then relevant cases, audience, process and an invitation to discuss the project ([offer examples](../offer-types.md), Agency / portfolio).
 
 ## Tokens · Set M
+
+Use the [shared defaults and components](../tokens.md) with this set. The shared primary is the filled variant. Prefer an underlined link when it already draws the eye.
 
 ```css
 :root {
@@ -99,6 +102,9 @@ There is no accent: state is carried by inversion (black on white ↔ white on b
   --bg: #ffffff;  --band: #f4f4f4;  --ink: #0e0e0e;  --ink-2: #5f5f5f;  --hairline: #e2e2e2;
   --on-dark: #ffffff;  --on-dark-2: #b4b4b4;
   --danger: #9b2c1c;
+  --bg-2: var(--band);  --focus: var(--ink);  --focus-halo: var(--bg);
+  --accent: var(--ink);  --on-accent: var(--bg);  --accent-hover: #303030;
+  --panel-bg: var(--ink);
 
   --font-display: "Golos Text", "Onest", system-ui, sans-serif;
   --font-sans: "Onest", "Onest Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

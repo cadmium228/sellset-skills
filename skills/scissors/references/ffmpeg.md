@@ -2,7 +2,7 @@
 
 Find `scripts/probe.py`, `scripts/frames.py`, and `scripts/export.py` in `scissors/scripts/`. Run each with `python -I -X utf8 "$S/scripts/<name>.py"`.
 
-- `probe.py IN...` reports dimensions, approximate fps, rotation, HDR indicators, duration, and audio. Embedded artwork flagged `attached_pic` does not count as video footage. Preserve `duration unknown` as unknown. The script processes the entire list and returns exit code 1 if it cannot parse any of the files. An `ERROR` indicates a probe failure and tells you nothing about whether the video has sound.
+- `probe.py IN...` reports display size after sample aspect ratio and rotation, coded dimensions when different, approximate fps, HDR indicators, duration, audio and embedded subtitle tracks. Each `s:N` lists the subtitle codec, language (`und` if unknown) and default or forced flags when set. Embedded artwork flagged `attached_pic` does not count as footage. Preserve `duration unknown` as unknown. A probe failure produces `ERROR` and exit code 1 after processing all files. It tells you nothing about whether the video has sound.
 - `export.py IN OUT --preset instagram|tiktok|shorts|youtube|master|preview [--track N]` transcodes the input. See §3 for limitations.
 - `frames.py IN OUTDIR (--times 0.5,3,7.2 | --every 1 | --cuts) [--sheet]` extracts additional frames for selection. Avoid duplicating the `review.py` contact sheet without a reason.
 
@@ -120,6 +120,19 @@ Use `export.py` for a single local SDR video. Choose a **new filename**. The scr
 - `--size` applies **scale + pad**. Recompose manually when needed. Avoid upscaling Full HD to 4K in hopes of getting a different codec. A Full HD export might use `python -I -X utf8 "$S/scripts/export.py" out/master.mov out/web.mp4 --preset youtube --size 1920x1080`. Never use `preview` as a master.
 - Without `--fps`, the script skips the `fps` filter. Leave the flag off when the video already has the intended constant rate. For deliberate conversion, pass a number such as `--fps 60` or use an FFmpeg filter with an exact fraction. [YouTube recommends keeping the original recording rate](https://support.google.com/youtube/answer/1722171?hl=en), which can differ from 30 or 60 fps.
 - The script tags the output as BT.709. It **does not convert HDR to SDR**. Configure color and `-map` separately for HDR or multitrack delivery. For standard social SDR video, use `yuv420p` and `+faststart`. The `--loudnorm` option runs two passes on profiles targeting −14 LUFS and skips `preview`. Enable it only when appropriate. Check peaks after encoding.
+
+### Selectable subtitles
+
+Use a clean picture for a switchable track. Already burned-in words remain visible when the viewer turns the track off. Inspect the master with `probe.py`. Preserve the requested tracks explicitly. By default `export.py` omits embedded subtitles and warns about skipped tracks.
+
+```bash
+# Export the second embedded subtitle and add an aligned Russian SRT
+python -I -X utf8 "$S/scripts/export.py" master.mov web.mp4 --preset shorts --subtitle 1 --subtitle-file speech.srt --subtitle-language eng --subtitle-language rus
+```
+
+- Count subtitles from zero, independently of audio. Repeat `--subtitle N` for embedded `mov_text`, SubRip or WebVTT and `--subtitle-file FILE` for aligned UTF-8 SRT or VTT. Output order is embedded selections first, then files. Omit `--subtitle-language` to inherit embedded languages and use `und` for files. To assign languages, give one ISO 639-2 code per output track in that order.
+- MP4 and MOV use `mov_text`. Before publishing, the script checks the number, codec and language of the selected tracks, decodes them back to SRT and compares cue count, plain text and start/end times (2 ms tolerance). Retain editable sources. Check playback with each track enabled and disabled when possible.
+- Keep overlapping speakers on separate tracks. Styled subtitles, positioning and forced/default behavior do not reliably transfer between formats and players. Preserve a compatible original container for ASS or bitmap subtitles, or prepare a proofread plain SRT. If the requested track cannot be preserved, report the limitation and leave the prior export intact. Never retry by silently dropping the request.
 
 ## 4. Verification
 

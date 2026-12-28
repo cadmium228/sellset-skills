@@ -3,7 +3,8 @@
 
     python cutout.py product.jpg                        -> product.png (RGBA), transparent margins trimmed
     python cutout.py product.jpg --check                -> also product.check.jpg: the cutout on dark, magenta and white
-    python cutout.py photo.jpg --model all              -> product.models.jpg: all four models side by side, pick one
+    python cutout.py product.png --kit --check          -> product.cutout.png, keeps separate small components
+    python cutout.py photo.jpg --model all              -> photo.models.jpg: all four models side by side, pick one
     python cutout.py photo.jpg --model u2net --fill-holes --crop 300,120,1700,2350
     python cutout.py a.jpg b.jpg --outdir cut/          -> cut/a.png, cut/b.png
 
@@ -24,14 +25,17 @@ Both need scipy and are skipped when it is not installed.
 from __future__ import annotations
 
 import argparse
+import math
 import os
 import sys
+import tempfile
 import time
+from pathlib import Path
 
 sys.dont_write_bytecode = True  # keep the skill folder free of __pycache__
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import Fail, cache_dir, die, http_download_stream, reconfigure_stdio  # noqa: E402
-from imutil import alpha_stats, fit_within, load_font, trim  # noqa: E402
+from imutil import alpha_stats, fit_within, load_font, open_photo, trim  # noqa: E402
 
 RELEASE = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/"
 IMAGENET = dict(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225))
@@ -175,24 +179,73 @@ def segment(im, model: str, args, sessions: dict):
 
 
 def load_photo(path: str, args):
-    from PIL import Image
-    im = Image.open(path)
-    im.load()
+    im = open_photo(path)
     if args.crop:
         try:
             box = tuple(int(v) for v in args.crop.split(","))
-            assert len(box) == 4 and 0 <= box[0] < box[2] <= im.width and 0 <= box[1] < box[3] <= im.height
-        except (ValueError, AssertionError):
-            raise Fail(f"bad --crop '{args.crop}'", hint="x0,y0,x1,y1 in pixels of the original image") from None
+            if not (len(box) == 4 and 0 <= box[0] < box[2] <= im.width and 0 <= box[1] < box[3] <= im.height):
+                raise ValueError
+        except ValueError:
+            raise Fail(f"bad --crop '{args.crop}'", hint=f"x0,y0,x1,y1 in the EXIF-oriented {im.width}×{im.height} image") from None
         im = im.crop(box)
+    if args.model == "all":
+        alpha_stats(im)  # reject an empty crop before loading any model
     return im
+
+
+def plan_outputs(args) -> list[tuple[str, str]]:
+    """Reserve names for the whole batch before writing, including auxiliary sheets."""
+    inputs = [Path(path) for path in args.images]
+    for source in inputs:
+        if not source.is_file():
+            raise Fail(f"not found: {source}")
+    reserved = {path.resolve() for path in inputs}
+    plan = []
+    for source in inputs:
+        stem = (Path(args.outdir) if args.outdir else source.parent) / source.stem
+        index = 0
+        while True:
+            suffix = "" if index == 0 else ".cutout" if index == 1 else f".cutout-{index}"
+            out = Path(args.out) if args.out else Path(f"{stem}{suffix}.png")
+            if args.model == "all":
+                targets = [out.with_suffix(".models.jpg")]
+            else:
+                targets = [out]
+                if args.check:
+                    targets.append(out.with_suffix(".check.jpg"))
+            if args.out:
+                for target in targets:
+                    if target.resolve() in reserved or (target.exists() and any(target.samefile(p) for p in inputs)):
+                        raise Fail(f"refusing to overwrite an input: {target}", hint="choose a different -o path")
+                    if target.is_symlink() or (target.exists() and not target.is_file()):
+                        raise Fail(f"not a regular output file: {target}")
+                break
+            if not any(os.path.lexists(t) or t.resolve() in reserved for t in targets):
+                break
+            index += 1
+        reserved.update(t.resolve() for t in targets)
+        plan.append((str(source), str(out)))
+    return plan
+
+
+def save_image(image, path: str, fmt: str, **options) -> None:
+    """Leave any explicitly selected previous export intact on encode failure."""
+    dest = Path(path)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as file:
+        temp = Path(file.name)
+    try:
+        image.save(temp, fmt, **options)
+        os.replace(temp, dest)
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 def tile(cut, color, height: int):
     """The cutout scaled to `height`, composited on a solid colour tile."""
     from PIL import Image
     cut = cut.copy()
-    cut.thumbnail((round(cut.width * height / cut.height), height), Image.LANCZOS)
+    cut.thumbnail((min(1800, max(1, round(cut.width * height / cut.height))), height), Image.LANCZOS)
     tile = Image.new("RGB", cut.size, color)
     tile.paste(cut, (0, 0), cut)
     return tile
@@ -208,7 +261,7 @@ def check_sheet(rgba, path: str) -> str:
     for i, (cut, (_, name)) in enumerate(zip(tiles, TILES)):
         sheet.paste(cut, (16 + i * step, 16))
         draw.text((22 + i * step, cut.height + 26), name, fill=(0, 0, 0), font=load_font(18))
-    sheet.save(path, "JPEG", quality=88)
+    save_image(sheet, path, "JPEG", quality=88)
     return path
 
 
@@ -237,7 +290,7 @@ def model_sheet(im, args, sessions: dict, path: str) -> list[tuple[str, str, flo
             t = tile(rgba, color, height)
             sheet.paste(t, (x, head + row * (height + gap)))
             x += t.width + gap
-    sheet.save(path, "JPEG", quality=88)
+    save_image(sheet, path, "JPEG", quality=88)
     return results
 
 
@@ -250,7 +303,7 @@ def cutout(path: str, out: str, args, sessions: dict) -> dict:
         rgba, _ = trim(rgba, args.pad)
     else:
         rgba, note = segment(im, args.model, args, sessions)
-    rgba.save(out, "PNG", optimize=True)
+    save_image(rgba, out, "PNG", optimize=True)
     cover = float((np.asarray(rgba.getchannel("A")) > 128).mean())
     check = check_sheet(rgba, os.path.splitext(out)[0] + ".check.jpg") if args.check else None
     return {"out": out, "size": rgba.size, "cover": cover, "note": note, "check": check}
@@ -260,34 +313,43 @@ def main() -> None:
     reconfigure_stdio()
     ap = argparse.ArgumentParser(description="Cut the product out of its background.")
     ap.add_argument("images", nargs="+")
-    ap.add_argument("-o", "--out", help="output PNG (single input only)")
-    ap.add_argument("--outdir", help="output folder for multiple inputs (default: next to each input)")
-    ap.add_argument("--crop", help="use only this part of the photo first: x0,y0,x1,y1")
+    dest = ap.add_mutually_exclusive_group()
+    dest.add_argument("-o", "--out", help="explicit output PNG, replaces an existing export (single input only)")
+    dest.add_argument("--outdir", help="output folder for multiple inputs (default: next to each input)")
+    ap.add_argument("--crop", help="use only x0,y0,x1,y1 in the photo after EXIF rotation")
+    ap.add_argument("--kit", action="store_true", help="keep separate accessories and thin parts (defaults to --min-part 0 --erode 0)")
     ap.add_argument("--check", action="store_true", help="also write <out>.check.jpg: the cutout on dark, magenta and white")
     ap.add_argument("--model", default="isnet", choices=[*MODELS, "all"], help="all = comparison sheet instead of a PNG")
     ap.add_argument("--fill-holes", action="store_true", help="fill parts inside the silhouette that the model punched out")
     ap.add_argument("--max", type=int, default=2000, help="work at most this many px on the long edge (default 2000)")
     ap.add_argument("--levels", default="0.15,0.85", help="mask contrast: values below the first become 0, above the second 1")
-    ap.add_argument("--erode", type=int, default=1, help="shrink the mask by N px to drop the light fringe (default 1)")
+    ap.add_argument("--erode", type=int, help="shrink the mask by N px to drop the light fringe (default 1)")
     ap.add_argument("--feather", type=float, default=1.0, help="soften the edge by N px (default 1)")
-    ap.add_argument("--min-part", type=float, default=0.02, help="drop separate parts smaller than this share of the largest one (default 0.02, 0 = off)")
+    ap.add_argument("--min-part", type=float, help="drop separate parts smaller than this share of the largest one (default 0.02, 0 = off)")
     ap.add_argument("--pad", type=float, default=0.01, help="keep this fraction of the content size as margin (default 0.01)")
     args = ap.parse_args()
     if args.out and len(args.images) > 1:
         die("--out takes one input; use --outdir for several")
+    if args.model == "all" and len(args.images) > 1:
+        die("--model all takes one photo at a time")
+    if args.min_part is None:
+        args.min_part = 0 if args.kit else 0.02
+    if args.erode is None:
+        args.erode = 0 if args.kit else 1
+    if not 0 <= args.min_part <= 1 or args.max < 1 or args.erode < 0:
+        die("--min-part must be in 0..1, --max positive and --erode non-negative")
+    if not all(math.isfinite(v) and v >= 0 for v in (args.pad, args.feather)):
+        die("--pad and --feather must be finite, non-negative numbers")
+    try:
+        lo, hi = (float(v) for v in args.levels.split(","))
+        if not 0 <= lo < hi <= 1:
+            raise ValueError
+    except ValueError:
+        die("expected --levels low,high with 0 <= low < high <= 1")
     sessions: dict = {}
     try:
-        for path in args.images:
-            if not os.path.isfile(path):
-                die(f"not found: {path}")
-            if args.out:
-                out = args.out
-            else:
-                folder = args.outdir or os.path.dirname(os.path.abspath(path))
-                out = os.path.join(folder, os.path.splitext(os.path.basename(path))[0] + ".png")
+        for path, out in plan_outputs(args):
             if args.model == "all":
-                if len(args.images) > 1:
-                    die("--model all takes one photo at a time")
                 sheet = os.path.splitext(out)[0] + ".models.jpg"
                 for model, note, cover in model_sheet(load_photo(path, args), args, sessions, sheet):
                     print(f"  {model:8} {cover:.0%} of frame, {note}")
@@ -300,6 +362,8 @@ def main() -> None:
                 print(f"check it by eye: {r['check']}")
     except Fail as e:
         die(str(e), hint=e.hint)
+    except OSError as e:
+        die(str(e))
 
 
 if __name__ == "__main__":

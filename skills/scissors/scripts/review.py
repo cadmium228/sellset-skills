@@ -5,18 +5,29 @@ import json
 import math
 import re
 import subprocess
+import sys
 from contextlib import ExitStack
 from fractions import Fraction
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+if __name__ == '__main__':
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from probe import display_size, rotation
 
-def execute(*args, log=False):
+
+def run(*args):
     result = subprocess.run(args, capture_output=True)
     if result.returncode:
         lines = result.stderr.decode('utf-8', 'replace').strip().splitlines()
         raise ValueError(f"{args[0]} failed: {' '.join(lines[-2:])}")
+    return result
+
+
+def execute(*args, log=False):
+    result = run(*args)
     return result.stderr if log else result.stdout
 
 
@@ -164,15 +175,41 @@ def measure_audio(source, audio, video, duration, tolerance, warnings, track=0):
                 channels=audio['channels'], integrated_lufs=loudness, true_peak_dbtp=peak)
 
 
-def contact_sheet(source, stream, fps, sample, markers):
-    size = 480 if stream['width'] >= stream['height'] else 270
+def sample_times(log, sample, fps, origin):
+    # showinfo runs immediately after select. Its n is the ordinal in the sample.
+    base = re.search(rb'config in time_base:\s*(\d+)/(\d+)', log)
+    unit = Fraction(int(base[1]), int(base[2])) if base and int(base[2]) else None
+    pts = {}
+    for line in log.splitlines():
+        if b'showinfo' not in line:
+            continue
+        match = re.search(rb'\bn:\s*(\d+)\s+pts:\s*(\S+)\s+pts_time:\s*(\S+)', line)
+        if match:
+            try:
+                value = float(int(match[2]) * unit) if unit else float(match[3])
+            except ValueError:
+                continue
+            if math.isfinite(value):
+                pts[int(match[1])] = value
+    return [dict(frame=frame, pts_s=pts.get(i),
+                 time_s=pts[i] - origin if i in pts else float(frame / fps),
+                 source='pts' if i in pts else 'estimate') for i, frame in enumerate(sample)]
+
+
+def contact_sheet(source, stream, fps, sample, markers, origin):
+    width, height = display_size(stream)
+    size = 480 if width >= height else 270
+    scaled_height = max(2, 2 * round(size * height / width / 2))
     cols = min(len(sample), 3)
-    filt = "select='" + '+'.join(f'eq(n,{n})' for n in sample) + f"',scale={size}:-2"
-    raw = execute('ffmpeg', '-nostdin', '-v', 'error', '-i', str(source), '-map', f"0:{stream['index']}", '-an',
+    filt = "select='" + '+'.join(f'eq(n,{n})' for n in sample) + (
+        f"',showinfo=checksum=0,scale={size}:{scaled_height},setsar=1")
+    decoded = run('ffmpeg', '-nostdin', '-hide_banner', '-nostats', '-v', 'info', '-copyts',
+                  '-i', str(source), '-map', f"0:{stream['index']}", '-an',
                   '-vf', filt, '-fps_mode', 'passthrough', '-frames:v', str(len(sample)),
                   '-f', 'image2pipe', '-c:v', 'png', 'pipe:1')
+    times = sample_times(decoded.stderr, sample, fps, origin)
     signature = b'\x89PNG\r\n\x1a\n'
-    chunks = raw.split(signature)[1:]
+    chunks = decoded.stdout.split(signature)[1:]
     if len(chunks) != len(sample):
         raise ValueError(f'Only decoded {len(chunks)} of {len(sample)} requested frames')
     images = [Image.open(io.BytesIO(signature + d)).convert('RGB') for d in chunks]
@@ -183,11 +220,12 @@ def contact_sheet(source, stream, fps, sample, markers):
     for i, (num, image) in enumerate(zip(sample, images)):
         x, y = (i % cols) * w, (i // cols) * (h + 25)
         target.paste(image, (x, y))
-        label = f'f{num}   {num / float(fps):.3f}s'
+        estimate = 'est. ' if times[i]['source'] == 'estimate' else ''
+        label = f"f{num}   {estimate}{times[i]['time_s']:.3f}s"
         if num in markers.values():
             label += '   [marker]'
         draw.text((x + 7, y + h + 5), label, font=font, fill='#FFFFFF')
-    return target
+    return target, times
 
 
 def review(args):
@@ -201,7 +239,8 @@ def review(args):
                 raise ValueError(f'{path} already exists. Choose a different --out-dir')
     info = json.loads(execute('ffprobe', '-v', 'error', '-show_entries',
         'stream=index,codec_type,codec_name,avg_frame_rate,r_frame_rate,width,height,nb_frames,'
-        'start_time,duration,sample_rate,channels:stream_disposition=attached_pic:format=duration',
+        'start_time,duration,sample_rate,channels,sample_aspect_ratio:stream_disposition=attached_pic:'
+        'stream_tags=rotate:stream_side_data=rotation:format=start_time,duration',
         '-of', 'json', str(source)))
     video = next((s for s in info['streams'] if s['codec_type'] == 'video'
                   and not s.get('disposition', {}).get('attached_pic')), None)
@@ -213,6 +252,7 @@ def review(args):
     audio = tracks[track] if tracks else None
     if not video:
         raise ValueError('No video stream')
+    width, height = display_size(video)
     if not audio and (args.require_audio or args.placements):
         raise ValueError('Audio required but the video has no audio stream')
     rate = video.get('avg_frame_rate')
@@ -220,13 +260,16 @@ def review(args):
     count = int(video.get('nb_frames') or execute('ffprobe', '-v', 'error', '-count_frames',
         '-select_streams', str(video['index']), '-show_entries', 'stream=nb_read_frames', '-of',
         'default=nokey=1:noprint_wrappers=1', str(source)))
-    duration, tolerance = float(count / fps), max(.05, 1 / float(fps))
+    duration = float(video['duration']) if video.get('duration') not in (None, 'N/A') else float(count / fps)
+    tolerance = max(.05, 1 / float(fps))
     markers, warnings = {}, []
     if args.expect:
         plan, _ = timeline(args.expect, fps, count)
-        for key in ('width', 'height'):
-            if type(plan.get(key)) is not int or plan[key] != video[key]:
-                raise ValueError(f'{key}: expected {plan.get(key)!r}, video has {video[key]}')
+        for key, size in (('width', width), ('height', height)):
+            if type(plan.get(key)) is not int or plan[key] != size:
+                raise ValueError(f'display {key}: expected {plan.get(key)!r}, video has {size}')
+        if abs(duration - float(count / fps)) > tolerance:
+            raise ValueError('Video stream duration differs from the planned frame count and rate')
         if abs(float(info['format'].get('duration', duration)) - duration) > tolerance:
             raise ValueError('Check the track lengths and end of the muxed file')
         markers = marker_map(plan, count)
@@ -235,9 +278,6 @@ def review(args):
     levels = measure_audio(source, audio, video, duration, tolerance, warnings, track) if audio else None
     measured = []
     if args.stem:
-        import sys
-        sys.dont_write_bytecode = True
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
         from audio_match import check_stem
         measured = check_stem(source, args.stem, args.placements, fps, track)
         for row in measured:
@@ -245,8 +285,12 @@ def review(args):
                 warnings.append(f"f{row['frame']}: insufficient evidence for a reliable SFX timing match")
             elif row['status'] == 'shifted':
                 warnings.append(f"f{row['frame']}: SFX lag {row['lag_ms']} ms exceeds half a frame")
-    image = contact_sheet(source, video, fps, sample, markers if args.markers else {})
+    origin = float(info['format'].get('start_time', 0))
+    image, times = contact_sheet(source, video, fps, sample, markers if args.markers else {}, origin)
+    if any(t['source'] == 'estimate' for t in times):
+        warnings.append('Some frame timestamps are estimates (frame / fps). Verify PTS before cutting.')
     report = dict(width=video['width'], height=video['height'], fps=str(fps), frames=count,
+                  display_size=[width, height], rotation=rotation(video), start_time_s=origin, sample_times=times,
                   sampled_frames=sample, markers=markers, audio=levels,
                   placements_checked=checked, audio_matches=measured, warnings=warnings)
     payload = json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2) + '\n'
@@ -264,7 +308,7 @@ def review(args):
                     image.save(png, format='PNG')
                     output.write(payload)
             rollback.pop_all()
-    summary = f"{video['width']}x{video['height']} | {count} frames @ {fps} fps"
+    summary = f"{width}x{height} rot={rotation(video)} | {count} frames @ {fps} fps"
     if levels:
         value = levels['integrated_lufs']
         summary += f" | a:{track} I {value if value is not None else 'N/A'} LUFS, TP {levels['true_peak_dbtp']:.2f} dBTP"

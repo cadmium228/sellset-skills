@@ -1,43 +1,64 @@
 # Build and visual review
 
-## Read the build report
+For critique without production use [revision.md](revision.md). For every exported variant, check the actual raster and thumbnail and read the audit. Fix material failures before delivery. A passing DOM audit cannot verify facts, licence terms, authentic printing, moderation or product identity.
 
-`result: FAIL` after audit means exit 1. A PNG may still exist for diagnosis. Invalid arguments, missing assets or dependency errors can stop the build before a new PNG is written; never treat an old file as today's result. Warnings don't block export. Fix them or explain why they are acceptable for this particular output.
+## Interpret the report
+
+Use `--production` for deliverables. It is automatic on the starter's `html[data-zcode-design]` and in batches. A failed build exits 1. A single production render that fails the audit writes only to `diagnostics/failed-*/`. Earlier exports stay intact. Errors before rendering can leave no new files. A legacy single build without either switch or marker can also leave a diagnostic PNG at the requested path on first failure. Check the current exit status and reported paths.
 
 | Message | Action |
 |---|---|
-| `canvas-size` (fail), `page-overflow` (warn) | Match the `.card` origin and CSS dimensions to `--size`; check padding and content outside the canvas. |
-| `aspect-ratio` (warn) | `--out-size` has stretched the pixels. Change the source layout and `--size`, then export at that ratio. Do not deliver distorted product geometry. |
-| `cover-text` (fail) | Added DOM text survived `--cover`. Mark the whole overlay `data-layer="info"`. `text-ok`, `data-decor` and `skip` don't turn visible text into a clean cover. |
-| `clipped`, `off-canvas` (fail) | Find the clipping ancestor or out-of-frame text. Shorten copy, move the block or enlarge the usable width. |
-| `broken-image`, `font-error`, `external-request`, `js-error` (fail) | Check paths and font weights. Embed dependencies, fix console errors, then rebuild offline. The initial bundler may need network access; the final HTML must not. |
-| `file not found`, `icon not found` | Resolve paths relative to the source. Search real icon names with `icons.py search`. |
-| `banned-text` (fail or warn) | Read the matched wording and surrounding quote. The builder checks full visible text blocks, not just the short labels used for layout messages. Replace promotions with supported facts. Scope `data-audit="text-ok"` to an actual quote only; report the exception. See `copy.md` and `platforms.md`. |
-| `overlay-zone` (warn), `wb-top-strip` (info) | Check the whole plaque and the product's identifying detail, not only its glyphs. No key content under UI. `overlay-ok` is not for facts. |
-| `safe-zone` (warn) | Audit default is 48 px; aim for 96 px text margins at 1200 wide. |
-| `overlap`, `text-overflow-box` (warn) | Check the ink against adjacent blocks and its parent. Fix alignment or wrapping before reducing type. Only deliberately layered decorative type may use `overlap-ok`. |
-| `small-text`, `low-contrast` (warn) | Default warning below 26 px. Aim for ≥28 px secondary text and much larger key facts. Use ≥4.5:1 contrast for small text and ≥3:1 for large type. |
-| `contrast: N ...`, `system fonts in use` | Check text on gradients, photos and glass by eye; verify Cyrillic glyphs and the embedded font weights. |
-| `glass-unsupported`, `upscaled-image` (warn) | Inspect CSS fallback or softness. Remove the effect if essential detail is lost; get a larger original if necessary. |
-| `file-size` (warn) | Check the actual final file against the target limit. `--jpg` adds a JPEG, not a guarantee of its size. |
+| `canvas-size`, `page-overflow` | Match the canvas origin, padding and CSS dimensions to `--size`. |
+| `aspect-ratio` | Production and batch builds reject mismatched ratios. Recompose for the target shape. A legacy single build may add white padding with a warning. |
+| `missing-product` | All marked images are hidden, empty, broken or outside the frame. Restore the correct photo and layer placement. |
+| `unmarked-product`, `missing-required-product` | Production needs a visible `img[data-product]`. Check that each mandatory photo has both `data-product` and `data-required`. Restore missing parts in the correct composition. For a photo grid used as a clean cover, supply a genuine whole-product or group shot in its own source. |
+| `product-alpha`, `product-crop`, `product-small` | Check the silhouette, boundaries, clipping and optical size. Confirm that each required component is recognisable. A deliberate detail crop can be appropriate on a secondary slide. Inspect occlusion by other layers, masks and objects in a single photograph manually. |
+| `cover-text`, `cover-overlay` | Added text or marked graphics remain. Put the entire decoration under `data-layer="info"` and inspect the canvas, icon and photo pixels separately. |
+| `clipped`, `off-canvas`, `off-canvas-box` | Find the clipping parent, shorten copy or reposition. Include icon and backing edges. |
+| `broken-image`, `font-error`, `external-request`, `js-error` | Check dependencies, weight availability, paths, names, embedded resources and scripts. The delivered HTML must work offline. |
+| `banned-text` | Inspect the matched phrase in context. Correct promotions and unsupported claims. Limit `text-ok` to genuine quotations. See [copy.md](copy.md). |
+| `overlay-zone`, `wb-top-strip` | Text or a marked box lies under a possible interface overlay. Check the full backing, unmarked decoration, pointer and product feature. |
+| `safe-zone` | The default warning margin is 48 px. Aim for 96 px text margins at 1200 wide. |
+| `overlap`, `text-overflow-box` | Correct layout and wrapping before shrinking type. Reserve `overlap-ok` for intentional decorative overlaps. |
+| `small-text`, `low-contrast`, unverified contrast, system fonts | Inspect individual fragments, especially units and qualifiers. A 20 px label at 1200 px width scales to about 4 px at 240 px. The estimated size uses CSS type size, which differs from the actual letter height. Check the real thumbnail, Cyrillic glyphs and the weakest part of the background. |
+| `glass-unsupported`, `upscaled-image` | Inspect the fallback or softness. Simplify effects or obtain a sharper source when useful detail is lost. |
+| `file-size` | Check the actual bytes of each requested raster. `--jpg` adds a JPEG without guaranteeing it fits. |
 
-`--market` selects zone checks only. The audit inspects the rendered DOM **before** output resizing. It cannot establish truth, crop quality, full plaque bounds, contrast on every background, or the contents of image pixels, canvas, SVG paths or generated CSS text. A passing result is not a moderation guarantee.
+## Visual pass
 
-## Review each requested variant
+1. **First glance.** At 240 px identify the item before reading small text. Can you read the headline and the decisive fact with its unit? Remove distractions, strengthen separation or give the photo more room. Check the design fits the buyer, product and brand.
+2. **Composition.** Inspect optical balance, negative space, baseline alignment, cropping, lighting and the intended reading order. If ornament is the first thing you notice, simplify it. Protect the important feature and the full backing of each fact.
+3. **Photo fidelity.** Compare the full PNG and any delivered JPEG to the original. Check the exact variant, colour, count, labels, openings, fine edges, seams and accessories. Avoid halos, softened areas, repeated items and distorted geometry.
+4. **Information.** Confirm the SKU, claims, quantities, units, qualifiers, exclusions and spelling. Each gallery slide must add a useful decision, angle or detail. Check consistency of scale, light, type and colours across the series.
+5. **Clean cover.** Expect `text: none`. Inspect for leftover graphics, logos, canvas copies and missing subjects. Keep authentic printing. Check the required background, packaging and framing for the destination.
+6. **Final output.** Fix structure first, spacing second, decoration last. Rebuild affected variants after a material edit, inspect the final images and verify their dimensions and bytes. Disclose any unresolved warnings and limitations.
 
-1. **Open the 240 px thumbnail first.** Can you identify the product immediately? On a text card, can you read the name and strongest differentiator, including its unit? If not, remove competing words, enlarge the decisive element or simplify the background. A clean cover should have no added text.
-2. **Compare the full PNG with the source.** Same variant, colour, count, connectors, logo orientation, seams and accessories? No broken strap, missing part, erased opening, fringe or distorted shape? Check sharpness at output size. Judge visible mass, not the image box: width for a horizontal object, height for a tall one, the whole arrangement for a kit.
-3. **Check the role.** Main infographic: short name and at most three distinct verified facts, no minimum. Secondary slide: one buyer question, no reused filler. Series: each file earns its place and shares the palette, light, type and spacing. Match every claim to a source, including units, quantities, conditions and spelling.
-4. **Check geometry.** No word obscures the product. Edges and gaps align. Keep whole panels clear of the heart and bottom zones (from y ≈ 1290 at 1600 high on Ozon/Yandex). Check WB's top strip if relevant. Keep a callout's dot on the correct detail. A compact stat needs no extra height below its caption.
-5. **Check finish only where used.** One accent, one icon family, consistent light. On a poster, the product crosses in front of the headline without destroying the word. Glass needs visible refraction and readable text. Glow should not soften edges. Tilt shift needs a crisp focus band, blurred ends and a readable subheading on the brush mask. See `components.md` for specific settings.
-6. **Check the clean cover separately.** `--cover` writes `card.cover.html`, `card.cover.png` and `card.cover.thumb.png` by default. Expect `text: none`. Inspect for a ghost badge, leftover canvas, added logo, unbalanced hero or empty photo. Only authentic print in the photo remains. Verify the background and framing for the platform. Fresh: packaged item and square canvas. Yandex: white field and sufficient coverage.
+## Compare and improve
 
-Fix structure first, then spacing, then polish. Rebuild from the source and reopen both images after the final edit. Check pixel dimensions, byte size and requested formats on disk.
+First exclude any result with an incorrect SKU, altered product, misleading quantity, unsupported claim, failed audit or unresolved placement requirement. No visual score can compensate for these. For a new design or requested visual comparison, use the following weights to prioritise revisions. Judge the actual thumbnail first, then the full raster. For a narrow edit concentrate on the changed area and its effects.
+
+| Criterion | Weight | What a strong result shows |
+|---|---:|---|
+| Recognition | 25% | The item, orientation and distinguishing feature are immediately clear. |
+| Hierarchy | 20% | Attention flows from the item to the most useful information. Nothing unrelated wins the first glance. |
+| Legibility at 240 px | 20% | The decisive words, value, unit and conditions read together. |
+| Composition | 15% | Scale, crop, alignment and whitespace fit the silhouette and marketplace overlays. |
+| Distinctiveness | 10% | Light, colour and framing highlight something specific to this product. |
+| Consistency | 10% | Type, colour, light and scale feel coherent with the brief and related slides. |
+
+When comparing close choices, rate applicable criteria from 0 (fails) through 2 (works with effort) to 4 (clear on first glance). Omit inapplicable rows, such as text legibility on a clean cover. The score out of 100 is `100 × sum(weight × rating) / (4 × sum(applied weights))`. Use the largest weighted shortfall to choose a concrete edit, then review the changed output. For example, if “8” survives but “до” disappears, enlarge the qualifier or reduce the numeral and review both together. Keep scores internal unless requested. They describe design judgement and cannot predict sales or moderation.
+
+## Optional local diagnostics
+
+Run these only when they help the review. Each writes a separate PNG. Keep them out of upload files. Choose `-o` for a custom path or `--replace` to update a previously generated diagnostic.
+
+```sh
+python "<skill-dir>/scripts/preview.py" card.png --market ozon
+python "<skill-dir>/scripts/compare.py" card-a.png card-b.png --width 240 --columns 2
+```
+
+`preview.py` shows the clean raster and colour-coded zones from the builder. `--market all` separates WB's top strip from the Ozon/Yandex zones. Use `--beside` with actual local neighbour files only when available and appropriate. A preview simulates placement, with no live test or sales prediction. `compare.py` preserves order and aspect ratios at equal width.
 
 ## Handoff
 
-Link each requested file by marketplace and slot. Give source location, dimensions, what was actually checked, audit results and any unresolved warnings. Name omitted or disputed claims and missing views. Include required credits from the asset licences and `CREDITS.txt`. Do not claim an in-app test unless performed.
-
-Example (only use the values actually verified):
-
-> Ozon main image: [PNG](card.png), 1200 × 1600. Wildberries first image: [clean cover](card.cover.png). [Editable source](card.src.html). I checked both images and thumbnails. The audit returned no errors or warnings. I omitted capacity because only the filename mentioned 30 L. Confirm the final crop in the marketplace app.
+For batches open each `manifest.json` entry's `upload` path and its thumbnail. Resolve any material warning, including an interface collision on a fact, before handing over the folder. Check actual category rules and file limits. Map requested files to slot and destination. Include source location, final dimensions, checks actually performed, audit outcome, omissions, disputed facts, credits and remaining limitations. Keep licence notices, `CREDITS.txt`, diagnostics and project files outside `upload/`. Never use the folder name alone as evidence of approval.

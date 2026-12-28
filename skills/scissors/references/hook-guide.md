@@ -27,7 +27,7 @@ Use one selected opening in a script or edit. For hook ideas, offer 3–5 distin
 
 ## 3. Build a progression, not a string of distractions
 
-Read straight from the hook into the next beat. If the script starts over with a greeting, backstory or a second promise, move the first revealing action forward. Let the proof and natural pace of speech determine the length.
+Read straight from the hook into the next beat. If the script starts over with a greeting, backstory or a second promise, move the first revealing action forward. With no fixed runtime, follow the material and include time for the final action to register (see “Pace a sequence” in `direction.md`). Write the actual last line, gesture or visible change. A camera operator should know what to capture for the payoff.
 
 **Example TikTok sketch.** A mother snaps a lid onto a full container marked «Среда». From the doorway, «Мам, я во вторник уезжаю». She pauses, peels off the label and writes «В поезд». End on the suitcase already packed with containers. The first label makes the objection understandable, the relabeling answers it, and the wider shot lands the joke. For a sound demonstration see Example 6 in `examples.md`.
 
@@ -52,11 +52,11 @@ Read straight from the hook into the next beat. If the script starts over with a
 For a script without files, give markers only if requested. In a new project, `src/hook-plan.md` records the story and `src/timing.json` stores frame numbers. Use `src/cues.json` only for separate effects. Speech itself does not require it.
 
 1. See `references/motion-guide.md` for graphics and `references/editing.md` for recorded footage. Compose a vertical shot in its own right. Preserve the settings of an existing edit.
-2. Map observable events to global frame numbers as shown in `SKILL.md`. Let `end` coincide with `payoff` when the reveal or last line closes the story. Keep both names and play the final shot through its natural finish. Include `proof` and `development` as the content warrants. Give each additional action its own name (`step`, `change`, `check`, `turn`) instead of repeating `development`. Refer to names in the plan and scenes to avoid duplicating numbers.
+2. Map observable events to global frame numbers per `autopilot.md` §2. Give each additional action its own name (`step`, `change`, `check`, `turn`). Keep the plan and scenes linked to marker names.
 3. Check completeness, marker ranges and cue references with `python -I -X utf8 "$S/scripts/check_plan.py" . --strict`. Separately assess the meaning and whether it matches the footage.
 
 4. See `references/sound-guide.md` for synchronized effects. In `src/cues.json`, anchor accents to contact points instead of every beat. Specify actual `speech` intervals for ducking. Keep the voice on its own track.
-5. Use an actual recording or an available voiceover tool. SFX cannot generate narration. Keep the opening line clear, preserve pauses and avoid automatically reading every title aloud. Let the material guide the use of music and silence.
+5. Use `voiceover.md` for requested narration. Keep the opening line clear, preserve pauses and avoid automatically reading every title aloud. Let the material guide the use of music and silence.
 6. If using `SoundLayer`, rebuild it after changes to source files, cues, referenced markers, frame rate or duration (`references/sync.md`). Color or text changes alone do not require rebuilding the effects.
 
 ## 5. Check the video before exporting
@@ -86,6 +86,7 @@ Before delivery, perform the applicable checks in `references/delivery.md`. With
 Before publishing, write down a hypothesis, not a view forecast: which segment might lose attention, which available metric you will check, and what **one** change you will make next. Do not invent data when the user controls publishing and analytics.
 
 - Use the metric definitions and availability notes in `references/platforms.md`. Views, retention, completions, return visits, and reactions answer different questions. Do not reduce them all to one percentage.
+- For an exported retention curve, follow `retention.md` to match observations to the published cut's markers, inspect the passage and choose one change with a measurable prediction.
 - For early exits, first check for a mismatch between the first frame, opening line, and expectations set by the traffic source. For a mid-video dip, check for repetition, weak development, or late proof. These are hypotheses, not automatic diagnoses.
 - Compare versions carefully: the topic, audience, traffic source, and publication time may also differ. Do not claim causation based on one video.
 - Separate creative options from a test. To isolate the opening line, keep the first shot, delivery pace, proof, body and payoff fixed. If both shot and line change, compare only the openings as a whole. For example, if a retention curve is available, check whether more viewers reach the first demonstration when the line names the surprising source of the sound.

@@ -1,6 +1,6 @@
 # Wiring recipes — framework islands
 
-Behavior recipes for the interactive parts of a landing. They assume the framework-first setup in `stack.md`: server-rendered sections, small client islands (React in Astro/Next or the project's framework), CSS tokens from `tokens.md`. The same interactions work in plain JavaScript for explicitly requested no-build projects. For a framework example, use the SAINT capsule described under Resources in `../SKILL.md`: implement Lenis anchors and scroll locking in `SmoothScroll.tsx` and `lib/scroll.ts`, Motion parallax in `Hero.tsx` and `ParallaxImage.tsx`, and a shared nanostores cart in `lib/cart.ts`. Let `ProductBuy.tsx` update that store from the selected size and quantity; derive the bag and count in `Header.tsx` from the same store. Use native `<dialog>` elements for the menu and bag, returning focus to their triggers. Keep below-the-fold reveals in a small project script such as `scripts/reveal.ts`. These are suggested project filenames, not bundled components.
+Use these patterns with the project’s existing components and libraries. `stack.md` covers framework setup, `tokens.md` covers the CSS variables. React islands are examples for server-rendered sites. Static pages can implement the same behavior with native HTML and small scripts. Keep shared information in one place. For example, both a purchase panel and header can read the selected size, quantity and cart count from the same store.
 
 ## 1. Page shell
 
@@ -34,7 +34,7 @@ CSS: the header is solid by default (readable without JS). Only when `html.js` i
 ```css
 .site-header {
   position: fixed; inset-block-start: 0; inset-inline: 0; z-index: var(--z-header);
-  background: var(--brand-deep); color: var(--on-media);
+  background: var(--panel-bg); color: var(--on-media);
   transition: background-color var(--dur-ui) var(--ease-out);
 }
 html.js .site-header[data-scrolled="false"] { background: transparent; }
@@ -73,7 +73,7 @@ Use `<header className="site-header" data-scrolled={scrolled}>`. The inline head
 
 Prefer CSS-gated reveals for static markup, or Motion for orchestration. Never leave content `opacity: 0` in server HTML unless a failsafe restores it.
 
-CSS-only (Astro/server sections):
+CSS transition with an observer for Astro or server-rendered sections
 
 ```css
 @media (prefers-reduced-motion: no-preference) {
@@ -103,7 +103,7 @@ if (reduce || !("IntersectionObserver" in window)) {
   }, { rootMargin: "0px 0px -10% 0px" });
   nodes.forEach((n) => io.observe(n));
 }
-window.__motionReady = true;
+(window as Window & { __motionReady?: boolean }).__motionReady = true;
 ```
 
 Motion version: render visible by default; add a small client wrapper that sets `initial` only after hydration, or animate with CSS as above. If using `motion.div initial={{opacity: 0}}`, verify with JS disabled — content must not vanish. **Reveal 1–3 selected blocks only (e.g. one card group or photo strip) — never every section, never the hero, reading paragraphs or controls.** "Every section fades up" is an AI tell. Stagger 60 ms; duration 600–700 ms; ease `[0.16, 1, 0.3, 1]`.
@@ -127,6 +127,7 @@ export function MenuDialog({ open, onOpenChange, children }: {
 
   return (
     <dialog
+      id="menu"
       ref={ref}
       className="menu-sheet"
       aria-label="Site menu"
@@ -139,7 +140,7 @@ export function MenuDialog({ open, onOpenChange, children }: {
 }
 ```
 
-- Trigger button: `aria-haspopup="dialog"`, `aria-controls="menu"`, `aria-expanded`; on close refocus the trigger (native `dialog.close()` returns focus to the opener in modern browsers — verify; otherwise focus manually).
+- Trigger button: `aria-haspopup="dialog"`, `aria-controls="menu"`, `aria-expanded={open}`. For multiple menus, use a unique id for each trigger/dialog pair. On close refocus the trigger (native `dialog.close()` returns focus to the opener in modern browsers — verify; otherwise focus manually).
 - Links inside the menu close the dialog on click; after scrolling to the anchor, move focus to the section heading (`tabIndex={-1}`) and account for the fixed header (`scroll-margin`).
 - Scroll lock: `html:has(dialog[open]) { overflow: hidden; }` or a class toggled from open state; verify it releases on Escape and backdrop click.
 - No-JS fallback: hide the burger trigger until JS is ready (`html.menu-ready` class) and let the header nav wrap into a second row under the breakpoint. In React, add `menu-ready` after mount; CSS `html:not(.menu-ready) .header__nav { display: flex; flex-wrap: wrap; }`.
@@ -162,39 +163,85 @@ export function HeroVideo({ src, poster }: { src: string; poster: string }) {
   const [playing, setPlaying] = useState(false);
   const [available, setAvailable] = useState(false);
   const userPaused = useRef(false);
+  const reconcile = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-    if (reduce || saveData) return;
+    setAvailable(false);
+    setPlaying(false);
+    if (!src || !("IntersectionObserver" in window)) return;
 
-    let inView = true;
-    const start = () => {
-      if (video.src !== src) video.src = src;
-      const p = video.play();
-      if (p) p.catch(() => setPlaying(false));
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const connection = (navigator as Navigator & {
+      connection?: EventTarget & { saveData?: boolean };
+    }).connection;
+    let active = true, ready = false, inView = false, failed = false;
+    const showPoster = () => {
+      video.pause();
+      if (video.hasAttribute("src")) {
+        video.removeAttribute("src");
+        video.load();
+      }
     };
-    const io = new IntersectionObserver(([e]) => {
-      inView = e.isIntersecting;
-      if (!inView) video.pause();
-      else if (!userPaused.current && !document.hidden) start();
+    const sync = () => {
+      if (!active) return;
+      if (failed || reduce.matches || connection?.saveData) {
+        setAvailable(false);
+        showPoster();
+        return;
+      }
+      if (!ready || !inView || document.hidden) {
+        video.pause();
+        return;
+      }
+      setAvailable(true);
+      if (userPaused.current) {
+        video.pause();
+        return;
+      }
+      if (video.getAttribute("src") !== src) video.src = src;
+      if (video.paused) {
+        void video.play().catch(() => {
+          // A blocked autoplay still leaves a user-operated Play button.
+          if (active && video.paused) setPlaying(false);
+        });
+      }
+    };
+    reconcile.current = sync;
+    const io = new IntersectionObserver((entries) => {
+      const last = entries[entries.length - 1];
+      if (!last) return;
+      inView = last.isIntersecting && last.intersectionRatio >= 0.05;
+      sync();
     }, { threshold: 0.05 });
     io.observe(video);
-    const onVisible = () => {
-      if (document.hidden) video.pause();
-      else if (inView && !userPaused.current) start();
+    const onError = () => {
+      if (video.error && video.hasAttribute("src")) { failed = true; sync(); }
     };
-    document.addEventListener("visibilitychange", onVisible);
-    const idle = "requestIdleCallback" in window
-      ? requestIdleCallback(start, { timeout: 1200 })
-      : setTimeout(start, 350);
+    video.addEventListener("error", onError);
+    document.addEventListener("visibilitychange", sync);
+    reduce.addEventListener("change", sync);
+    connection?.addEventListener("change", sync);
+    const onReady = () => { ready = true; sync(); };
+    let cancel: () => void;
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(onReady, { timeout: 1200 });
+      cancel = () => window.cancelIdleCallback(id);
+    } else {
+      const id = window.setTimeout(onReady, 350);
+      cancel = () => window.clearTimeout(id);
+    }
     return () => {
+      active = false;
+      reconcile.current = null;
+      cancel();
       io.disconnect();
-      document.removeEventListener("visibilitychange", onVisible);
-      if ("cancelIdleCallback" in window) cancelIdleCallback(idle as number); else clearTimeout(idle as number);
-      video.pause();
+      video.removeEventListener("error", onError);
+      document.removeEventListener("visibilitychange", sync);
+      reduce.removeEventListener("change", sync);
+      connection?.removeEventListener("change", sync);
+      showPoster();
     };
   }, [src]);
 
@@ -204,8 +251,8 @@ export function HeroVideo({ src, poster }: { src: string; poster: string }) {
         ref={videoRef}
         muted loop playsInline preload="none" poster={poster}
         width={1280} height={720} aria-hidden="true" tabIndex={-1}
-        onPlaying={() => { setPlaying(true); setAvailable(true); }}
-        onPause={() => setPlaying(false)}
+        onPlaying={(event) => setPlaying(!event.currentTarget.paused)}
+        onPause={(event) => setPlaying(!event.currentTarget.paused)}
       />
       <div className="hero__scrim" aria-hidden="true" />
       {available && (
@@ -213,12 +260,13 @@ export function HeroVideo({ src, poster }: { src: string; poster: string }) {
           className="media-toggle" type="button"
           aria-label={playing ? "Pause background video" : "Play background video"}
           onClick={() => {
-            const v = videoRef.current; if (!v) return;
-            if (v.paused) { userPaused.current = false; v.play().catch(() => {}); }
-            else { userPaused.current = true; v.pause(); }
+            userPaused.current = playing;
+            reconcile.current?.();
           }}
         >
-          {/* custom two-bar / play SVG, 16 px */}
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d={playing ? "M3 2h4v12H3zM9 2h4v12H9z" : "M3 2v12l10-6z"} />
+          </svg>
           <span>{playing ? "Pause" : "Play"}</span>
         </button>
       )}
@@ -227,9 +275,9 @@ export function HeroVideo({ src, poster }: { src: string; poster: string }) {
 }
 ```
 
-- No `autoPlay` attribute; the poster is the LCP and stays under reduced motion, Save-Data or no JS.
+- The poster stays visible with reduced motion, Save-Data, missing IntersectionObserver, media failure or no JS. A user pause survives tab and viewport changes.
 - The toggle is a **labelled text button with a custom icon** (not a floating generic round play icon): solid surface, 44 px tall, placed at a corner. The label changes; `aria-label` says what it does.
-- `preload="none"` + attaching `src` after idle keeps the video out of the LCP path. Video ≤ 1.5 MB, 10–15 s, 720p, no audio, ping-pong loop if needed (`media-stock.md`).
+- All starts use the same checks, including the idle callback. Compare the raw `src` attribute so a relative URL does not reload when playback resumes. Use `preload="none"` and measure the poster's effect on LCP. A starting budget for a decorative loop is ≤ 1.5 MB, 10–15 s, 720p, no audio (`media-stock.md`).
 - Contrast: measure the scrim over the poster and the brightest video frame; the copy needs a stable surface or a measured scrim.
 
 ## 6. Gallery rail — native scroll-snap + arrows
@@ -288,32 +336,19 @@ export function Rail({ children, label }: { children: React.ReactNode; label: st
 
 ## 7. Forms and service preselection
 
-Full rules and messages: `forms.md`. Framework wiring:
+Start with the action and available channel in `forms.md`. Link directly to an existing calendar for external bookings. For a service request with a working integration, apply the following patterns as needed.
 
 - **Content module:** `export const services = [{ slug, title, priceFrom, duration, desc, includes }] as const;` — service cards, the `<select>` options and promo CTAs all read from it. No string drift.
-- **Preselect:** put the cards and form in one client island if they share state, or dispatch a typed custom event / URL search param (`?service=vaccination`) and let the form read it. The card CTA sets the select, scrolls to the form (via Lenis `scrollTo` when active), moves focus to the form heading (`tabIndex={-1}`) or the select on mobile, and announces "Selected: …" in a `role="status"` line.
-- **Validation:** react-hook-form + zod or equivalent; validate on blur + submit, `aria-invalid`, `aria-describedby`, error text under the field with reserved height, focus the first invalid field, keep values.
-- **Phone field (framework-agnostic):**
-
-```ts
-// Locale-neutral baseline: keep digits and a leading plus, validate a 7–15 digit range.
-export function normalizePhone(value: string) {
-  return value.replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "").slice(0, 16);
-}
-export function isValidPhone(value: string) {
-  const digits = value.replace(/\D/g, "");
-  return digits.length >= 7 && digits.length <= 15;
-}
-```
-
-For a single-market landing add a light local mask (see `forms.md` §2); for an international audience skip auto-formatting.
-
-- **Submit:** real backend → `fetch` POST to a server route/action; button `aria-busy`, pending label, success only on accepted response, error + retry, values kept. Demo/no backend → no `fetch`; show a plain-text demo notice and the honest "check passed, nothing was sent or stored" panel with "Fill in again". Never store personal data in `localStorage`.
-- Consent checkbox required and labelled; link to a real privacy policy only if the page exists.
+- **Preselect.** Keep cards and form in one island, share typed in-memory state or send a typed custom event after the receiver is ready. Keep service selections and personal data out of URLs. Use a real section link with a manual selection fallback. Scroll to the form using native behavior or the existing scroll integration, focus the heading (`tabIndex={-1}`) or the select, and announce the selected title via `role="status"`.
+- **Validation.** Use native validation or the project’s form layer. Check on blur and submit, associate error text using `aria-describedby`, set `aria-invalid`, focus the first invalid field and preserve values.
+- **Phone.** Only request a number for a flow that needs it. Use the input and validation guidance in `forms.md` §2.
+- **Submit.** POST to the existing route or server action. Announce progress, guard against duplicates, handle rejection and provide retry. Match success to the response. Receipt of a callback request cannot establish a booking.
+- **No backend.** For a real business, use a verified alternative channel and report any missing required integration. For a requested demo, server-render `<fieldset disabled>` around inputs and submit. Bind the local submit handler before enabling the fieldset. Include a visible explanation for unavailable scripts and prevent network requests, URL serialization and persistence. See the complete local example in `forms.md` §4.
+- **Consent.** Use approved disclosures for the purpose and jurisdiction. Keep optional marketing separate.
 
 ## 8. Contour islands
 
-- **Lenis + footer curtain + line mask:** `stack.md` §4.1–4.3; footer spec in `styles/contour.md`.
+- **Optional Lenis, footer curtain and line mask.** See `stack.md` and `styles/contour.md`. Preserve native scrolling by default and retain access when animation is disabled.
 - **Capsule header:** `useScrolled()` sets `data-scrolled`; CSS gives the header `background: var(--lime)` and 56 px bottom corners when `true`; radius is always on so no JS fallback is needed.
 - **Wireframe sphere:** client component with a canvas; orthographic projection of meridians/parallels, longitude drift ~0.2 rad/s, front alpha ~0.85 / back ~0.22, DPR capped at 2, rAF only while in view and tab visible, one static frame under reduced motion, cleanup on unmount. For a function such as `initGlobe`, use the projection, responsive radius and visibility rules in `styles/contour.md` → Motion → Wireframe sphere.
 - **Works reveal:** photo tile inside `overflow: clip`; inner image scales 1.06 → 1 and translates ≤ 6 % on scroll via ScrollTrigger or Motion `useScroll`; disabled under reduced motion.
@@ -326,10 +361,10 @@ For a single-market landing add a light local mask (see `forms.md` §2); for an 
 
 ## 9b. Islands for the later styles
 
-The shared recipes above cover every style: header state (§2), selected reveals (§3), dialog menu (§4), rail (§6), forms (§7). A later style adds at most one island; its behaviour is in the style spec, its mechanics reuse this file's patterns.
+Use header state (§2), selected reveals (§3), dialog menu (§4), rail (§6) and forms (§7) where useful. Add interactive components only for behaviors that need them.
 
 - **Frame — pinned story:** the frame is `position: sticky`; an `IntersectionObserver` on each step sets `data-active`; the highlighted region crossfades (opacity and transform only). Without JS or under reduced motion the steps stack with static crops.
-- **Terminal — typed session:** the full transcript is server-rendered in a `<pre>`; a client island rebuilds it character by character into an `aria-hidden` mirror, only under `prefers-reduced-motion: no-preference`; labelled "Pause" / "Replay" buttons; Copy uses the Clipboard API with an `aria-live` "Copied" status.
+- **Terminal — typed session:** the full transcript is server-rendered in a `<pre>`; a client island rebuilds it character by character into an `aria-hidden` mirror, only under `prefers-reduced-motion: no-preference`; labelled "Pause" / "Replay" buttons; Copy announces "Copied" only after the Clipboard API resolves. If unavailable or rejected, keep the command selectable for manual copying.
 - **Ledger, Stage, Atelier — rule-draw, poster peel, slow reveals:** CSS only under `prefers-reduced-motion: no-preference`, gated by a `.js` class when an initial hidden state is involved; the peel is sticky positioning, like the curtain footer in `stack.md` §4.2.
 - **Stage, Raw — marquee:** an `overflow: hidden` track, a `transform` animation, an `aria-hidden` duplicate copy, paused on `hover` and `:focus-within`, static under reduced motion.
 - **Orbit — 3D stage:** a client-only, code-split island (Three.js or React Three Fiber); the poster `<img>` underneath with reserved dimensions; the model loads after first interaction or when idle; the render loop pauses off-screen and on `visibilitychange`; the whole island is skipped under reduced motion, Save-Data or when WebGL is missing.
@@ -346,13 +381,15 @@ The shared recipes above cover every style: header state (§2), selected reveals
 
 ## 11. Recipe checklist
 
+Select applicable checks by risk and permissions. Report only observed behavior as verified.
+
 - [ ] Content readable with JS off (SSR/SSG), no hidden-by-default reveal in server HTML; reveals only on selected blocks, not every section.
 - [ ] Header state works before paint (inline `js` class) and without JS (solid fallback).
 - [ ] Menu: open, focus in dialog, Escape, backdrop, focus return, scroll lock released.
 - [ ] Video: poster first, no autoplay without JS, labelled text toggle, paused off-screen, reduced motion leaves poster.
 - [ ] Rail: arrows disable at ends, smooth scroll has an instant fallback, reduced motion jumps.
-- [ ] Form: empty submit errors, first invalid focused, phone mask, consent, honest success, card preselects service.
-- [ ] Contour: inertia scroll on desktop, curtain footer works without JS, line masks visible without JS, sphere paused off-screen.
+- [ ] Form fields match the action. Errors are accessible, selection carries through, retry preserves input, and success describes the confirmed outcome. Demo controls are inert before JS binds.
+- [ ] Contour effects in scope preserve keyboard navigation, footer access and readable lines without JS. Pause any canvas off-screen.
 - [ ] Vitrine: cutouts overlap letters at 320–1440, demo cart state real, FAQ native.
-- [ ] Later styles: the spec's one island follows §9b; its fallback is visible without JS and under reduced motion.
-- [ ] No console errors or hydration warnings; build/lint/typecheck/tests pass.
+- [ ] Chosen interactive components retain useful fallbacks without JS and under reduced motion.
+- [ ] Address observed console errors, hydration warnings and failures of the relevant project checks.
