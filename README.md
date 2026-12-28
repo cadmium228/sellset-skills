@@ -26,7 +26,7 @@ Finds voices and generates narration, multi-speaker dialogue or separate clips f
 
 > Choose a warm Russian voice for `narration.txt`. Generate a WAV file and an SRT track for the video editor.
 
-Use the bundled Windows x64 CLI (`bin/fish-audio.exe`) or a compatible `fish-audio` on your `PATH`. Set `FISH_AUDIO_API_KEY` locally or save the key in the Fish Audio wrapper app. Generation sends the script to Fish Audio and can use credits. The `subtitles` command converts saved timing data offline.
+Use PowerShell 7.3+ with the bundled Windows x64 CLI (`bin/fish-audio.exe`) or a compatible `fish-audio` on your `PATH`. Set `FISH_AUDIO_API_KEY` locally or save the key in the Fish Audio wrapper app. Generation sends the script to Fish Audio and can use credits. The `subtitles` command converts saved timing data offline.
 
 ### [Apple Modern UI](skills/apple-modern-ui/)
 
@@ -42,13 +42,26 @@ Builds or revises one-page product and service sites. It works from the audience
 
 ### [Ozon Graphic](skills/ozon-graphic/)
 
-Uses a real product photograph and verified specifications to create covers and gallery slides for Ozon, Wildberries and Yandex Market. It checks marketplace overlay zones, product visibility and claims, then produces editable HTML, a standalone HTML file, a PNG and a 240-pixel thumbnail. The [examples](skills/ozon-graphic/assets/examples/README.md) show how the composition changes with the product shape.
+Uses a real product photograph and verified specifications to create covers and gallery slides for Ozon, Wildberries and Yandex Market. It checks marketplace overlay zones, product visibility and claims, then produces editable HTML, a standalone HTML file, a PNG and a 240-pixel thumbnail. The [composition guide](skills/ozon-graphic/references/composition.md) explains how to frame different product shapes.
 
 > Use `backpack.png` to make a clean Wildberries cover and an Ozon slide showing the zip pocket. Do not add a capacity claim without a specification.
 
-The builder uses Python, Pillow, NumPy, Playwright and Chromium. See [requirements](skills/ozon-graphic/SKILL.md#requirements) for optional cutout tools. Russian labels, search terms and test cases are intentional where they exercise language-specific behavior.
+The builder uses Python, Pillow, NumPy, Playwright and Chromium. See [environment setup](skills/ozon-graphic/SKILL.md#environment) for optional cutout tools. Russian labels, search terms and test cases are intentional where they exercise language-specific behavior.
 
 ## Install
+
+### Codex on a new computer
+
+With Node.js installed, list the skills, then install the ones you want. This example copies Scissors and Fish Audio to your user account.
+
+```bash
+npx skills add cadmium228/sellset-skills --list
+npx skills add cadmium228/sellset-skills -g -a codex --skill scissors fish-audio --copy
+```
+
+To install all five, use `--skill '*'` in place of `--skill scissors fish-audio`. Check for existing copies in both `~/.agents/skills/` and `~/.codex/skills/` first. Back up local edits before reinstalling.
+
+### Manual installation
 
 Clone the repository with GitHub CLI.
 
