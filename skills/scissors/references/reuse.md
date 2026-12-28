@@ -6,6 +6,7 @@ Start with the editor's own dependencies, render cache and versioning. For one s
 |---|---|---|
 | Title text or color | Recordings, word times, music analysis and effects with unchanged cues | Title, affected picture and export. Check text collisions and spelling |
 | One spoken line | Unchanged takes and their recordings | Changed line, aligned dialogue, affected words, proofread captions, protected reveals, ducking, mix and export. Check both joins |
+| A visual cue moves under an approved line | Source take and verified clip-relative word times | For speech tied to that cue, rebuild the timeline with the same marker and measured `-SourceOnsets` per [voiceover.md](voiceover.md). Check any manually placed lines separately. Update the affected stem, existing captions and ducking. Check the word against the image and adjacent pauses |
 | Reordered scenes with the same total duration | Original takes and source transcripts | Recompute the dialogue and picture order, marker positions, subtitles, music accents, sound sync and mix. Check affected transitions |
 | Caption spelling or line break | Audio and timed words if alignment still matches | Caption pages, protected SRT and picture or selectable track. Preserve manual corrections |
 | New crop or aspect ratio | Identical dialogue, word timings and audio | Layout, caption regions, text wrapping, visibility, output dimensions and review |

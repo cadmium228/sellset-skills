@@ -18,7 +18,7 @@ For example, a title occupies the empty left half of the reference photo. The su
 
 Look at the actual assets at their expected display size. Read the longest real title. Try the main task. A decisive detail can be the seam visible only in profile, a switch that changes the result, the line in a paragraph that explains the problem or the field that determines which record to open. If nothing visual is available, start from useful text, a true comparison or a working operation. Leave unsupported claims out.
 
-For an open brief, compare two approaches for the same person doing the same task with the same copy, assets, brand, destinations and facts. Vary the first focus and the route to the decision. When earlier work is visible, notice repeated openings and try a different starting point grounded in the material. Preserve shared navigation and predictable patterns across related pages. Prefer the approach that makes the important difference easier to see, survives a narrow viewport and works with the actual assets. Build one unless the user asks for more.
+When the brief and material allow, compare two approaches for the same person doing the same task with the same copy, assets, brand, destinations and facts. Vary the first focus and the route to the decision. When earlier work is visible, notice repeated openings and try a different starting point grounded in the material. Preserve shared navigation and predictable patterns across related pages. Prefer the approach that makes the important difference easier to see, survives a narrow viewport and works with the actual assets. Build one unless the user asks for more.
 
 ## Choose a direction from the material
 
@@ -70,7 +70,7 @@ Prefer inline playback when recordings are adjacent and credits distinguish them
 ## Give the page its character
 
 - **Scale and crop.** Let the image and title take turns leading. A small name against an unmistakable image can carry more authority than a second large shape. Align the visible subject rather than the transparent pixels around it. Never crop away evidence needed to choose.
-- **Typography.** Set the real words before choosing display size. Explore a compact title close to the controls, a wide statement with natural line breaks, or a quiet caption aligned with a detail. Use Onest throughout. Create contrast with weight, measure, spacing and scale. Test Cyrillic, numerals and the actual rendered face.
+- **Typography.** Set the real words before choosing display size. Explore a compact title close to the controls, a wide statement with natural line breaks, or a quiet caption aligned with a detail. Follow the [type rule](../SKILL.md#design-rules). Create contrast with weight, measure, spacing and scale. Check Cyrillic, numerals and the actual rendered face when possible.
 - **Color and light.** Notice whether the material reads warm, cool or neutral. A continuous plane can let the photography carry color. A stronger field can frame a product whose silhouette would otherwise disappear. Keep interaction and status colors dependable across both.
 - **Pacing.** Tie spacing to relationships. A close label and value read together. A larger interval lets the reader change questions. Preserve regular spacing for rows, repeated controls and comparable media. Change density, measure or surface at a meaningful transition. They need not all change together.
 - **Feedback.** Preserve the thing the eye is tracking. Expanding a selected photo from its thumbnail or updating an aligned price can explain the result. A precise still composition with immediate state changes can also be complete.
@@ -79,9 +79,11 @@ Prefer inline playback when recordings are adjacent and credits distinguish them
 
 At narrow widths, identify what must stay together. A result should remain near its control, a caption beside its subject in reading order, and units next to the value. Reframe the photo, let a side note join the paragraph or turn a companion pane into a reversible detail view. Keep DOM, keyboard and reading order coherent. At intermediate widths check for stranded captions, a collapsed preview, long labels and controls far from their target. Place breakpoints at those failures.
 
+Use the next real state to choose between plausible layouts. In an invoice queue, a wide detail pane can leave the selected row visible. On a phone, identify the invoice and amount inside the detail view, retain the filter and return to the same row. If paying removes it from the filtered list, show the confirmed outcome and return focus to the next relevant row or the empty state. This makes the queue useful even where there is room for just one pane.
+
 ## When asked for another version
 
-Use the supplied screen, code or visible previous result as the baseline. Preserve facts, available assets, destinations, familiar controls and what the user liked. Respect narrower requests such as a palette change. Without a baseline, work from available material and make no claims about earlier designs.
+Use the supplied screen, code or visible previous result as the baseline. Preserve facts, available assets, destinations, familiar controls and what the user liked. For a palette change or a test of a single variable, limit changes to that factor and skip the concept comparison below. Without a baseline, work from available material and make no claims about earlier designs.
 
 For a genuinely different approach compare these choices internally. Keep the success criterion constant. If one option wins only by assuming a different audience or removing a difficult step, revisit it. When the user requests different audiences or goals, name the changed assumption.
 

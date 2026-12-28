@@ -6,18 +6,30 @@ Prepare only the lines needing synthesis. Invokes the CLI only with batch --dry-
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$ScriptFile,
-    [Parameter(Mandatory)][string]$ModelId,
+    [string]$ModelId,
     [Parameter(Mandatory)][string]$PlanDir,
     [string]$Voices, [string[]]$PinnedVoiceId = @(),
     [string]$CastFile, [string]$Previous, [string[]]$RefreshId = @(),
     [switch]$KeepPreviousModelTakes, [string[]]$OnlyIds,
-    [string]$Cli
+    [string]$Cli, [switch]$ReuseOnly
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/speech.ps1"
-if (!$Cli) {
-    $Cli = Join-Path $PSScriptRoot '../bin/fish-audio.exe'
-    if (!(Test-Path -LiteralPath $Cli -PathType Leaf)) { $Cli = (Get-Command fish-audio -CommandType Application).Source }
+$last = $null
+if ($Previous) {
+    $last = Read-ProjectJson $Previous
+    if ($last.schema -cne 'fish-project-v1' -or $last.lines -isnot [array]) {
+        throw 'Use project.json from collect-batch.ps1 for -Previous.'
+    }
+}
+if ($ReuseOnly) {
+    if (!$Previous -or $RefreshId.Count -or $ModelId) {
+        throw 'Use -ReuseOnly with -Previous and omit -ModelId and -RefreshId.'
+    }
+    $ModelId = $last.model
+    $KeepPreviousModelTakes = $true
+} elseif (!$ModelId) {
+    throw 'Supply -ModelId for a generation plan, or -ReuseOnly with -Previous for a local revision.'
 }
 $null = Get-FreeModelVersion $ModelId
 $root = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($PlanDir)
@@ -33,7 +45,7 @@ foreach ($field in $scriptData.psbase.Keys) {
 if ($scriptData.Contains('model') -and $scriptData.model -cne $ModelId) {
     throw 'Script model differs from the selected free model. Reconcile it before preparing requests.'
 }
-$format = $scriptData.format ?? 'wav'
+$format = $scriptData.format ?? ($ReuseOnly ? $last.format : 'wav')
 if ($format -isnot [string] -or $format -cnotin 'wav','mp3','opus','pcm') { throw 'Invalid audio format.' }
 $cast = $scriptData.cast
 if ($CastFile) {
@@ -61,11 +73,12 @@ if ($Voices) {
 $old = @{}
 $uncertain = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 if ($Previous) {
-    $last = Read-ProjectJson $Previous
-    if ($last.schema -cne 'fish-project-v1' -or $last.lines -isnot [array]) {
-        throw 'Use project.json from collect-batch.ps1 for -Previous.'
+    foreach ($clip in $last.lines) {
+        if ($clip.id -isnot [string] -or !$clip.id.Trim() -or $old.ContainsKey($clip.id)) {
+            throw "Invalid or duplicate line ID '$($clip.id)' in -Previous."
+        }
+        $old[$clip.id] = $clip
     }
-    foreach ($clip in $last.lines) { $old[$clip.id] = $clip }
     foreach ($id in (@($last.uncertainIds) + @($last.failedId))) {
         if ($id) { $null = $uncertain.Add($id) }
     }
@@ -110,7 +123,7 @@ foreach ($line in $scriptData.lines) {
         ($line.Contains('end') -and $line.end -le ($line.start ?? 0)) -or
         ($line.Contains('playbackRate') -and $line.playbackRate -le 0)) { throw "Invalid delivery or edit settings for '$id'." }
     $prior = $old[$id]
-    if ($uncertain.Contains($id) -and $id -notin $RefreshId) {
+    if ($uncertain.Contains($id) -and $id -cnotin $RefreshId) {
         throw "Inspect the incomplete or uncertain request '$id'. A deliberate retry requires -RefreshId."
     }
     $row.model = $ModelId
@@ -124,9 +137,10 @@ foreach ($line in $scriptData.lines) {
     if ($prior -and $KeepPreviousModelTakes) {
         $candidate = Get-RequestFingerprint $priorModel $format $voice $line
     }
-    if ($prior -and $prior.fingerprint -ceq $candidate -and $id -notin $RefreshId) {
+    if ($prior -and $prior.fingerprint -ceq $candidate -and $id -cnotin $RefreshId) {
         Assert-CachedAudio $prior
         if (Test-CachedFile $prior timings) { $reused++ }
+        elseif ($ReuseOnly) { throw "Missing or changed timings for '$id'. Restore the cached pair for -ReuseOnly." }
         else {
             $row.audioOnlyReason = 'cached-timings-missing-or-changed'
             $null = $uncertain.Add($id)
@@ -136,7 +150,7 @@ foreach ($line in $scriptData.lines) {
         foreach ($key in 'audio','timings','audioHash','timingsHash') { $row[$key] = $prior[$key] }
     } else {
         $reasons = @(
-            if ($id -in $RefreshId) { 'explicit-refresh' }
+            if ($id -cin $RefreshId) { 'explicit-refresh' }
             if (!$prior) {
                 if ($uncertain.Contains($id)) { 'uncertain-retry' }
                 else { 'no-previous-take' }
@@ -155,6 +169,9 @@ foreach ($line in $scriptData.lines) {
             }
         )
         if (!$reasons.Count) { $reasons = @('fingerprint-changed') }
+        if ($ReuseOnly) {
+            throw "Cannot reuse '$id' ($($reasons -join ', ')). No requests prepared. Check the script against the saved take."
+        }
         if ($PSBoundParameters.ContainsKey('OnlyIds') -and $id -cnotin $OnlyIds) {
             throw "Unexpected request '$id' ($($reasons -join ', ')) outside -OnlyIds. Review the edit and model before proceeding."
         }
@@ -168,8 +185,8 @@ foreach ($line in $scriptData.lines) {
     }
     $rows.Add($row)
 }
-foreach ($id in $RefreshId) { if (!$seen.ContainsKey($id)) { throw "Unknown -RefreshId '$id'." } }
-foreach ($id in $OnlyIds) { if ($id -cnotin $seen.Keys) { throw "Unknown -OnlyIds '$id'." } }
+foreach ($id in $RefreshId) { if ($id -cnotin $seen.psbase.Keys) { throw "Unknown -RefreshId '$id'. Check case." } }
+foreach ($id in $OnlyIds) { if ($id -cnotin $seen.psbase.Keys) { throw "Unknown -OnlyIds '$id'." } }
 if ($unverified.Count) { Write-Warning 'At least one pinned ID could not be verified against a catalog. See unverifiedIds.' }
 
 $plan = [ordered]@{
@@ -178,6 +195,21 @@ $plan = [ordered]@{
     textCharacters = 0; unverifiedIds = @($unverified); uncertainIds = @($uncertain)
 }
 if ($PSBoundParameters.ContainsKey('OnlyIds')) { $plan.onlyIds = @($OnlyIds) }
+if ($Previous) {
+    $plan.revision = Compare-ProjectLineIds $last $rows
+    if ($plan.revision.omittedIds.Count) {
+        Write-Warning "This edit omits $($plan.revision.omittedIds.Count) previous line(s). Review revision.omittedIds. For a retake keep the full script and limit new requests with -OnlyIds."
+    }
+    if ($plan.revision.orderChanged) {
+        Write-Warning 'The order of retained lines changed. Check the script order and any fixed start times.'
+    }
+}
+if ($pending.Count -and !$Cli) {
+    $Cli = Join-Path $PSScriptRoot '../bin/fish-audio.exe'
+    if (!(Test-Path -LiteralPath $Cli -PathType Leaf)) {
+        $Cli = (Get-Command fish-audio -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+    }
+}
 $null = New-Item -Path $root -ItemType Directory
 $castFilePath = Join-Path $root 'cast.json'
 Write-ProjectJson $castFilePath $cast

@@ -46,8 +46,18 @@ def check(path: Path, duration: float | None, max_cps: float | None,
     errors, warnings, cues = [], [], []
     if vtt and not header:
         errors.append((1, 'missing WEBVTT header'))
-    if vtt and header and (len(lines) < 2 or lines[1].strip()):
-        errors.append((2, 'expected a blank line after WEBVTT'))
+    if vtt and header:
+        # Exporters include metadata such as Kind and Language before the blank line.
+        for line, value in enumerate(lines[1:], 2):
+            if not value.strip() or '-->' in value:
+                break
+            if value.startswith('X-TIMESTAMP-MAP='):
+                warnings.append((line, 'WebVTT timestamps are local. Verify the media offset before use'))
+                if pages is not None:
+                    errors.append((line, 'convert mapped WebVTT to project time before importing cues'))
+            elif ':' not in value:
+                errors.append((line, 'expected a blank line after WEBVTT metadata'))
+                break
 
     count = 0
     for block in blocks(lines):
@@ -71,7 +81,9 @@ def check(path: Path, duration: float | None, max_cps: float | None,
         line, timing = block[offset]
         parts = timing.split()
         try:
-            if len(parts) < 3 or parts[1] != '-->' or (not vtt and len(parts) != 3):
+            if len(parts) < 3 or parts[1] != '-->':
+                raise ValueError
+            if not vtt and not all(re.fullmatch(r'[XY][12]:[0-9]+', v) for v in parts[3:]):
                 raise ValueError
             if timing.count('-->') != 1:
                 raise ValueError
@@ -93,7 +105,8 @@ def check(path: Path, duration: float | None, max_cps: float | None,
         if end <= start:
             errors.append((line, 'end time must be later than start time'))
             continue
-        if duration is not None and end / 1000 > duration:
+        # Subtitle times round to the nearest millisecond, including at fractional fps.
+        if duration is not None and end - duration * 1000 > 0.5000001:
             errors.append((line, f'end time {end / 1000:.3f} s exceeds duration {duration} s'))
         if cues and start < cues[-1][0]:
             errors.append((line, 'cue start times are out of order'))

@@ -107,7 +107,7 @@ button, [role="button"], a[href], summary, label[for], select, [role="tab"], [ro
 | **Primary** | `--accent` fill and a tested `--on-accent` label | dominant action in a decision region |
 | **Secondary** | subtle fill or plain text with adequate contrast | supporting action, when needed |
 | **Text** | `--accent-text` and a clear link affordance | related navigation, "View specs" |
-| **Over media** | a solid contrasting surface, or functional glass when legible | floating controls |
+| **Over media** | short label or accessible icon on a compact opaque surface, without blur or a circular backplate | controls that must stay on the media |
 | **Destructive** | `--danger` paired with explicit wording | destructive actions |
 
 - Reuse the product's control shape. A capsule suits a short standalone action. A modest radius can align grouped actions with adjacent inputs. Text links work well in a reading flow.

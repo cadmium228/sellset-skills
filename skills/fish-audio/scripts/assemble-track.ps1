@@ -41,6 +41,7 @@ $jobs = @(for ($i = 0; $i -lt $lines.Count; $i++) {
     $rate = [double]$line.playbackRate
     if ($rate -lt 0.5 -or $rate -gt 2) { throw "Review '$id'. Local speech playback supports 0.5 to 2x." }
     $path = (Get-Item -LiteralPath $line.audio).FullName
+    if ($line.Contains('audioHash')) { $null = Get-ClipHash $path $line.audioHash $id }
     $length = Get-ClipLength $path
     if ([math]::Abs($line.sourceDuration - $length) -gt 0.001 -or
         [math]::Abs($line.start + $length / $rate - $line.end) -gt 0.001 -or

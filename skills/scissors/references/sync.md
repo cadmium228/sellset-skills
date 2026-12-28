@@ -62,7 +62,9 @@ export function Edit() {
 
 ## Revisions and checks
 
-To retime the impact, edit only `timing.markers.land` in the JSON and rerun `sync.py .`. Edit `cues.json` to change the sound, its level, or the take. Each run checks the saved WAV, build settings, and external file hashes. It reuses the existing version when possible and leaves earlier WAVs on disk. Select the intended version for export. Changes to color, text, or markers unused by the audio require no stem rebuild.
+To link measured speech, replace the inline `speech` field with `"speech_file": "speech.json"`. The path is relative to `cues.json`. Create the file with `speech_timing.py` per [captions.md](captions.md) or [voiceover.md](voiceover.md). Both word tracks and Fish timelines work. The generated file must have speech intervals, matching fps and frame count, and unchanged voice markers. Caption pages alone are insufficient. Use fresh paths on revisions and update the link.
+
+To retime the impact, edit `timing.markers.land` and rerun `sync.py .`. Rebuild any voice timeline and speech intervals tied to a moved marker first. Edit `cues.json` to change the sound, level or take. Each run checks the saved WAV, build settings and source files. It reuses a matching version and leaves earlier WAVs on disk. Changes to caption spelling, positioning or the linked filename alone leave the sound cache valid. Select the intended version for export.
 
 Before building or reusing a SoundLayer mix, `sync.py` compares any separate audio timeline with `src/timing.json` when present. The frame rate, duration in frames and markers used by effects or speech must agree. `check_plan.py` applies the same comparison to project cues once `SoundLayer.tsx` or `sound-studio.json` exists. Prefer `"timing": "timing.json"` in `src/cues.json`. A standalone WAV rendered with `sound.py` can still use its own timing.
 

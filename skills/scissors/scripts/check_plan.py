@@ -351,6 +351,14 @@ def validate_cues(path: Path, base_timing_path: Path | None, timing_info, report
                 report.error(f'cues.json: cue {index} — frame {frame} is outside the timeline 0…{frames - 1}')
 
     speech = data.get('speech', [])
+    if 'speech_file' in data and tinfo:
+        from speech_timing import linked_speech
+        try:
+            speech, voice_markers = linked_speech(data, path.parent, tinfo)
+            used.update(voice_markers)
+        except (OSError, ValueError) as exc:
+            report.error(f'cues.json: speech_file: {exc}')
+            speech = []
     if not isinstance(speech, list):
         report.error('cues.json: speech must be a list of frame or marker pairs')
         speech = []
@@ -463,4 +471,6 @@ def main(argv=None) -> int:
 
 
 if __name__ == '__main__':
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     sys.exit(main())

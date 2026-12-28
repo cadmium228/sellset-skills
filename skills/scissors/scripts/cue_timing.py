@@ -54,9 +54,14 @@ def resolve(data, base: Path, bank, recorded=False):
         return value
 
     speech = []
-    if not isinstance(data.get('speech', []), list):
+    spans = data.get('speech', [])
+    if 'speech_file' in data:
+        from speech_timing import linked_speech
+        spans, voice_markers = linked_speech(data, base, timing)
+        used.update(voice_markers)
+    if not isinstance(spans, list):
         raise ValueError('speech must be a list of frame or marker pairs')
-    for span in data.get('speech', []):
+    for span in spans:
         if not isinstance(span, list) or len(span) != 2:
             raise ValueError('Specify each speech interval as [first frame, exclusive end frame]')
         a, b = map(locate, span)

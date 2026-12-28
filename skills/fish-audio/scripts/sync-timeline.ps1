@@ -2,27 +2,50 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Manifest,
-    [Parameter(Mandatory)][string]$Fps,
+    [string]$Fps,
     [Parameter(Mandatory)][string]$OutFile,
-    [switch]$Sequential, [ValidateRange(0,3600)][double]$GapSeconds = 0
+    [switch]$Sequential, [ValidateRange(0,3600)][double]$GapSeconds = 0,
+    [string]$ProjectTiming, [Collections.IDictionary]$StartMarkers = @{},
+    [Collections.IDictionary]$SourceOnsets = @{}
 )
 $ErrorActionPreference = 'Stop'
 $target = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutFile)
 if ([IO.Path]::GetExtension($target) -ne '.json' -or (Test-Path -LiteralPath $target)) {
     throw 'Choose a new .json output file.'
 }
+. "$PSScriptRoot/project.ps1"
+. "$PSScriptRoot/clip-duration.ps1"
+if ([bool]$Fps -eq [bool]$ProjectTiming) { throw 'Use either -Fps or -ProjectTiming.' }
+if (!$ProjectTiming -and $StartMarkers.psbase.Count) { throw '-StartMarkers needs -ProjectTiming.' }
+$usedMarkers = [Collections.Generic.Dictionary[string,long]]::new([StringComparer]::Ordinal)
+$markerById = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+if ($ProjectTiming) {
+    $project = Read-ProjectJson $ProjectTiming
+    if ($project -isnot [Collections.IDictionary] -or $project.frames -isnot [long] -or $project.frames -le 0) {
+        throw 'Expected a timing.json with a positive integer frame count.'
+    }
+    $Fps = [string]$project.fps
+    foreach ($key in $StartMarkers.psbase.Keys) {
+        $name = $StartMarkers[$key]
+        if ($key -isnot [string] -or !$key.Trim() -or $name -isnot [string] -or !$name.Trim() -or
+            $project.markers -isnot [Collections.IDictionary] -or !$project.markers.Contains($name)) {
+            throw "Check the line ID and marker '$name' in -StartMarkers."
+        }
+        $frame = $project.markers[$name]
+        if ($frame -isnot [long] -or $frame -lt 0 -or $frame -ge $project.frames) {
+            throw "Marker '$name' must be an integer frame inside the project."
+        }
+        $markerById.Add($key, $name)
+        $usedMarkers[$name] = $frame
+    }
+}
 if ($Fps -notmatch '^\d+(?:\.\d+|/[1-9]\d*)?$') { throw 'Use a positive FPS, e.g. 30, 29.97 or 30000/1001.' }
 $fraction = $Fps.Split('/')
 $rate = [double]$fraction[0]
 if ($fraction.Length -eq 2) { $rate /= [double]$fraction[1] }
-if (![double]::IsFinite($rate) -or $rate -le 0) { throw 'Invalid frame rate.' }
+if (![double]::IsFinite($rate) -or $rate -le 0 -or ($ProjectTiming -and $rate -gt 1000)) { throw 'Invalid frame rate.' }
 
-. "$PSScriptRoot/clip-duration.ps1"
-$options = @{ AsHashtable = $true }
-if ((Get-Command ConvertFrom-Json).Parameters.ContainsKey('DateKind')) { $options.DateKind = 'String' }
-function Read-Document([string]$Path) {
-    Get-Content -Raw -LiteralPath $Path -Encoding utf8 | ConvertFrom-Json @options
-}
+$projectDuration = if ($ProjectTiming) { $project.frames / $rate }
 function Read-Seconds($Value, [string]$Name) {
     if ($Value -isnot [ValueType] -or $Value -is [bool] -or ![double]::IsFinite($Value) -or $Value -lt 0) {
         throw "Expected non-negative seconds at $Name."
@@ -32,7 +55,14 @@ function Read-Seconds($Value, [string]$Name) {
 function Get-Frame([double]$Seconds) {
     [long][Math]::Round($Seconds * $rate, [MidpointRounding]::AwayFromZero)
 }
-$source = Read-Document $Manifest
+$onsets = [Collections.Generic.Dictionary[string,double]]::new([StringComparer]::Ordinal)
+foreach ($key in $SourceOnsets.psbase.Keys) {
+    if ($key -isnot [string] -or !$markerById.ContainsKey($key)) {
+        throw "Each -SourceOnsets ID needs a matching -StartMarkers entry. Check '$key' and its case."
+    }
+    $onsets[$key] = Read-Seconds $SourceOnsets[$key] "$key.sourceOnset"
+}
+$source = Read-ProjectJson $Manifest
 $missingClips = @($source.failedId; $source.incomplete.id; $source.missingIds; $source.audioOnly.id) |
     Where-Object { $_ } | Select-Object -Unique
 if ($source.dryRun -or $source.failedId -or $source.incomplete -or $source.partial -or
@@ -45,9 +75,29 @@ if (!$Sequential -and $PSBoundParameters.ContainsKey('GapSeconds')) { throw 'Use
 $cursor = 0.0
 $seen = @{}
 foreach ($line in $source.lines) {
+    if ($line -isnot [Collections.IDictionary]) { throw 'Each clip must be an object.' }
     $id = $line.id
     if ($id -isnot [string] -or !$id.Trim() -or $seen.ContainsKey($id)) { throw "Missing or duplicate line id: $id" }
     $seen[$id] = $true
+    if ($null -eq $line.playbackRate) { $line.playbackRate = 1 }
+    $line.playbackRate = Read-Seconds $line.playbackRate "$id.playbackRate"
+    if (!$line.playbackRate) { throw "$id needs a positive playbackRate." }
+    if ($markerById.ContainsKey($id)) {
+        $name = $markerById[$id]
+        $at = $usedMarkers[$name] / $rate
+        if ($onsets.ContainsKey($id)) {
+            # The onset is measured on the original recording, before local speed changes.
+            $at -= $onsets[$id] / $line.playbackRate
+            if ($at -lt -1e-9) {
+                throw "Aligning '$id' to '$name' would cut off the start. Allow more lead-in or move the marker."
+            }
+            $at = [Math]::Max(0.0, $at)
+        }
+        if ($null -ne $line.start -and [Math]::Abs((Read-Seconds $line.start "$id.start") - $at) -gt 1e-9) {
+            throw "Start for '$id' conflicts with '$name'. Remove start in an editing copy to follow the marker."
+        }
+        $line.start = $at
+    }
     if ($null -eq $line.start) {
         if ($Sequential) { $line.start = $cursor }
         elseif ($source.lines.Count -eq 1) { $line.start = 0 }
@@ -57,16 +107,21 @@ foreach ($line in $source.lines) {
         $line.end = Read-Seconds $line.end "$id.end"
         if ($line.end -le $line.start) { throw "$id has an empty editing window." }
     }
-    if ($null -eq $line.playbackRate) { $line.playbackRate = 1 }
-    $line.playbackRate = Read-Seconds $line.playbackRate "$id.playbackRate"
-    if (!$line.playbackRate) { throw "$id needs a positive playbackRate." }
     if ($null -ne $line.allowOverlap -and $line.allowOverlap -isnot [bool]) { throw "$id needs a boolean allowOverlap." }
     if ($null -ne $line.displayText -and ($line.displayText -isnot [string] -or !$line.displayText.Trim())) {
         throw "$id needs non-empty displayText or no override."
     }
+    $line.audio = (Get-Item -LiteralPath $line.audio).FullName
+    $line.audioHash = Get-ClipHash $line.audio $line.audioHash $id
     $line.sourceDuration = Get-ClipLength $line.audio
+    if ($onsets.ContainsKey($id) -and $onsets[$id] -ge $line.sourceDuration) {
+        throw "Source onset for '$id' must be inside the original recording. Check seconds and the selected take."
+    }
     $line.clipEnd = $line.start + $line.sourceDuration / $line.playbackRate
     $cursor = $line.clipEnd + $GapSeconds
+}
+foreach ($key in $markerById.psbase.Keys) {
+    if ($key -cnotin $seen.psbase.Keys) { throw "Unknown line ID '$key' in -StartMarkers. Check spelling and case." }
 }
 
 $lines = @($source.lines | Sort-Object -Stable -Property { $_.start })
@@ -82,6 +137,7 @@ $clips = for ($i = 0; $i -lt $lines.Count; $i++) {
     $length = $line.sourceDuration
     $finish = $line.clipEnd
     $window = $line.end
+    if ($ProjectTiming -and ($null -eq $window -or $window -gt $projectDuration)) { $window = $projectDuration }
     $overlap = 0.0
     # Permission applies to just the next clip, even for equal starts.
     $firstBlocked = $i + 1 + [int]$line.allowOverlap
@@ -106,13 +162,23 @@ $clips = for ($i = 0; $i -lt $lines.Count; $i++) {
     if ($null -ne $window -and $finish -gt $window + 1e-9) {
         $overrun = $finish - $window
         $overruns.Add($id)
-        if ($window -gt $start) {
-            $suggested = [Math]::Ceiling(10000 * $length / ($window - $start) - 1e-9) / 10000
+        # A speed change moves the file start when the word is fixed to a frame.
+        $anchor = $start
+        $tail = $length
+        if ($onsets.ContainsKey($id)) {
+            $anchor = $usedMarkers[$markerById[$id]] / $rate
+            $tail -= $onsets[$id]
+        }
+        if ($window -gt $anchor) {
+            $suggested = [Math]::Ceiling(10000 * $tail / ($window - $anchor) - 1e-9) / 10000
         }
     }
     $segments = [Collections.Generic.List[object]]::new()
     if ($line.timings -and (Test-Path -LiteralPath $line.timings -PathType Leaf)) {
-        $doc = Read-Document $line.timings
+        $line.timings = (Get-Item -LiteralPath $line.timings).FullName
+        $null = Get-ClipHash $line.timings $line.timingsHash $id
+        $doc = Read-ProjectJson $line.timings
+        if ($doc.segments -isnot [array]) { throw "Expected a segments array for '$id'." }
         $last = 0.0
         foreach ($seg in $doc.segments) {
             $a = Read-Seconds $seg.start "$id segment start"
@@ -131,21 +197,32 @@ $clips = for ($i = 0; $i -lt $lines.Count; $i++) {
             })
         }
     }
-    if (!$segments.Count) { $missing.Add($id) }
-    [ordered]@{
+    if (!($segments | Where-Object { $_.end -gt $_.start } | Select-Object -First 1)) { $missing.Add($id) }
+    $clip = [ordered]@{
         id = $id; role = $line.role; audio = $line.audio; timings = $line.timings
+        audioHash = $line.audioHash
         start = $start; end = $finish; startFrame = Get-Frame $start; endFrame = Get-Frame $finish
         sourceDuration = $length; playbackRate = $speed; windowEnd = $window
         allowOverlap = [bool]$line.allowOverlap; overlapSeconds = $overlap
         overrunSeconds = $overrun; suggestedPlaybackRate = $suggested
         displayText = $line.displayText; segments = $segments
     }
+    if ($onsets.ContainsKey($id) -and $onsets[$id] -gt 0) {
+        $clip.onsetMarker = $markerById[$id]
+        $clip.sourceOnset = $onsets[$id]
+    } elseif ($markerById.ContainsKey($id)) { $clip.startMarker = $markerById[$id] }
+    $clip
 }
 $summary = [ordered]@{
     clipCount = $lines.Count; overrunIds = $overruns; overlapIds = $overlaps; missingTimingIds = $missing
     overlapPairs = $overlapPairs
 }
 $document = [ordered]@{ fps = $rate; fpsInput = $Fps; summary = $summary; lines = @($clips) }
+if ($ProjectTiming) {
+    $document.projectFrames = $project.frames
+    $document.projectMarkers = $usedMarkers
+    $summary.projectDuration = $projectDuration
+}
 $json = ConvertTo-Json -InputObject $document -Depth 12
 $stream = [IO.File]::Open($target, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write)
 try {

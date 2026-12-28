@@ -1,6 +1,28 @@
 # Dialogue and reusable takes
 
-Use PowerShell 7.3+ from the project directory. The examples use `$scripts`, `$cli` and the live `$modelId` from SKILL.md. Work in a new revision directory each time. Keep text, catalog snapshots and unreleased takes local to the project.
+Use PowerShell 7.3+ from the project directory. Set `$scripts` per SKILL.md. Use `$cli` and the selected `$modelId` only when needed. Keep text, catalog snapshots and unreleased takes private. Choose a new revision directory each time.
+
+## Revise an edit without synthesis
+
+For a corrected SRT alone, edit and check a copy. For an existing manifest with new local positions or spelling, go directly to [timeline placement](video-sync.md). If the source of truth is a revised project script, use the local planner. This example supplies the previous cast because `revised.json` omits `cast`.
+
+~~~powershell
+$plan = & "$scripts/validate-batch.ps1" -ScriptFile revised.json -CastFile take-01/cast.json -Previous take-01/project.json -ReuseOnly -PlanDir take-02
+$plan | Format-List totalLines, reusedIds, requests
+$plan.revision | Format-List addedIds, omittedIds, orderChanged, previousMissingIds
+~~~
+
+Check any omissions and reordering against the intended cut before local collection. A zero-request plan can still change the edit.
+
+~~~powershell
+$done = & "$scripts/collect-batch.ps1" -PlanDir $plan.planDir
+~~~
+
+`-ReuseOnly` keeps each unchanged take's own model, inherits the previous format when omitted, verifies audio and timing hashes and never invokes the CLI. Omit `-ModelId` and `-RefreshId`. A new line, changed performance or missing pair stops planning before any request file is written. Check the reported ID and reason. A request to change captions alone permits changing `displayText` while retaining `text`. Reconcile differences before considering any new speech.
+
+## CLI details for synthesis
+
+CLI 0.4.0 returns a JSON object on stdout for operational commands. Keep stderr separate and check `$LASTEXITCODE` before parsing. Use `version`, command-specific `--help` and `languages` for version or language differences. The wrapper tree builds the console executable with `go build -o build/bin/fish-audio.exe ./cmd/fish-audio`. The GUI is `fish-audio-wrapper.exe`. The CLI reads `FISH_AUDIO_API_KEY` or the GUI's saved key. Direct the user to GUI key settings if needed. Never request or display a key in chat or send credentials with previews.
 
 ## One continuous take
 
@@ -52,7 +74,7 @@ if (!(Test-Path -LiteralPath voices.json)) {
 ```powershell
 $plan = & "$scripts/validate-batch.ps1" -ScriptFile script.json -ModelId $modelId -Voices voices.json -PlanDir take-01 -Cli $cli
 $preview = & "$scripts/invoke-batch.ps1" -PlanDir $plan.planDir -Cli $cli
-$preview | Format-List model, cast, unverifiedIds, requests, textCharacters, reused, reusedIds, pendingIds, uncertainIds, started
+$preview | Format-List model, cast, unverifiedIds, totalLines, requests, textCharacters, reused, reusedIds, pendingIds, audioOnlyIds, uncertainIds, started
 $preview.pendingReasons | Format-Table id, reasons -Wrap
 ```
 
@@ -75,15 +97,26 @@ The collector checks manifest identities, counts, files and timing sidecars. It 
 
 ### Change only affected lines
 
+Keep the entire intended cut in `revised.json`, including the unchanged lines in their approved order. A script containing only the replacement produces a one-line project. Preserve the earlier `format` explicitly for synthesis plans, which otherwise default to WAV. The example uses the previous cast and replaces the wording of `reply`.
+
 ```powershell
-$plan = & "$scripts/validate-batch.ps1" -ScriptFile revised.json -CastFile take-01/cast.json -ModelId $modelId -Voices voices.json -Previous take-01/project.json -PlanDir take-02 -Cli $cli -OnlyIds reply
+$plan = & "$scripts/validate-batch.ps1" -ScriptFile revised.json -CastFile take-01/cast.json -ModelId $modelId -Voices voices.json -Previous take-01/project.json -PlanDir take-02 -Cli $cli -OnlyIds reply -KeepPreviousModelTakes
+$preview = & "$scripts/invoke-batch.ps1" -PlanDir $plan.planDir -Cli $cli
+$preview.revision | Format-List addedIds, omittedIds, orderChanged, previousMissingIds
+$preview.pendingReasons | Format-Table id, reasons -Wrap
 ```
 
-Use `-OnlyIds reply` or `-OnlyIds gate,reply` to reject any new request outside the named lines. It does not force a retake. Omit it for unrestricted revisions. Inspect `pendingReasons` before executing. For purely local subtitle or timing edits you can edit a copy of `project.json` and go directly to sync without discovering models or contacting Fish Audio.
+Compare `addedIds` and `omittedIds` with the requested edit. The previous ID list includes completed lines and `previousMissingIds`. Check whether those earlier gaps still matter. `orderChanged` compares the relative order of shared, completed lines. Inspect the actual placements separately. Resolve unexpected differences before collection or execution.
 
-The cache matches line ID, exact spoken text, voice ID, model, speed, instructions and format. Changing only start, end, display text, local playback speed or overlap policy reuses the audio. The planner checks both file hashes before reuse. Use `-RefreshId` only for explicitly intended new takes. Keep previous files, especially on missing or modified cache entries.
+| Request | Planner choice | Expected preview |
+|---|---|---|
+| Change only `displayText`, `start`, `end`, `playbackRate` or `allowOverlap` | Follow [local revision](#revise-an-edit-without-synthesis) | Zero requests |
+| Change the spoken wording or direction of `reply` | Use the example above | Only `reply` pending, with the intended change |
+| Request another performance of the identical line with identical settings | Add `-RefreshId reply` to that plan command before preparing it | Only `reply` pending with `explicit-refresh` |
 
-By default a new model invalidates old takes. For targeted edits where existing performances should stay intact, add `-KeepPreviousModelTakes` to reuse unchanged clips under their original model IDs. All new speech still uses the selected model. Note mixed models in the report and check consistency between takes.
+`-OnlyIds` restricts requests and never forces them. Spell IDs with their exact case. A cache failure or an uncertain request requires inspection before any explicitly authorized retry. See [failure recovery](#failure-recovery).
+
+The cache matches line ID, spoken text, voice ID, model, synthesis speed, instructions and format. The planner checks both file hashes. `-KeepPreviousModelTakes` preserves unchanged recordings even if the selected model changed. All new speech uses the current selection. Report mixed models and compare the replacement with both neighbors for timbre, pace, room sound and level.
 
 Earlier `fish-project-v1` files remain usable with `-Previous`. Without individual text and instruction hashes and speed, the planner reports their changes together as `text-speed-or-instructions-changed`. New projects also record `wordCount` and effective `speed` for local estimates. Old plans can still be collected offline. The guarded launcher needs a current plan.
 

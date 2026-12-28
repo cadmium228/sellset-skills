@@ -43,13 +43,23 @@ function Join-Speech([string]$Left, [string]$Right) {
     "$Left $Right"
 }
 function Format-Caption([string]$Text) {
-    if ($MaxLines -gt 1 -and $Text.Length -gt $MaxLineLength) {
-        # Wrap at the space nearest the midpoint without guessing new word times.
-        $spaces = [regex]::Matches($Text, ' ')
-        if ($spaces.Count) {
-            $split = ($spaces | Sort-Object { [Math]::Abs($_.Index - $Text.Length / 2) } | Select-Object -First 1).Index
-            $Text = $Text.Remove($split, 1).Insert($split, [Environment]::NewLine)
+    if ($MaxLines -gt 1 -and $Text.Length -gt $MaxLineLength -and !$Text.Contains("`n")) {
+        # Prefer a balanced, readable break that fits both lines. Leave manual breaks alone.
+        $best = [double]::PositiveInfinity
+        $split = -1
+        foreach ($space in [regex]::Matches($Text, ' ')) {
+            $i = $space.Index
+            $right = $Text.Length - $i - 1
+            $wide = [Math]::Max(0, [Math]::Max($i, $right) - $MaxLineLength)
+            $cost = 100 * $wide + [Math]::Abs($i - $right)
+            $leftText = $Text.Substring(0, $i)
+            if ($leftText -match '(?:^|\s)(?:в|во|к|ко|на|за|до|по|не|ни|и|а|но|из|от|для|о|с|у|без|под|при|—)$' -or
+                ($leftText -match '\d$' -and $Text.Substring($i + 1) -match '^(?:[₽$€%]|\d{3}\b|(?:руб|кг|мл|км|м|см|с|мин|ч)\b)')) {
+                $cost += 40
+            } elseif ($leftText -match '[.,?!:…]$') { $cost -= 8 }
+            if ($cost -lt $best) { $split = $i; $best = $cost }
         }
+        if ($split -ge 0) { $Text = $Text.Remove($split, 1).Insert($split, [Environment]::NewLine) }
     }
     $Text.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;')
 }
@@ -101,7 +111,13 @@ foreach ($line in $doc.lines) {
             } else { $cue.text = $combined }
         }
         if (!$cue) {
-            $text = if ($line.displayText) { ($line.displayText -replace '\s+', ' ').Trim() } else { $word }
+            $text = if ($line.displayText) {
+                # Blank lines terminate SRT and WebVTT cues. Preserve only intentional visible rows.
+                $rows = foreach ($row in ($line.displayText -split '\r\n?|\n')) {
+                    if ($row.Trim()) { ($row -replace '[ \t]+', ' ').Trim() }
+                }
+                $rows -join [Environment]::NewLine
+            } else { $word }
             $cue = [pscustomobject]@{ start = $a; end = $b; text = $text; id = $line.id }
             $cues.Add($cue)
         }

@@ -122,6 +122,7 @@ def plan(file: Path, design, strict: bool, *, impact: list[str] | None = None):
         raise Fail("expected a non-empty slides array")
     jobs = []
     issues = 0
+    positions: dict[str, int] = {}
     selected = set(impact or [])
     referenced = set()
     affected = 0
@@ -145,6 +146,14 @@ def plan(file: Path, design, strict: bool, *, impact: list[str] | None = None):
                 question = f" — {slide['question']}" if "question" in slide else ""
                 print(f"{label}: {', '.join(sorted(matched))}{question}")
             continue
+        # export.arrange numbers each target independently. A later clean shot can
+        # be intentional, so flag its position without changing the order or CSS strictness.
+        position = positions.get(job.target, 0) + 1
+        positions[job.target] = position
+        if position > 1 and job.slot in ("main", "cover"):
+            print(f"[warn] gallery-order: {label} has position {position:02} in upload/{job.target}/. "
+                  "Place the intended main first for this target. Keep A/B options in separate releases. "
+                  "A secondary clean view may stay here.")
         if not job.cover:
             css = tokens(source)
             drift = [name for name, val in design["tokens"].items() if css.get(name) != val]

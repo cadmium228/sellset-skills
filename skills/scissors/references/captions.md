@@ -6,6 +6,10 @@ Apply the scope in `SKILL.md` first. A narrow revision preserves the existing su
 
 Listen to identify the speech track. Ideally, use a clean, edited dialogue stem with any leading silence preserved from composition time zero. Otherwise use a rough export with the cuts locked. For AI narration, check the words against the approved script and derive timing from the recording. Keep any proofread caption track for the same version. A picture-only change requires no new transcription.
 
+### Choose the timing source
+
+For a proofread track alone, `speech_timing.py --captions src/speech.srt --timing src/timing.json --out src/speech.json` builds plain pages without ducking or word highlights. For a verified Fish Audio timeline add `--fish-timeline work/voice-timeline.json` as shown in [voiceover.md](voiceover.md). It derives ducking from project-time segments, including on overlapping dialogue. Use separate caption layers when speakers overlap. For `--protect` or `--require-highlights` use a verified word track instead. An SRT hold or a multiword segment cannot identify the onset of a particular word.
+
 ### Russian speech with GigaAM
 
 Run from the editing project (see `SKILL.md` for `S`). Substitute the actual input and an unused output filename. Use the `.vtt` extension for WebVTT. When the file contains multiple audio tracks, choose the right one. For example, `--track 1` selects the second track. The first is the default.
@@ -34,10 +38,10 @@ For assembly, use the **edited** dialogue from the same timeline as the proofrea
 python -I -X utf8 "$S/scripts/speech_timing.py" work/words.json --timing src/timing.json --captions src/speech.srt --out src/speech.json
 ```
 
-- `--timing` produces `speech` as frame ranges `[first, exclusive_end)` covering every touched frame. Gaps up to `--gap-ms 120` are bridged for ducking only. Check the audio for breaths, missed speech and intentional pauses. Copy just the verified `speech` array to `src/cues.json` for effects and rerun `sync.py` as described in `sync.md`. Apply the same ranges separately to a music gain envelope when needed. The script edits no mix files.
+- `--timing` produces `speech` as frame ranges `[first, exclusive_end)` covering every touched frame. Gaps up to `--gap-ms 120` are bridged for ducking only. Check breaths, missed speech and intentional pauses. Link the verified intervals via `"speech_file": "speech.json"` in `src/cues.json` and rerun `sync.py` per `sync.md`. Apply the same ranges separately to a music gain envelope when needed. The script edits no mix files.
 - `--captions` produces Remotion `pages` from plain, nonoverlapping SRT or WebVTT cues. It matches words in order within each cue, retaining proofread text, punctuation and line breaks. Unmatched lines remain plain and are reported. Use separate layers for simultaneous speakers. Recreate styling and placement from the original if the subtitle file uses markup. Omit either flag when only one output is needed. Use a new output path on revisions.
 
-For requested word highlighting, add `--require-highlights`. It stops before writing if any cue has unmatched, overlapping or clipped words. Check the listed cues against the audio. Work in a copy of the word track. For a spelling or numeral correction, update only the corresponding token text while retaining its measured interval. If a written number combines several spoken words, use their verified outer boundaries. Keep the original word intervals for ducking. Never invent missing timings or degrade to unhighlighted lines without disclosing the limitation.
+For requested word highlighting, add `--require-highlights`. It stops before writing for unmatched, overlapping or clipped tokens and words outside every cue. Check the listed cues or word numbers against the audio. Work in a copy of the word track. For a spelling or numeral correction, update only the corresponding token text while retaining its measured interval. If a written number combines several spoken words, use their verified outer boundaries. Keep the original word intervals for ducking. Never invent missing timings or degrade to unhighlighted lines without disclosing the limitation.
 
 If the final word in a recognition window extends at least 400 ms into near-digital silence, the helper leaves 80 ms after the last detected signal. The optional `asr_end_ms` records an original boundary when adjusted or clipped. Review the tail by ear. Noise, quiet speech and music can obscure a word boundary.
 
@@ -80,7 +84,7 @@ Check the font, contrast over bright and dark frames, line breaks and the longes
 
 Save the editable track as UTF-8. Number SRT cues from 1 and format timestamps like `00:00:01,200 --> 00:00:03,000`. For WebVTT, use a `WEBVTT` header followed by a blank line and a decimal point in timestamps. Separate cues with blank lines. The sample times are illustrative.
 
-Check the completed file locally. Supply the actual duration of the final edit in seconds, retaining fractional precision. If unknown, omit `--duration` and report that the upper bound remains unchecked.
+Check the completed file locally. Supply the actual duration of the final edit in seconds, retaining fractional precision. Allow for rounding to the nearest subtitle millisecond. If unknown, omit `--duration` and report that the upper bound remains unchecked. For WebVTT with `X-TIMESTAMP-MAP`, resolve the media offset before importing local timestamps into the edit. The checker flags the mapping and leaves the source intact.
 
 ```bash
 python -I -X utf8 "$S/scripts/check_captions.py" "src/speech.srt" --duration 29.967

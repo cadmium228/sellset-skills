@@ -33,7 +33,7 @@ Drop a block the business cannot fill honestly; never keep an empty shell. One s
 - **Height:** `min-height: clamp(38rem, 92svh, 54rem)`, content bottom-anchored on the reference; never bare `100vh`. Header height goes into `scroll-padding-top`.
 - **Contrast:** text over media needs a measured scrim (lightest pixel under white text no lighter than `#767676`; for 80 % white no lighter than `#555`) or a stable surface. Check the lightest frame of the video and the poster.
 - **Demo label:** one plain fine-print line near the CTA in demos ("Demo landing: clinic, prices and reviews are fictional"), no pill or background.
-- **Video control:** a labelled text toggle "Pause" / "Play" with a custom two-bar/play mark on a solid or scrimmed surface in a corner, not a floating round play triangle. See `media-stock.md` §5.
+- **Video control** — use a labelled "Pause" / "Play" toggle with a custom two-bar/play mark on a compact opaque surface at the video edge. See `media-stock.md` §5.
 
 One possible H1 pairs a service with its verified terms, e.g. “Car repairs with an itemized estimate before work starts”. Support it with a relevant local fact. See `landing-structure.md` §§4–5 for alternatives.
 

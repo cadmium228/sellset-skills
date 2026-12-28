@@ -49,10 +49,52 @@ function Assert-CachedAudio($Clip) {
     }
 }
 
+function Compare-ProjectLineIds($Previous, $Rows) {
+    # Partial projects store missing IDs separately, without their original positions.
+    # Compare the relative order of retained takes only. Insertions are not moves.
+    $positions = @{}
+    $previousMissing = @($Previous.missingIds | Where-Object { $_ })
+    $before = @(
+        foreach ($clip in $Previous.lines) {
+            $positions[$clip.id] = $positions.psbase.Count
+            $clip.id
+        }
+        foreach ($id in $previousMissing) {
+            if (!$positions.ContainsKey($id)) {
+                $positions[$id] = $null
+                $id
+            }
+        }
+    )
+    $current = @{}
+    $lastPosition = -1
+    $orderChanged = $false
+    $added = @(
+        foreach ($row in $Rows) {
+            $id = $row.id
+            $current[$id] = $true
+            if (!$positions.ContainsKey($id)) { $id }
+            elseif ($null -ne $positions[$id]) {
+                if ($positions[$id] -lt $lastPosition) { $orderChanged = $true }
+                $lastPosition = $positions[$id]
+            }
+        }
+    )
+    [ordered]@{
+        addedIds = $added
+        omittedIds = @($before | Where-Object { !$current.ContainsKey($_) })
+        orderChanged = $orderChanged
+        previousMissingIds = $previousMissing
+    }
+}
+
 function Get-BatchSummary([string]$Root, $Plan, $Cast) {
     $requestFile = if ($Plan.requests) { Join-Path $Root 'request.json' }
     [pscustomobject]@{
         planDir = $Root; model = $Plan.model; cast = $Cast; requests = $Plan.requests
+        totalLines = $Plan.lines.Count
+        revision = if ($Plan.revision) { [pscustomobject]$Plan.revision }
+        audioOnlyIds = @($Plan.lines | Where-Object { $_.audioOnlyReason } | ForEach-Object { $_.id })
         textCharacters = $Plan.textCharacters; reused = $Plan.reused
         reusedIds = @($Plan.lines | Where-Object { $_.audio -and !$_.audioOnlyReason } | ForEach-Object { $_.id })
         pendingIds = @($Plan.lines | Where-Object { !$_.audio } | ForEach-Object { $_.id })

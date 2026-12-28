@@ -374,7 +374,7 @@ Use header state (§2), selected reveals (§3), dialog menu (§4), rail (§6) an
 ## 10. Reduced motion, transparency, forced colors
 
 - Every transform/scroll-linked animation and Lenis init checks `prefers-reduced-motion: reduce`; default state is visible content, no smooth scroll, no autoplay, instant rail jumps.
-- `prefers-reduced-transparency` / `@supports not (backdrop-filter: blur(1px))`: give floating media controls a solid background.
+- Keep media buttons opaque and blur-free in every mode. For translucent panels, provide a solid fallback when transparency is reduced or backdrop filters are unsupported.
 - `forced-colors: active`: controls keep borders and `Canvas`/`CanvasText`.
 - Never `* { animation: none !important }` — colour/opacity feedback ≤ 200 ms remains.
 - Smooth scrolling must not trap keyboard focus or break Space/PageDown/Home/End; test with Lenis active and disabled.

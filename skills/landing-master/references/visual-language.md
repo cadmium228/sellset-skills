@@ -201,7 +201,7 @@ Buttons are a designed family, not a kit default. Each decision region gets a hi
 | Secondary | tinted `--accent-tint` / `--accent-text`, or ink outline on light | adjacent action, card actions where a full button fits |
 | Ghost on media | transparent + 1 px `rgb(255 255 255 / .45)` border, white text; hover white 12 % fill | secondary action over hero |
 | Text action | `--accent-text` / ink label, underline draws in on hover, small 16 px arrow only when it signals navigation (e.g. card action → form) | inline paths, cards, "All services" only if it leads somewhere |
-| Media toggle | labelled text button ("Pause" / "Play") with a custom two-bar/play mark on a solid or scrimmed surface | hero video control |
+| Media toggle | labelled text button ("Pause" / "Play") with a custom two-bar/play mark on a compact opaque surface | hero video control |
 | Destructive | measured danger fill and contrasting label, explicit wording | rare, only real destructive actions |
 
 - Height 48–56 px for hero/form CTAs; aim for at least 44 px on touch controls. Padding `0.75rem 1.5rem`; labels 15–16 px, 500–600, sentence case (short uppercase labels are allowed only where the style defines them, e.g. Vitrine). Labels are **verb + object** — "Book an appointment", "Buy headphones", "Get an estimate"; never "Submit", "Learn more", "View details", "Send request" as the default.

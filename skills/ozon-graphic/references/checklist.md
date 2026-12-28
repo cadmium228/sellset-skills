@@ -22,7 +22,8 @@ Use `--production` for deliverables. It is automatic on the starter's `html[data
 | `overlap`, `text-overflow-box` | Correct layout and wrapping before shrinking type. Reserve `overlap-ok` for intentional decorative overlaps. |
 | `small-text`, `low-contrast`, unverified contrast, system fonts | Inspect individual fragments, especially units and qualifiers. A 20 px label at 1200 px width scales to about 4 px at 240 px. The estimated size uses CSS type size, which differs from the actual letter height. Check the real thumbnail, Cyrillic glyphs and the weakest part of the background. |
 | `glass-unsupported`, `upscaled-image` | Inspect the fallback or softness. Simplify effects or obtain a sharper source when useful detail is lost. |
-| `file-size` | Check the actual bytes of each requested raster. `--jpg` adds a JPEG without guaranteeing it fits. |
+| `file-size` | A single `build.py --production` can finish with this warning. Check bytes and category dimensions on the selected output. If needed, try JPEG, then a smaller proportional size within limits. Never pass an oversized file as upload-ready. |
+| `gallery-order` | Review the indicated position in that target's folder. See [sequence planning](series.md#plan-the-sequence) for extras, clean secondary views and A/B options. |
 
 ## Visual pass
 
@@ -30,7 +31,7 @@ Use `--production` for deliverables. It is automatic on the starter's `html[data
 2. **Composition.** Inspect optical balance, negative space, baseline alignment, cropping, lighting and the intended reading order. If ornament is the first thing you notice, simplify it. Protect the important feature and the full backing of each fact.
 3. **Photo fidelity.** Compare the full PNG and any delivered JPEG to the original. Check the exact variant, colour, count, labels, openings, fine edges, seams and accessories. Avoid halos, softened areas, repeated items and distorted geometry.
 4. **Information.** Confirm the SKU, claims, quantities, units, qualifiers, exclusions and spelling. Each gallery slide must add a useful decision, angle or detail. Check consistency of scale, light, type and colours across the series.
-5. **Clean cover.** Expect `text: none`. Inspect for leftover graphics, logos, canvas copies and missing subjects. Keep authentic printing. Check the required background, packaging and framing for the destination.
+5. **Main image.** Trace the outer contour and each required piece in the final raster. Check the defining feature against the catalogue overlays. For a transparent cutout, use [scaled visible bounds](components.md) to estimate the span. For opaque scenes inspect the product directly. A CSS box, background or shadow can overstate coverage. If a numeric rule's measurement basis is unclear, report the observed framing and leave compliance unconfirmed. On clean covers expect `text: none`. Remove stray graphics and painted copies. Preserve authentic printing and check the required packaging and background.
 6. **Final output.** Fix structure first, spacing second, decoration last. Rebuild affected variants after a material edit, inspect the final images and verify their dimensions and bytes. Disclose any unresolved warnings and limitations.
 
 ## Compare and improve

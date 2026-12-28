@@ -1,11 +1,11 @@
 ---
 name: ozon-graphic
-description: "Create, edit, adapt or critique marketplace product images and galleries for Ozon, Wildberries and Yandex Market. Use for карточка товара, главное фото, инфографика товара, gallery slides and A/B visual variants even without a named platform. Work from real product photos. Exclude listing text alone, storefront UI and unrelated infographics."
+description: "Создание, правка и разбор изображений для карточек товаров по реальным фото. Главное фото, инфографика, галереи и A/B-варианты для Ozon, Wildberries (WB), Яндекс Маркета и без указания площадки. Исключи отдельное описание товара, вёрстку интернет-магазина и общую инфографику."
 ---
 
 # Ozon Graphic
 
-Design for immediate recognition at a catalogue width of 240 px. Give the buyer one clear reason to look closer. Use the user's language for copy and delivery. Keep originals intact. Work in `cards/<slug>/` in the workspace. Keep editable sources, assets and any `design.json` there, separate from release folders. Resource paths below start at the skill directory.
+Design for immediate recognition at a catalogue width of 240 px. Give the buyer one clear reason to look closer. Use the user's language for copy and delivery. Keep originals intact. Respect the project's working and delivery directories. For new work use `cards/<slug>/` under the working directory. Keep editable sources, assets and any `design.json` there, separate from release folders. Resource paths below start at the skill directory.
 
 ## Select the workflow
 
@@ -17,8 +17,8 @@ Identify the exact product and variant, platform, category, image slot, requeste
 | Revise | Inspect the existing render and editable source first. Work on a copy, constrain the change and compare before and after. See [revision.md](references/revision.md). |
 | Adapt | Preserve identity and facts. Recompose the source for the destination, including the clean cover or a different aspect ratio. |
 | Create | Choose the slot below, then design from the actual photo and brief. |
-| Series | Plan each buyer question, source and new view, detail or fact. Use [series.md](references/series.md) for shared style, SKU evidence, affected slides and batch rendering. |
-| Variants | Only when requested, design alternatives for the same SKU and slot. Compare them at equal width. See [art-direction.md](references/art-direction.md). |
+| Series | Plan each buyer question, source and new view, detail or fact. Order slides per destination. Keep an extras-only request scoped to extras. See [series.md](references/series.md) for shared style, SKU evidence and batch rendering. |
+| Variants | Only when requested, design alternatives for the same SKU and slot. Compare them at equal width. Keep alternatives outside the same upload sequence. See [art-direction.md](references/art-direction.md). |
 
 For a requested competitor review use supplied material or authorized research. Describe visual patterns and opportunities. Keep competitors' assets and unverified claims out of the card.
 
@@ -41,7 +41,9 @@ Use [platforms.md](references/platforms.md) for category limits, dated sources a
 | Additional image | One question about the product. One view or a few related points may answer it | `--market` for the destination |
 | Off-market poster | Expressive treatment when requested | `--market none` |
 
-Default to 1200 × 1600. Use 1200 × 1200 for Fresh mains. With no platform use `--market all`. For a universal main image choose a clean white cover where compatible. For an unspecified infographic produce a single restrained design. The market flag chooses audit zones only.
+Default to 1200 × 1600. Use 1200 × 1200 for Fresh mains. With no platform use `--market all`. For a universal main image choose a clean white cover where compatible. For an unspecified infographic produce a single restrained design. The market flag chooses audit zones only. Check category, final dimensions and byte limits separately, including after a resize.
+
+On a main image judge the actual product at 240 px. Transparent padding, the scene and shadows can make its box look deceptively large. Protect the outline, the detail that distinguishes this variant and every included part. If hiding the copy leaves a small or off-centre product, reframe the cover independently.
 
 ## Compose and build
 
@@ -49,7 +51,7 @@ Default to 1200 × 1600. Use 1200 × 1200 for Fresh mains. With no platform use 
 2. Prefer a good transparent PNG or the supplied scene. When a cutout is needed use `cutout.py photo.jpg -o product.png --check`. Add `--kit` for sets or fine detached parts. Inspect the sheet on all three backgrounds. See [components.md](references/components.md) for edge corrections, licences, icons, fonts, glass and effects.
 3. For a **new** source only, copy [starter.html](assets/starter.html) to `card.src.html` or use `series.py new` with an approved design. Set `:root`, `data-layout`, photo, alt and verified fields. Delete empty blocks and unused imports. Match CSS dimensions to `--size`. Keep dependencies beside the source. Use reviewed local scripts and `data-embed` for scripts and stylesheets.
 4. Keep `img[data-product]` outside all `data-layer="info"` wrappers. Add `data-required` to each indispensable product image, including individual kit parts. Wrap all added information and decoration. Mark each plaque, badge or icon backing with `data-zone-check`. Reset background, framing and painted copies independently under `html[data-cover]`. Never bypass a fact collision.
-5. Run only requested variants. Use a distinct stem for revisions. With repeated claims use [series.md](references/series.md) to link verified facts to the SKU and build through `series.py`. For one source across markets use `export.py`. Use `--organized` for batch delivery.
+5. Run only requested variants. Use a distinct stem for revisions. With repeated claims link verified facts to the SKU. Build tracked claims through [series.py](references/series.md#keep-facts-consistent-across-revisions), including exports to multiple markets. Otherwise use `export.py` for one source across markets. Use `--organized` for batch delivery.
 
 ```sh
 python "<skill-dir>/scripts/build.py" card.src.html --market ozon --production

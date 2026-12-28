@@ -50,6 +50,9 @@ if ($vtt) {
         Add-CaptionIssue $null 'header' 'Missing WEBVTT header.' 'error'
     } else {
         $header = ($raw -split '\n[ \t]*\n', 2)[0]
+        if ($header -cmatch '(?m)^X-TIMESTAMP-MAP=') {
+            Add-CaptionIssue $null 'timestampMap' 'WebVTT times are local. Resolve the media offset before using them as project times.'
+        }
         if ($header.Contains('-->')) {
             Add-CaptionIssue $null 'header' 'Separate WEBVTT metadata from cues with a blank line.' 'error'
             $raw = $raw -replace '\A[^\n]*\n', ''
@@ -62,7 +65,12 @@ $lastStart = -1L
 $index = 0
 foreach ($block in ($raw.Trim() -split '\n(?:[ \t]*\n)+')) {
     if (!$block.Trim()) { continue }
-    if ($vtt -and $block -cmatch '^(?:NOTE|STYLE|REGION)(?:\s|$)') { continue }
+    if ($vtt -and $block -cmatch '^(?:NOTE(?:[ \t]|\n|$)|(?:STYLE|REGION)(?:\n|$))') {
+        if ($block.Contains('-->')) {
+            Add-CaptionIssue $null 'separator' 'Timestamp arrow in WebVTT metadata. Check for a missing blank line.' 'error'
+        }
+        continue
+    }
     $index++
     $rows = $block -split '\n'
     $hasId = !$rows[0].Contains('-->')

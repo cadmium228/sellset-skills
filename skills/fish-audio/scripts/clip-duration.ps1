@@ -1,3 +1,12 @@
+# Detect a replaced take even if it has exactly the same running time.
+function Get-ClipHash([string]$Path, $Expected, [string]$Id) {
+    $actual = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash
+    if ($null -ne $Expected -and ($Expected -isnot [string] -or $actual -ne $Expected)) {
+        throw "File changed for '$Id': $Path. Restore it or review the replacement and build a fresh edit manifest."
+    }
+    $actual
+}
+
 # Read the same stream/container duration for estimation, placement and final rendering.
 function Get-ClipLength([string]$Audio) {
     $file = Get-Item -LiteralPath $Audio

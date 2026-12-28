@@ -40,6 +40,13 @@ def inputs(plan, recorded):
     timing_path = (plan.parent / cues['timing']).resolve() if 'timing' in cues else None
     timing = read(timing_path) if timing_path else cues
     names = [cue['marker'] for cue in cues['cues'] if 'marker' in cue]
+    if 'speech_file' in cues:
+        from speech_timing import linked_speech
+        spans, voice_markers = linked_speech(cues, plan.parent, timing)
+        cues = {**cues, 'speech': spans}
+        # A fresh caption revision can have a different filename but identical ducking.
+        del cues['speech_file']
+        names.extend(voice_markers)
     names += [v for pair in cues.get('speech', []) for v in pair if isinstance(v, str)]
     markers = timing.get('markers', {})
     selected = {name: markers.get(name) for name in names}

@@ -107,6 +107,8 @@ Adjacent blocks can share a field when spacing and heading hierarchy separate th
 
 ## Compose the narrow view first
 
+Choose what must remain legible for the visitor to act. For an address cleanup service with an approved sample, the two strings may be the strongest evidence on the page. On a wide layout align the original and corrected addresses beside the offer. On a phone stack the labelled lines directly above the demo request and allow both to wrap. Keep the changed words visible. Drop decorative browser chrome before shrinking type. If the example needs more height, let the action follow it in normal flow.
+
 - Decide what stays together: the H1, sub, CTA and trust facts; a price with its service title; a caption with its photo; the form with its submit.
 - At narrow widths, try a single column with the headline, explanation, action and relevant terms together. Lead with the image if it carries the proof. Preserve any demo disclosure next to the affected control and keep text legible over changing media.
 - Grids collapse 3 → 2 → 1 at the width where the card text stops breathing; the 3 + 2 layout goes 1 column below ~40 rem, 2 columns is optional between 40–64 rem.
@@ -119,7 +121,7 @@ The goal determines what may change. Keep the original available when an alterna
 
 | Goal | Change | Keep stable |
 |---|---|---|
-| Explore another concept | Change the focal subject, arrangement and path to the evidence. A project index could become a single repair story. | Facts, offer, brand commitments and working destination. If these concepts are tested, any result applies to the whole treatment. |
+| Explore another concept | Change the arrangement and path to the evidence. A project index could become a single repair story. A single photograph can lead with the whole object or a detail the resolution actually supports. | Facts, offer, brand commitments and working destination. If these concepts are tested, any result applies to the whole treatment. |
 | Offer choices for one element | Return just the requested labels, headlines, crops or other alternatives in the requested format. | The rest of the page. Preserve the meaning of each action and disclose any necessary dependency. |
 | Measure the effect of one change | State the hypothesis and vary only the factor named. For a button label, allow room for both labels so a second line does not also move the content below. | Surrounding copy, offer, proof, placement, interaction, destination and measurement. If multiple things must change, describe what the comparison can establish. |
 

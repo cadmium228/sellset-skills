@@ -34,26 +34,43 @@ When available and appropriate, use the installed `fish-audio` skill and its own
 
 1. Follow its script preparation, Russian pronunciation and casting references. Match existing roles first. Otherwise compare ready voices in the right language and listen to available previews when possible. Set one specific delivery intention per take.
 2. For a new synthesis task, follow the current model selection instructions in `fish-audio`. Pass the selected model and voice explicitly. Prefer WAV for editing. Keep the matching timing JSON. Stop on an unclear model choice, unsupported mode or uncertain service failure. Never automatically resubmit a potentially charged request.
-3. For a batch use `validate-batch.ps1` with the earlier project via `-Previous` and the stable cast. Limit requests with `-OnlyIds` for a revised line. Inspect pending text and reasons using `invoke-batch.ps1` before executing the approved plan. Keep prior takes. Collect partial results locally. A caption correction or placement change alone needs no new recording.
+3. For caption or placement changes use an editing copy, or `-Previous` and `-ReuseOnly` on a revised script. This works locally without a model lookup. For requested recordings follow “Change only affected lines” in Fish Audio’s `references/dialogue.md`. Keep the complete edit in order and limit synthesis to the intended IDs. For an explicit new take with identical words and settings, add `-RefreshId` for that line. Check pending text and reasons before execution and collect partial results locally.
 4. Check the audio per the skill's audio checks. Do not treat a segment that covers multiple words as individual word timestamps.
 
 ## Place and check
 
 Use the actual dialogue timeline. Store voice starts in the editor or derive them from the corresponding event frames in `src/timing.json`. Apply each offset and speed change once. Measure each take including its tail. Resolve overruns by moving a flexible cut or adjusting pauses before considering a faster delivery. Preserve approved copy. Keep real conversation overlaps only where intended.
 
-For a complete Fish Audio project, `$scripts` below points to that skill's scripts directory. The editing manifest contains reviewed line starts in project seconds. From the original working directory run the stages separately, inspecting the first result before assembly.
+### From Fish Audio to the edit
+
+Start in the original working directory. Set `$scripts` to the Fish Audio scripts directory and `$S` per SKILL.md. Use a completed `project.json` with reviewed line starts in seconds. For starts tied to named events, omit those numeric starts in an editing copy and pass a mapping such as `-StartMarkers @{intro='hook'; answer='payoff'}`. The marker anchors the file start including any leading silence.
+
+For an **interior word**, measure its onset in seconds from the beginning of the source file, including leading silence, before local speed changes. For example, add `-StartMarkers @{price='proof'} -SourceOnsets @{price=0.36}` to the command below and use an editing copy with no numeric start for `price`. At 1.2× the file begins 0.30 s before the marker. A negative start needs more lead-in or a different cut. Keep the mappings with the edit. Rebuild after changing the marker, fps or playback speed. Measure the onset again for a new take or trim.
 
 ```powershell
-$timing = Get-Content -LiteralPath src/timing.json -Raw -Encoding utf8 | ConvertFrom-Json
-$cut = & "$scripts/sync-timeline.ps1" -Manifest take-01/project.json -Fps ([string]$timing.fps) -OutFile voice-timeline.json
-$cut | Format-List overrunIds, overlapPairs, missingTimingIds
+$scripts = Join-Path $HOME '.codex/skills/fish-audio/scripts'
+$cut = & "$scripts/sync-timeline.ps1" -Manifest take-01/project.json -ProjectTiming src/timing.json -OutFile work/voice-timeline.json
+$cut | Format-List projectDuration, overrunIds, overlapPairs, missingTimingIds
 ```
 
-After resolving conflicts and missing alignments, make the voice stem and, for a captioned video, draft text from the same timeline.
+Resolve conflicts and missing alignments. Never cut a tail to fit. Make a full-length voice stem, then draft captions if needed. Keep the private timeline outside the public bundle.
 
 ```powershell
-$mix = & "$scripts/assemble-track.ps1" -Timeline voice-timeline.json -OutFile dialogue.wav -ReportFile voice-mix.json
-$sub = & "$scripts/merge-subtitles.ps1" -Timeline voice-timeline.json -OutFile dialogue.srt -ReviewFile voice-cues.json
+$mix = & "$scripts/assemble-track.ps1" -Timeline $cut.timeline -DurationSeconds $cut.projectDuration -OutFile work/dialogue.wav -ReportFile work/voice-mix.json
+$sub = & "$scripts/merge-subtitles.ps1" -Timeline $cut.timeline -OutFile work/draft.srt -ReviewFile work/voice-cues.json
+$sub.review.issues | Format-Table id, code, message -Wrap
 ```
+
+Proofread into `src/speech.srt`. For plain captions and ducking, import once. Omit `--captions` for ducking alone. The importer uses absolute speech segments, excluding empty pauses between them. It checks clip bounds, project rate, length and used voice markers, including the source onset and speed for a word tied to a marker. Rebuild from a changed edit before importing. A single verified onset does not provide word timing for the rest of the phrase.
+
+```powershell
+python -I -X utf8 "$S/scripts/speech_timing.py" --fish-timeline work/voice-timeline.json --timing src/timing.json --captions src/speech.srt --out src/speech.json
+```
+
+Use `"speech_file": "speech.json"` in `src/cues.json` for effects per `sync.md`. For reveals inside a phrase or word highlights, use verified word JSON in place of `--fish-timeline` per `captions.md`. Never divide phrase duration evenly among its words.
+
+**Simultaneous speakers.** Intentional voice overlap can produce overlapping SRT cues that a single `CaptionLayer` rejects. Import the full Fish timeline without `--captions` for ducking. Use separate caption layers for simultaneous speakers or a readable shared cue over the common interval, splitting at verified boundaries. Keep the approved vocal overlap and speaker identity.
+
+### Final check
 
 For any engine, compare the final recording to the approved words. Check starts, consonants, stress, breath gaps, numbers, omissions, speaker identity, clipping and loudness. Listen across every replaced line and its neighbors when possible. State what was heard and what was only measured. For video use `captions.md` §1 on the locked dialogue including leading silence. Use local GigaAM for Russian when verified alignment is missing. Keep the voice independent of effects until the mix and check it in the final export per `delivery.md`.

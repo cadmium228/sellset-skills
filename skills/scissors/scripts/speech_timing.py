@@ -27,7 +27,7 @@ def validate_words(data):
     return words
 
 
-def speech_frames(words, timing, gap_ms):
+def project_rate(timing):
     if not isinstance(timing, dict):
         raise ValueError('Expected a timing.json object')
     try:
@@ -37,12 +37,120 @@ def speech_frames(words, timing, gap_ms):
     frames = timing.get('frames')
     if not 0 < fps <= 1000 or type(frames) is not int or frames <= 0:
         raise ValueError('Check fps and frames in timing.json')
+    return fps
+
+
+# Fish writes seconds as doubles. Compare on the frame clock even for fractional fps.
+_FISH_FRAME_EPSILON = Fraction(1, 10**7)
+
+
+def _check_onset_marker(line, markers, fps):
+    """Only the source word offset and duration need conversion to project time."""
+    line_id, name = line['id'], line.get('onsetMarker')
+    if 'startMarker' in line or not isinstance(name, str) or name not in markers:
+        raise ValueError(f'Check onsetMarker for Fish clip {line_id!r}. Use one marker type per clip.')
+
+    def positive(key):
+        value = line.get(key)
+        if type(value) not in (int, float) or not 0 < value < math.inf:
+            raise ValueError(f'Expected a positive finite {key} for Fish clip {line_id!r}')
+        return Fraction(str(value))
+
+    onset, duration = positive('sourceOnset'), positive('sourceDuration')
+    frames_per_source_second = fps / positive('playbackRate')
+    first = Fraction(str(line['start'])) * fps
+    stop = Fraction(str(line['end'])) * fps
+    if onset >= duration or not first < markers[name] < stop:
+        raise ValueError(f'Word onset must be inside Fish clip {line_id!r}. Check source seconds.')
+    if abs(first + onset * frames_per_source_second - markers[name]) > _FISH_FRAME_EPSILON:
+        raise ValueError(f'Check sourceOnset and playbackRate for Fish clip {line_id!r} at {name!r}')
+    if abs(first + duration * frames_per_source_second - stop) > _FISH_FRAME_EPSILON:
+        raise ValueError(f'Check sourceDuration and playbackRate against the end of Fish clip {line_id!r}')
+
+
+def fish_intervals(track, timing):
+    """Fish segment boundaries are already on the project clock, even after a speed edit."""
+    from caption_layout import marker_frame
+
+    fps = project_rate(timing)
+    frames = timing['frames']
+    if not isinstance(track, dict) or not isinstance(track.get('summary'), dict):
+        raise ValueError('Use a Fish sync-timeline export, not a batch manifest or raw clip timings')
+    summary, lines = track['summary'], track.get('lines')
+    if not isinstance(lines, list) or not lines or len(lines) != summary.get('clipCount'):
+        raise ValueError('Incomplete Fish timeline. Check summary.clipCount and lines')
+    for key in ('overrunIds', 'overlapIds', 'missingTimingIds'):
+        if summary.get(key) != []:
+            raise ValueError(f'Check Fish timeline {key}: {summary.get(key)}. Resolve before import.')
+    if project_rate(dict(fps=track.get('fpsInput', track.get('fps')), frames=frames)) != fps:
+        raise ValueError('Fish and project fps differ. Rebuild the voice timeline at the project rate.')
+    if track.get('projectFrames', frames) != frames:
+        raise ValueError('Project length changed. Rebuild the Fish timeline.')
+    markers = track.get('projectMarkers', {})
+    if not isinstance(markers, dict):
+        raise ValueError('Invalid Fish projectMarkers')
+    for name, frame in markers.items():
+        if type(frame) is not int or marker_frame(timing, name) != frame:
+            raise ValueError(f'Voice marker {name!r} moved. Rebuild the Fish timeline.')
+
+    def ms(value):
+        if type(value) not in (int, float) or not 0 <= value < math.inf:
+            raise ValueError(f'Invalid time in Fish line {line_id!r}')
+        # A double such as 1001/30000 can fall just below the exact frame.
+        pos = Fraction(str(value)) * fps
+        nearest = round(pos)
+        if abs(pos - nearest) < _FISH_FRAME_EPSILON:
+            pos = nearest
+        return pos * 1000 / fps
+
+    intervals, seen = [], set()
+    for line in lines:
+        line_id = line.get('id') if isinstance(line, dict) else None
+        if not isinstance(line_id, str) or not line_id.strip() or line_id.casefold() in seen:
+            raise ValueError(f'Missing or duplicate Fish line ID: {line_id!r}')
+        seen.add(line_id.casefold())
+        start, end = ms(line.get('start')), ms(line.get('end'))
+        if not start < end <= frames * 1000 / fps:
+            raise ValueError(f'Fish clip {line_id!r} is empty or exceeds the project')
+        if 'startMarker' in line:
+            name = line['startMarker']
+            if not isinstance(name, str) or name not in markers or start * fps != markers[name] * 1000:
+                raise ValueError(f'Check startMarker for Fish clip {line_id!r}')
+        if 'onsetMarker' in line or 'sourceOnset' in line:
+            _check_onset_marker(line, markers, fps)
+        segments = line.get('segments')
+        if not isinstance(segments, list) or not segments:
+            raise ValueError(f'No speech timings for Fish line {line_id!r}')
+        previous, count = start, len(intervals)
+        for seg in segments:
+            if not isinstance(seg, dict) or not isinstance(seg.get('text'), str):
+                raise ValueError(f'Invalid speech segment in Fish line {line_id!r}')
+            a, b = ms(seg.get('start')), ms(seg.get('end'))
+            if not previous <= a <= b <= end:
+                raise ValueError(f'Unordered or out-of-bounds speech in Fish line {line_id!r}')
+            if b > a and seg['text'].strip():
+                intervals.append((a, b))
+            previous = a
+        if count == len(intervals):
+            raise ValueError(f'No usable speech in Fish line {line_id!r}')
+    return sorted(intervals), markers
+
+
+def speech_frames(words, timing, gap_ms, *, fish=None):
+    fps = project_rate(timing)
+    frames = timing['frames']
     if gap_ms < 0:
         raise ValueError('Use a nonnegative gap in milliseconds')
     duration_ms = math.ceil(frames * 1000 / fps)
+    result = {'fps': float(fps), 'frames': frames}
+    if fish is not None:
+        intervals, markers = fish_intervals(fish, timing)
+        if markers:
+            result['speechMarkers'] = markers
+    else:
+        intervals = ((w['start_ms'], w['end_ms']) for w in words)
     spans = []
-    for word in words:
-        a, b = word['start_ms'], word['end_ms']
+    for a, b in intervals:
         if b > duration_ms:
             raise ValueError(f'Word ending at {b} ms exceeds the project. Use the final edited speech.')
         if spans and a - spans[-1][1] <= gap_ms:
@@ -58,7 +166,36 @@ def speech_frames(words, timing, gap_ms):
             speech[-1][1] = max(end, speech[-1][1])
         else:
             speech.append([start, end])
-    return {'fps': float(fps), 'frames': frames, 'speech': speech}
+    result['speech'] = speech
+    return result
+
+
+def linked_speech(plan, base, timing):
+    """Read only ducking inputs. Caption spelling and layout do not affect the SFX cache."""
+    if 'speech' in plan:
+        raise ValueError('Choose either speech or speech_file in cues.json')
+    path = plan['speech_file']
+    if not isinstance(path, str) or not path.strip():
+        raise ValueError('speech_file needs a path relative to cues.json')
+    track = read(base / path)
+    fps = project_rate(timing)
+    if (not isinstance(track, dict) or track.get('frames') != timing['frames']
+            or not math.isclose(project_rate(track), fps, rel_tol=1e-12)):
+        raise ValueError('speech_file fps or frame count differs from the project')
+    markers = track.get('speechMarkers', {})
+    if not isinstance(markers, dict) or not isinstance(timing.get('markers', {}), dict):
+        raise ValueError('Invalid speechMarkers in speech_file')
+    for name, frame in markers.items():
+        if type(frame) is not int or timing.get('markers', {}).get(name) != frame:
+            raise ValueError(f'Voice marker {name!r} changed. Rebuild the speech track.')
+    spans = track.get('speech')
+    if not isinstance(spans, list) or not spans:
+        raise ValueError('speech_file needs speech intervals. Caption holds cannot drive ducking.')
+    for span in spans:
+        if (not isinstance(span, list) or len(span) != 2 or not all(type(v) is int for v in span)
+                or not 0 <= span[0] < span[1] <= timing['frames']):
+            raise ValueError(f'Invalid speech_file interval: {span}')
+    return spans, markers
 
 
 def caption(text, start, end):
@@ -97,16 +234,25 @@ def caption_pages(words, path, duration, *, require_highlights=False):
         raise ValueError('Correct the caption errors first')
     starts = [word['start_ms'] for word in words]
     pages, plain = [], []
+    covered = 0
+    skipped = []
     for index, (start, end, text) in enumerate(cues, 1):
         if pages and start < pages[-1]['endMs']:
             raise ValueError('CaptionLayer needs nonoverlapping cues. Use separate layers for simultaneous speakers.')
         first, stop = bisect_left(starts, start), bisect_left(starts, end)
+        if require_highlights:
+            skipped.extend(i + 1 for i in range(covered, first) if normalized(words[i]['text']))
+            covered = stop
         tokens = aligned_tokens(text, words[first:stop])
         if tokens and tokens[-1]['endMs'] > end:
             tokens = []
         if not tokens:
             plain.append(index)
         pages.append({**caption(text, start, end), 'tokens': tokens})
+    if require_highlights:
+        skipped.extend(i + 1 for i in range(covered, len(words)) if normalized(words[i]['text']))
+        if skipped:
+            raise ValueError(f'Words outside all caption cues ({len(skipped)}), first word numbers: {skipped[:10]}')
     if plain and words:
         if require_highlights:
             raise ValueError(f'Word highlighting needs manual alignment for cues: {plain}')
@@ -180,7 +326,8 @@ def read(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('words', type=Path, nargs='?', help='Edited speech word JSON. Optional for placement only')
+    parser.add_argument('words', type=Path, nargs='?', help='Edited speech word JSON for highlights or ducking')
+    parser.add_argument('--fish-timeline', type=Path, help='Fish sync-timeline JSON for segment-level ducking')
     parser.add_argument('--timing', type=Path, help='Project timing.json for speech frame intervals')
     parser.add_argument('--gap-ms', type=int, default=120, help='Bridge gaps up to this length for ducking only')
     parser.add_argument('--captions', type=Path, help='Proofread plain SRT or VTT for Remotion')
@@ -197,8 +344,12 @@ def main():
         parser.error('--protect and --regions need --timing and --captions')
     if args.protect and not args.srt_out:
         parser.error('--protect needs --srt-out so both caption formats share the same boundaries')
-    if not args.words and (not args.regions or args.protect or args.require_highlights):
-        parser.error('Provide the edited word JSON unless only placing an existing track with --regions')
+    if args.fish_timeline and (args.words or not args.timing):
+        parser.error('Use --fish-timeline with --timing instead of the positional word JSON')
+    if not args.words and (args.protect or args.require_highlights):
+        parser.error('Provide verified word JSON for reveals or highlights. Fish segments can cover whole phrases.')
+    if not (args.words or args.fish_timeline or args.captions):
+        parser.error('Provide word JSON, --fish-timeline or --captions')
     if not args.timing and not args.captions:
         parser.error('Provide --timing, --captions or both')
     for path, ext in [(args.out, '.json'), (args.srt_out, '.srt')]:
@@ -213,13 +364,23 @@ def main():
         parser.error('A caption file cannot also be an output directory')
     words = validate_words(read(args.words)) if args.words else []
     timing = read(args.timing) if args.timing else None
-    result = speech_frames(words, timing, args.gap_ms) if args.timing else {}
-    if not words:
+    fish = read(args.fish_timeline) if args.fish_timeline else None
+    if args.fish_timeline and not isinstance(fish, dict):
+        parser.error('Expected a Fish timeline JSON object')
+    result = speech_frames(words, timing, args.gap_ms, fish=fish) if args.timing else {}
+    if args.timing and not words and not args.fish_timeline:
         del result['speech']
     if args.captions:
         duration = result['frames'] / result['fps'] if args.timing else None
         pages = caption_pages(words, args.captions, duration, require_highlights=args.require_highlights)
-        used = set(args.protect or ())
+        if args.timing:
+            fps = project_rate(timing)
+            for index, page in enumerate(pages, 1):
+                first = math.ceil(page['startMs'] * fps / 1000)
+                stop = min(result['frames'], math.ceil(page['endMs'] * fps / 1000))
+                if first >= stop:
+                    raise ValueError(f'Cue {index} has no visible frame. Check the caption breaks.')
+        used = set(args.protect or ()).union(result.get('speechMarkers', {}))
         if args.protect:
             pages = protect_reveals(pages, words, timing, args.protect)
         if args.regions:

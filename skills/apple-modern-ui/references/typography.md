@@ -1,6 +1,6 @@
 # Typography
 
-Use Onest for all new and redesigned UI unless the user explicitly requests another family. Vary hierarchy using the type scale, weights and spacing. Keep comparison values aligned. Reserve monospace for code. Check glyph coverage, weights and features in the shipped files.
+Choose the family by the [design rules](../SKILL.md#design-rules). The Onest settings below apply when that face is used. Vary hierarchy using scale, weight and spacing. Keep comparison values aligned. Reserve monospace for code. Check glyph coverage, weights and features in the shipped files.
 
 ### 4.1 Onest: what matters
 

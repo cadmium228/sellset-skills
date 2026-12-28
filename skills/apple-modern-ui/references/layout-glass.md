@@ -131,20 +131,19 @@ Air → tone change (`--bg-2`) → surface (`--surface` + radius) → floating l
 
 ### 7.4 Glass: where it is allowed
 
-| Allowed (functional layer) | Not allowed (content layer) |
+| Allowed | Not allowed |
 |---|---|
 | header after scrolling starts and over media | cards, sections, page backgrounds |
 | sticky submenu, floating toolbar | text blocks, tables |
-| dropdown menus and popovers over content | buttons on a flat background (use a solid fill) |
+| dropdown menus and popovers over content | buttons, tooltips and floating groups of icon buttons |
 | non-modal sheet / drawer | modal dialog (it gets a scrim + solid panel) |
-| controls over photo and video (play, mute, close) | glass on glass |
-| pill CTA and command field over hero media | "everything at once" |
+| command field over hero media | glass behind play, mute, close or theme controls, glass on glass |
 
 - At most **two glass roles** per viewport. Example: header + hero command field.
 - **Regular** (header, menus; lots of text): fill 72–80 %, `blur(20–30px)`, `saturate(1.4–1.6)`.
 - **Clear** (over media): white fill 12–20 %, `blur(8–16px)`. Check the brightest crop underneath after compositing. A fixed dimming percentage cannot guarantee contrast. Keep the opaque version if the backdrop varies too much.
 - Labels on glass are monochrome and only in the primary color (`--ink` or `--on-media`). `--ink-2` on light glass fails contrast.
-- Color highlights the background of the main action, not the text. At most 1–2 tinted glass buttons per screen, never adjacent.
+- Use a solid accent fill for the main action. Keep media controls legible on a quiet edge or a compact opaque surface.
 
 ### 7.5 Glass: recipes and fallbacks
 
@@ -182,7 +181,7 @@ Use this block for plain CSS and Tailwind v4 (see `tokens.md`). Begin with opaqu
   }
 }
 
-/* Clear: controls and command field over media */
+/* Clear: command field over media only. Keep buttons and tooltips blur-free. */
 .glass-media {
   color: var(--on-media);
   background-color: var(--media-solid);

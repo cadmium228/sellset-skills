@@ -291,7 +291,7 @@ On a dark panel apply `data-surface="dark"` to the panel, including its controls
 :is(.btn, .icon-btn):is(:disabled, [aria-disabled="true"]) {
   cursor: not-allowed; color: var(--disabled-ink); background: var(--disabled-bg); border: 1px dashed currentColor;
 }
-.media-toggle { display: inline-flex; align-items: center; gap: .5rem; min-block-size: 44px; padding: .5rem .85rem; border: 1px solid rgb(255 255 255 / .38); border-radius: var(--radius-control); background: rgb(12 31 25 / .55); color: #fff; font: 500 .8125rem/1 var(--font-sans); letter-spacing: .02em; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.media-toggle { display: inline-flex; align-items: center; gap: .5rem; min-block-size: 44px; padding: .5rem .85rem; border: 1px solid var(--field-border); border-radius: var(--radius-control); background: var(--surface); color: var(--ink); font: 500 .8125rem/1 var(--font-sans); letter-spacing: .02em; cursor: pointer; }
 ```
 
 Switch both colours together when inverting a button. Avoid a low-contrast midpoint from animating opposing fills and labels. Apply style-specific motion only under `prefers-reduced-motion: no-preference`. Keep focus immediate. Use native `disabled` for unavailable buttons, explain why nearby, and block activation explicitly for custom controls using `aria-disabled`. See [forms](forms.md) for a disconnected demo and [visual language](visual-language.md) §4 for button treatments.

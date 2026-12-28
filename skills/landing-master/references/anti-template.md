@@ -23,7 +23,7 @@ Use [the main instructions](../SKILL.md) for scope and priority. The tables belo
 | Purple → blue / purple → cyan gradient on buttons, hero, cards | Flat matte fields; if a gradient is truly the subject (light, atmosphere), make it one authored scene, not a system |
 | Gradient text, especially on a large number or a key word | Solid ink; emphasis comes from scale, weight, colour change or underline |
 | Large coloured glows and coloured box-shadows | Remove; separate with tone, hairlines, spacing or one deliberate floating shadow |
-| Glassmorphism / `backdrop-filter` on cards, nav, modals at once | Flat solid surfaces. Glass is allowed on at most one floating control over moving media, with an opaque fallback |
+| Glassmorphism across cards, nav and modals, or floating circular buttons on dark blur over media | Use flat solid surfaces. Integrate controls into the header or media layout. Keep buttons and tooltips free of backdrop blur |
 | Permanent dark mode + medium-grey body + low contrast as the "modern" default | Commit to a light paper field or a dark stage for a reason; measure body ≥ 4.5:1, large ≥ 3:1 |
 | Cream `#f4f1ea`-ish + terracotta accent as a "safe warm" default (an LLM default too) | Only if the brand/photos truly carry it. Otherwise pick a palette from the subject; the old warm swap in this skill was retired for the same reason |
 | Black + acid-green/neon as a "tech" default | Same rule: only with a subject reason; choose a specific dark and accent |
@@ -70,7 +70,7 @@ Use [the main instructions](../SKILL.md) for scope and priority. The tables belo
 | Fake dashboard, fake logo wall, placeholder logo/text | Real product UI or real screenshot; real logo SVG; real client marks only with permission |
 | Hover effects on static content; dead links; disabled buttons that explain nothing | Interactive states on controls only; every control works or is labelled "Coming soon"; no `href="#"` |
 | Prompt keywords typed or looping in the hero ("Live audio ● Fourier transform ● Fully local"); two display faces fused in one headline; one family in three near-identical weights | One display voice for the whole headline with one real sentence under it; weight contrast a reader can see; no keyword ticker |
-| A default-scrollbar finish, a random logo for a tiny tool, a builder's badge in the footer | A wordmark drawn for the brand, controls styled to the tokens (a scrollbar stays visible and operable), no builder badge |
+| A default-scrollbar finish, a random logo for a tiny tool, a builder's badge in the footer | Use the approved logo or the verified name in plain text. Draw a new mark only for a branding brief. Style controls with project tokens, keep the scrollbar operable and omit the builder badge |
 | A `DESIGN.md` copied from another project | A contract written for this subject — a shared design file made every page in one December 2026 test identical |
 
 ## 4. Copy tells
