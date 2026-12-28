@@ -2,7 +2,7 @@
 
 The complete visual guide to the unified `scissors` skill. Read it before planning a scene and camera, assembling the edit in Blender or Remotion, or rendering.
 
-First state what the viewer will be able to explain after watching. Let the viewer see one familiar object change. Add labels when it is already clear what they refer to. If the audio is muted and the labels are hidden, the main cause-and-effect action must still be recognizable.
+Start with the intended effect from `direction.md`. For an explanation, make the key change visible even with audio muted and labels hidden. Add labels when their subjects are clear. For a sequence driven by music or dialogue, time the visual response to the relevant beat, word or pause.
 
 ## 1. Determine what kind of edit is needed
 

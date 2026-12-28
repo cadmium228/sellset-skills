@@ -4,7 +4,7 @@ The optional flags `--direction`, `--light` and `--icons` in `series.py init` sa
 
 ## Plan the sequence
 
-For each requested slot identify the destination, buyer question, exact input and new view, detail or verified fact. Use the most useful available view first. On the first specs slide prefer actual measurements and units when supplied. A clear product detail can stand alone. Avoid repeated claims, manufactured angles or repeated subjects that imply extra quantity. If a critical photo or measurement is missing, continue with independent slides and report the shortfall.
+For each requested slot identify the destination, buyer question, exact input and new view, detail or verified fact. Use the most useful available view first. On the first specs slide prefer actual measurements and units when supplied. A clear product detail can stand alone. Avoid repeated claims, manufactured angles or repeated subjects that imply extra quantity. [Source missing or low-resolution views](color.md#source-a-product-photo) together for the exact variant and check [missing specifications](copy.md) before reporting gaps. Continue with independent slides.
 
 Read the order separately for each destination. A clean cover can hide the only statement of a key fact. Move that fact to the earliest suitable extra when the gallery needs it. For example, if an Ozon main shows “500 мл” and the WB cover hides it, use a supplied close-up of the capacity marking on a WB extra. If only the cover was requested, keep the scope to that cover.
 

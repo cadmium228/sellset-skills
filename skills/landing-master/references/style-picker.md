@@ -2,7 +2,7 @@
 
 Start with the offer, the visitor’s decision and the evidence available to them. Use this guide for a new direction. For a local repair, preserve the existing design. Keep explicit requests and approved brand choices, including type, layout and motion.
 
-Use the tables to find a starting point. A real product view can carry Frame, a working command can carry Terminal, and a documented comparison can carry Ledger even when all three briefs describe SaaS. On an open brief, [compare feasible directions in working notes](art-direction.md#compare-open-directions) and read the selected spec. For background, see [gallery observations](best-practices.md) §1 and [offer examples](offer-types.md).
+Use the fourteen specifications as an optional library of techniques. Start with the subject and [compare feasible directions](art-direction.md#compare-open-directions) before consulting the library for an open brief. Preserve the chosen concept when borrowing a technique. For background see [gallery observations](best-practices.md) §1 and [offer examples](offer-types.md).
 
 ## 1. The fourteen styles
 
@@ -27,56 +27,25 @@ A **register** is what the page leads with: the offer (price, product, date), th
 
 ## 2. The user named a style or a look
 
-Keep the requested mechanics. Use original or licensed material. For an actual reference, [identify its specific visual relationships](reference-analysis.md) before applying the shortcuts below. Treat vocabulary about a market or mood as a clue and confirm the match against the actual content.
+Preserve the requested mechanics and use original or licensed material. For a supplied example [identify the specific relationships to match](reference-analysis.md). When the user names one of the fourteen styles, read that spec. Otherwise translate the request into decisions about the actual subject.
 
-| The user says | Style |
-|---|---|
-| "like putilkovoauto", "auto service", "bold commercial", "prices and booking" | Pulse |
-| "like mayasourcing", "lime", "premium studio", "smooth scroll animations", "curtain footer" | Contour |
-| "like averis", "product showcase", "product over the logo", "monochrome product" | Vitrine |
-| "Swiss", "International style", "grid", "typographic", "spec sheet", "corporate and serious", "consulting", "fintech" | Ledger |
-| "SaaS", "product-led", "show the app", "like Stripe / Notion" (mechanics only), "Apple-style product page" | Frame |
-| "developer", "terminal", "monospace", "CLI", "open source", "like the Tailwind docs" | Terminal |
-| "brutalist", "neo-brutalism", "raw", "thick borders", "Gumroad-like", "punk", "zine" | Raw |
-| "playful", "fun", "cartoon", "for kids", "illustrated", "retro", "Y2K", "pixel" | Arcade |
-| "luxury", "premium", "fashion", "lookbook", "elegant", "jewellery", "boutique hotel" | Atelier |
-| "event", "conference", "festival", "launch", "poster", "concert", "webinar" | Stage |
-| "natural", "organic", "earthy", "handmade", "cosmetics", "coffee", "wellness" | Arbor |
-| "portfolio", "photographer", "architect", "black and white", "image-led" | Folio |
-| "3D", "WebGL", "rotate the product", "interactive model", "cinematic" | Orbit |
-| "newsletter", "magazine", "newspaper", "course", "publication", "long-form" | Broadsheet |
-
-Words that need one more beat: **"editorial"** — images of an object → Atelier, images of work → Folio, writing → Broadsheet, a studio's own page → Contour. **"premium"** — an object → Atelier, a service or studio → Contour. **"minimal"** — a product UI → Frame, facts → Ledger, photographs → Folio. **"Apple-like"** — a product with a model → Orbit, an app → Frame.
-
-Gallery tags map the same way (§1 of `best-practices.md`): Apple Style → Orbit or Frame · Big Type → Stage or Ledger · Black & White → Folio · Brutalism / Visible Borders → Raw · Cards / Bento / Stripe Style → Frame · Dark Colors → Terminal, Frame (dark) or Orbit · Flat Design → Frame or Arcade · Illustration → Arcade or Arbor · Pastel Colors → Arbor or Arcade · Pattern → Raw or Arcade · Print / Typographic → Broadsheet or Ledger · Photographic → Folio or Atelier · Retro → Arcade (retro skin) · Luxury / Fashion → Atelier · 3D → Orbit · Gradient and glass → surface treatments. Check their purpose and legibility in context (`anti-template.md`).
+- A medium such as photography, pixel art or 3D leaves the subject and composition open. A request for illustration alone does not require Arcade. Use Orbit for spatial inspection when appropriate.
+- Treat words such as “premium”, “minimal”, “editorial” and “Apple-like” as clues about hierarchy, finish and restraint. Check what should feel precise, tactile, effortless or memorable in this specific offering.
+- A request for a terminal, a product in use or a verifiable comparison can point to Terminal, Frame or Ledger respectively. Use those techniques where the evidence belongs. A single demonstration can live within a page with its own visual identity.
+- Preserve requested typography, crops, interaction, visual effects and working actions. Match a reference only to the extent the user requested.
 
 ## 3. The user gave a niche but no style
 
-These directions are hypotheses. The same business can lead with different evidence for different audiences. Ignore a suggested trust signal, visual or integration when it is unavailable or irrelevant.
+A niche tells you which visitor questions to investigate. Use [offer types](offer-types.md) for those questions. Choose the visual approach from the strongest available material after [comparing openings](art-direction.md#compare-open-directions). Skip the library if a custom concept fits better.
 
-| Offer type | Starting point | Also fits | Possible evidence or emphasis |
-|---|---|---|---|
-| Local service (clinic, salon, repair, restaurant) | Pulse | Arbor (wellness), Ledger (law, accounting) | Price, speed and trust in the first screen |
-| Single product / DTC | Vitrine | Atelier (premium goods), Arbor (natural goods), Orbit (with a model) | The product is the proof |
-| B2B SaaS | Frame | Ledger (data or API-led), Terminal (developer-facing) | Showing the software doing its job |
-| Developer tool / open source | Terminal | Frame (a visual app) | Code as the hero; stars, benchmarks, named engineers |
-| AI product | Frame | Terminal (for engineers), Ledger (enterprise) | Real input → output; an ungated demo |
-| Mobile app | Frame (app variant) | Arcade (consumer), Orbit (with a model) | Real screens, store badges, rating with source |
-| Agency, studio, portfolio | Contour | Folio (image-led), Raw (indie attitude) | Work-first, a single "Book a call" |
-| Event, conference, launch | Stage | Raw (club and youth), Pulse (webinar lead capture) | Date, place, lineup, tickets |
-| Course, education | Broadsheet | Arcade (kids), Frame (an app-like course) | Outcome, instructor, curriculum by module |
-| Newsletter, publication | Broadsheet | — | Promise and one field, sample issue, credentials |
-| Luxury, fashion, jewellery | Atelier | Orbit (3D try-on), Vitrine (one product) | Craft, provenance, texture and fit |
-| Health and wellness | Arbor | Pulse (a clinic that books) | Calm real-person photography, calibrated claims |
-| Fintech, banking | Ledger | Frame, Terminal (a banking API) | Licence cues up top, transparent fees |
-| Real estate | Pulse (seller lead capture) | Atelier (premium property) | The offer verbatim, a short form |
-| Travel, hospitality | Atelier | Vitrine (rooms as product sheets), Pulse (booking form) | Immersive imagery, total price, cancellation |
-| Non-profit, donation | Pulse (form logic) with Arbor's field-story photography | Broadsheet (the impact argument) | Impact per amount, one-time/monthly, ratings |
-| Enterprise lead generation | Frame | Ledger | Form above the fold, logos with outcomes, security badges |
-| Gaming, entertainment | Stage | Orbit, Raw | Key art, trailer, one persistent CTA |
-| Marketplace, Web3 | Frame (a working flow) | Ledger (terms or fees) | No dedicated evidence in the digest. Base the choice on the actual transaction and verified terms. |
+| What the visitor needs to see | Material to work with | Possible approaches |
+|---|---|---|
+| The subject at a glance | A silhouette, a recognizable result, a distinctive action | Build the opening around its shape or express the action in original artwork. A product study may borrow scale from Vitrine or detail from Atelier. |
+| A change they can understand | A source and result, a working interaction, a documented sequence | Let the result lead and reveal how it happened, or show a direct comparison. Frame can help with the demonstration, Contour with an illustrated process. |
+| The details of a decision | Comparable costs, terms, access paths, a command someone will actually use | Align the deciding details at the point of choice. Consult Ledger for units, Pulse for booking or Terminal for a verified command. |
+| A point of view or atmosphere | A distinctive voice, body of work, place, material or event | Derive scale, rhythm and image treatment from the subject. Stage, Broadsheet, Folio, Arbor, Raw or Arcade can supply individual techniques. |
 
-Let the traffic source guide the emphasis. A first visit from a social post may need a clear demonstration of the problem. A buyer comparing plans may want the cost or a product view immediately.
+For a developer or AI product, separate the visitor's result from the mechanism. A real command may be ideal for someone ready to install. A first-time visitor may care about what gets made, repaired or understood. Show that consequence in the composition and put the supporting example where it is readable. A technical audience alone gives no reason for a dark theme, code window or diagram.
 
 ## 4. Resolve a material ambiguity
 
@@ -86,7 +55,7 @@ For example, a salon with published prices and an appointment calendar can put a
 
 ## 5. Adapt the selected direction
 
-- Read the selected spec in full via §1. Keep its organising idea and adapt its example order, crops, colours, component counts and motion to the project. For Pulse, [anatomy.md](anatomy.md) illustrates a service page. Preserve brand typography. For an open system choose faces by task and script ([design-cases.md](design-cases.md) §5), check the delivered files against the copy and remeasure contrast after token changes.
+- If using a spec, read it in full via §1 and adapt order, crops, colours, component counts and motion to the project. For Pulse, [anatomy.md](anatomy.md) illustrates a service page. Preserve brand typography. For an open system choose faces by task and script ([design-cases.md](design-cases.md) §5), check the delivered files against the copy and remeasure contrast after token changes.
 - Preserve explicitly requested features. If the material is missing, name the limitation and retain the feasible parts. A poster can show a product while a model is unavailable. It cannot provide interactive inspection.
 - Keep a coherent hierarchy, control family and type system across the page. Explain useful borrowed mechanics in `DESIGN.md` when it is in scope. Defer to the project's stack and accessibility requirements.
 - Use each example as a way to solve a visitor's question. Keep native scrolling by default. Add movement when it reveals a change or relationship, and preserve the static view without JavaScript or animation.

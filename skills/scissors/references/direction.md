@@ -4,13 +4,15 @@ Use for an original video, a substantial recut or a requested concept. Keep an a
 
 ## Decide what the audience should notice
 
-Before placing effects, picture the decisive moment without narration. Which detail must be legible, what should the viewer feel, and what must they know just before it? Work back to the earliest shot that makes the change clear. If a gesture carries the answer, hold on it instead of introducing another illustration. Choose the best available take for that detail. A proposed camera move needs footage, framing headroom or an original scene that can support it.
+Start with the viewer's reason to watch. Find the decisive gesture, line, sound or contrast in the source and choose the take that conveys it most clearly. With a brief alone, propose a moment that can be produced. What should the viewer understand or feel, and what do they need just beforehand?
+
+When the direction is open, compare different ways to reach that moment in notes. Vary what the viewer discovers first and when the meaning becomes clear. A held shot can let viewers spot a change themselves. Hearing a reaction first can make them look for its cause. Choose the order and pace that best serve the intended effect while preserving context and giving the decisive detail time to register. If swapping in an unrelated subject leaves the whole sequence intact, rebuild it around a specific cue from this material. Preserve approved series conventions.
 
 Put one concrete choice in the direction line of an existing plan, or keep it in the working notes. Example: “Stay with the mechanic’s face while she listens. Move to the loose latch just before her finger stops the rattle. Leave the room tone audible.” A detail shot needs an identifiable location. A reaction must belong to the actual event.
 
 ## Pick a starting profile
 
-Choose the row closest to the brief, then adapt it to the subject and the footage. No automatic color grade, music or font change on existing projects.
+Use the profiles below as optional techniques after choosing the sequence. A camera move needs footage, framing headroom or an original scene that can support it. No automatic color grade, music or font change on existing projects.
 
 | Profile | Picture and movement | Rhythm and sound |
 |---|---|---|

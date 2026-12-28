@@ -8,7 +8,7 @@ Use this guide selectively. Follow the user’s limits on verification. For a lo
 - At ordinary text size aim for the headline, key condition and main action to fit the first screen on phone and desktop. Prioritize readability and natural reflow under zoom. Check the actual action, including whether a sticky element obscures it.
 - Trace each section to a real question. Cut filler, keep useful comparisons aligned and vary the rhythm when the visitor’s task changes. A short signup may need very little supporting content.
 - Check rendered glyphs in the actual language, legibility, and hierarchy with the intended font files. One family can carry distinct roles.
-- Keep one memorable detail rooted in the product. Try replacing the brand name. If nothing else would need to change, improve the facts, demonstration or imagery.
+- Check the composition independently of the copy. Hide the name and imagine swapping in an unrelated product. If the scene, framing and next step could all stay the same, revise the relationship between the subject and the headline. For a fresh direction compare with any available previous opening. Preserve an explicit reference, a series and the scope of a local edit.
 - Separate an independent first impression from a self-review. Report a five-second test only if it happened. A still image cannot establish motion or interaction quality.
 
 ## 1. Accessibility

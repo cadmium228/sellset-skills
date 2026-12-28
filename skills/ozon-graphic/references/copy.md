@@ -7,9 +7,12 @@ Before layout, match each proposed statement to the exact product, variant and u
 | Source | Use it for | Do not infer |
 |---|---|---|
 | User's explicit product data or a supplied spec for this SKU | Stated material, dimensions, kit, compatibility, model, conditions | Another variant, unstated accessories or a broader promise |
+| Manufacturer's specification or manual for this exact model, revision and market | Documented functions, limits, supported standards and measurements under the stated conditions | Seller-specific bundle, optional accessories or compatibility outside the documented range |
 | Legible label on this package | Exact wording and values, including the reference quantity | A serving size from a per-100-g label, total kit volume from one bottle, unprinted certifications |
 | Unambiguous visible feature | “zip pocket”, “carry handle”, “red casing” | Capacity, durability, waterproofing, exact shade code, hidden parts, performance or included quantity |
 | Filename, category convention, another listing, ambiguous print | A clue to investigate | A claim on the image |
+
+For a name-only or sparse brief, look up the manufacturer's specifications during [photo sourcing](color.md#source-a-product-photo). If a good photo is already available, use the same research rules for any missing specifications. Record each selected claim with its source and conditions in the project. A reference design, search snippet or competing listing alone cannot verify it.
 
 If sources disagree, omit the disputed field and report it. If it identifies the SKU, affects safety, or is the entire point of the slide, ask one specific question first. A seller's request for a slogan isn't evidence of medical, safety or comparative claims. Do not publish guesses and put the caveat only in chat.
 
@@ -30,7 +33,7 @@ For repeated facts, record the value and evidence once in [the project](series.m
 ## Write for the image slot
 
 - **Clean main:** no overlaid text, including a separate logo. Leave authentic printing on the photographed item intact.
-- **Standard main with text:** identify the product in 1–6 words. Add zero to three short verified facts in order of importance. Use a single strong detail rather than restating it as headline, badge and benefit. The lead is optional and counts if it adds a claim.
+- **Standard main with text:** identify the product in 1–6 words. Lead with the main difference, then choose [supporting facts](composition.md#rich-infographic) that answer distinct questions about performance, fit, operation or contents. Keep one idea per label. A repeated value, logo or decorative icon adds no information.
 - **Additional slide:** one buyer question, usually 1–5 related points. An angle or detail may need no words. Prefer actual dimensions with units for the first specs slide. Keep the text compact (roughly a quarter of the frame is a design guide, not an official rule).
 - **Benefit:** explain a supported mechanism in a few words. A visible zip supports “zip pocket”, not “you’ll never lose anything”. If there is no demonstrable benefit, show the feature. Avoid “lasts a long time”, “for everyone”, “great value pack” and empty category labels.
 

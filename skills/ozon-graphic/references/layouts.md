@@ -42,6 +42,44 @@ Use a short header and replace `.facts` with one number block. Widen `--number-w
 </div>
 ```
 
+### More detail on a standard Ozon main or infographic
+
+For a tall product, move the main value into the full-width header. Use the space beside the photo for 2–4 distinct verified facts when they fit. Use fewer if evidence or space runs out. Here a light-coloured torch stands out on a dark field. Replace the starter's `main` and add these rules before its cover reset.
+
+```html
+<main class="card" data-layout="hero-number">
+  <header class="top" data-layer="info">
+    <h1 class="headline">Фонарь</h1>
+    <p class="stat">1&#8239;200&nbsp;<span class="unit">лм</span></p>
+  </header>
+  <div class="facts" data-layer="info">
+    <p class="feature"><strong>до 150&nbsp;м</strong>Дальность луча</p>
+    <p class="feature">
+      <svg data-zone-check aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+      3 уровня яркости
+    </p>
+    <p class="feature">
+      <svg data-zone-check aria-hidden="true" viewBox="0 0 24 24"><rect x="1" y="6" width="22" height="12" rx="6"/><path d="M7 12h10"/></svg>
+      Зарядка через USB-C
+    </p>
+  </div>
+  <img class="hero" data-product data-required src="torch.png" alt="Ручной фонарь">
+</main>
+```
+
+```css
+html:not([data-cover]) .card[data-layout="hero-number"] {
+  --clear-top: 80px; --display: 88px; --number-size: 200px; --number-width: 34%;
+  --bg-1: #10263c; --accent: #ffda64; color: #fff;
+}
+[data-layout="hero-number"] .facts { gap: 48px; }
+.feature strong { display: block; font-size: 1.5em; white-space: nowrap; }
+.feature svg { display: block; width: 72px; height: 72px; margin-bottom: 8px;
+  fill: none; stroke: var(--accent); stroke-width: 2; }
+```
+
+This raised header uses the free upper left on Ozon. Keep text left of x = 924 through y = 256 and all facts above y = 1290 at 1200 × 1600. Restore the starter's `--clear-top` for shared layouts. For a visible feature, trade one row for a [labelled detail](components.md#leader-lines) anchored to the actual photo. Keep the product large at 240 px.
+
 ## dimensions
 
 Use a straight view with both endpoints visible. Place each measure after the hero, directly inside `.card`. For width, `--x` is the left tick and `--y` is the line centre. For height, `--x` is the centre and `--y` is the top tick. Set `--span` to the distance between visible endpoints on the rendered canvas. Use [the contain calculation](components.md#compose-from-the-image) to exclude empty margins. For example, edges at x = 310 and x = 660 need a horizontal span of 350 px starting at 310 px, regardless of the HTML image width. Derive the printed value from seller data. If perspective or a short span prevents accurate alignment, use a labelled specification instead.

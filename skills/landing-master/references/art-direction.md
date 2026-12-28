@@ -4,7 +4,11 @@ Use this guide for an open brief or a design that feels interchangeable. For a [
 
 ## Compare open directions
 
-In working notes, compare plausible ways to answer the same visitor question. Keep the offer, evidence, brand constraints and destination fixed. Describe each idea in one line if enough — what draws the eye, what the visitor learns, what they encounter next, and what survives on a phone. The number of ideas depends on the material. Skip the comparison if the user has already settled the design or the evidence supports only one approach.
+On an open brief, compare two feasible ways to answer the same visitor question. With `apple-modern-ui`, use the same comparison. Hold the offer, facts, brand constraints and destination fixed. Skip this step for a settled design, a narrow change or a single feasible approach.
+
+Start from an action, property or change specific to the offer. Give one idea a strong visual interpretation of it. Let the other change the first focus and how visitors reach the evidence. Choose the medium after the idea. A product example can appear in either opening or immediately after it. Without an approved product view, original artwork or expressive typography can carry the opening while a verified fact supports the promise.
+
+For each idea describe the dominant shape, placement of the real words, next step and phone composition in one line. If both ideas collapse to the same outline, rethink one. When a previous design is available, treat a repeated scene or layout as a reason to explore further unless the user wants continuity.
 
 **Example.** A parquet restorer has licensed photos of the same room before and after repair, a close-up of the repaired border and a working estimate request. Visitors worry about losing the original pattern.
 
@@ -15,7 +19,7 @@ In working notes, compare plausible ways to answer the same visitor question. Ke
 
 Choose the paired view for this question if the source angles and resolution support it. With mismatched shots, lead with the finished room and caption the verified repair detail. Avoid implying a precise overlay. A change of accent colour would leave the evidence and reading order unchanged.
 
-Compare candidates by how directly they answer the question, how well the available material supports the composition, and how readily the visitor can act at narrow widths or without an effect. Prefer the simpler treatment when it communicates as much. Carry the decision and the decisive trade-off into [design-contract.md](design-contract.md) when in scope. Use [style-picker.md](style-picker.md) to find the matching spec and [design-cases.md](design-cases.md) §4 for composition ideas. Keep sketches in notes unless the user asked to see alternatives.
+Compare candidates by how directly they answer the question, how recognizable the subject remains and how readily the visitor can act at narrow widths or without an effect. Prefer the more distinctive composition when both communicate equally well. Carry the decision and the decisive trade-off into [design-contract.md](design-contract.md) when in scope. Consult [style-picker.md](style-picker.md) for useful techniques once the direction is clear. Keep sketches in notes unless the user asked to see alternatives.
 
 ## Decisions before layout
 

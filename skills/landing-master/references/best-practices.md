@@ -6,7 +6,7 @@ Read the relevant section only. The original numbers keep cross-references stabl
 
 - §1 covers gallery categories and observations, §2 conversion evidence, §4 trends and implementation techniques.
 - [Offer types](offer-types.md) contains the former §3, including the decision table. [Regulation](regulation.md) contains the former §5.
-- Use [style-picker.md](style-picker.md) to choose a feasible direction. The patterns in [anti-template.md](anti-template.md) are prompts for review.
+- [Compare openings](art-direction.md#compare-open-directions) using the actual material. [Style-picker.md](style-picker.md) offers optional techniques. The patterns in [anti-template.md](anti-template.md) are prompts for review.
 
 ## 1. The style map: how galleries classify landings (and what curators reward)
 

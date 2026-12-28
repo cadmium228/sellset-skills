@@ -86,13 +86,13 @@ Choose and combine blocks by purpose. The sequence and length depend on the offe
 
 ### Adapt the order to the type and style
 
-The following sequences are illustrative. A newsletter may need only an offer with cadence and signup, an excerpt and author credentials. A complex product can justify a longer comparison.
+These sequences illustrate how to organize evidence after choosing a direction. A niche never requires a particular layout. A newsletter may need only an offer with cadence and signup, an excerpt and author credentials. A complex product can justify a longer comparison.
 
 - **Product sales (Vitrine):** Hero product → what you get/benefits → price + buy CTA → proof/gallery → FAQ → repeat buy + contacts. Price and buy appear early; the product cutout is the hero proof.
 - **Local service (Pulse):** Hero → about/why trust → services & prices → showcase → promos (if real) → form + reviews → contacts. The service card CTA preselects the service in the form.
 - **Premium B2B / studio (Contour):** Hero → about/why us → works/cases → big statement/approach → contact + form. No fake price list; proof is the works and named process.
-- **SaaS and apps (Frame):** headline over a bleeding product frame → one proof row → pinned story → feature splits → workflow → quotes → pricing tiles → FAQ → closing. The software is shown doing its job; one CTA.
-- **Developer tool (Terminal):** install line with its Copy control → real output → quickstart → the CLI surface as content → benchmarks (only real) → named-engineer quotes → pricing and licence → FAQ.
+- **Software with a result to show:** the outcome someone wants → the action that produced it → a verified example or real walkthrough → access, pricing and next step. Frame can support a product demonstration where it becomes useful.
+- **Installation as the visitor's goal:** verified install command with Copy → real output → quickstart → licence, terms and troubleshooting. Use Terminal when the command itself carries the decision.
 - **Data-led B2B (Ledger):** type over the grid with a product frame → sourced facts row → black chapter of numbers → sticky-rail steps → ledger table → comparison → pull-quotes → FAQ → a two-column form block.
 - **Event or launch (Stage):** the poster (date and place loudest) → speakers → schedule → why attend → venue → tickets with the fee-inclusive price → partners and FAQ.
 - **Single product with a 3D model (Orbit):** the stage → scroll chapters → specifications → colourways → gallery → in the box → price and buy.
@@ -181,7 +181,7 @@ Turn remaining objections into questions in the visitor’s words. Answer with a
 
 1. Fill the relevant parts of the brief. Trace the promise through its evidence to the main action, confirmation and recovery.
 2. Map each remaining question to a fact, a way to show it and a useful next step. Gather the approved copy, media, pricing and contacts. Identify missing inputs.
-3. For an open design, compare feasible directions with [art-direction.md](art-direction.md) and [style-picker.md](style-picker.md). For a supplied design, apply [reference-analysis.md](reference-analysis.md). Record the decisions following `design-contract.md`. A concept or copy request stops at its requested deliverable.
+3. For an open design, compare feasible directions with [art-direction.md](art-direction.md), then consult [style-picker.md](style-picker.md) if useful. For a supplied design, apply [reference-analysis.md](reference-analysis.md). Record the decisions following `design-contract.md`. A concept or copy request stops at its requested deliverable.
 4. For implementation, preserve the stack (`stack.md`) and use the available integration (`forms.md`). Mark fictional examples explicitly. Keep an accessible path to the real action on a real site.
 5. Select checks by risk and user permissions (`quality.md`). When [comparing variants](art-direction.md#variants-and-ab-tests), define the primary outcome, eligible audience and confirmation source for the specific hypothesis. Separate proxy events from confirmations. Analytics, experiments, publication and contact with visitors require their own authorization.
 

@@ -1,6 +1,6 @@
 ---
 name: apple-modern-ui
-description: "Дизайн и аудит веб-интерфейсов в стиле Apple, премиальный или менее шаблонный UI, адаптация референсов и варианты компонентов. Интерактивное веб-3D, Three.js, React Three Fiber, WebGL, GLB/glTF, конфигураторы и сцены при прокрутке. На лендинге отвечает за визуальную часть и взаимодействие. Исключи нативные приложения и отдельные иллюстрации."
+description: "Создать, сверстать, улучшить или оценить сайт, лендинг, первый экран, веб-интерфейс или компонент. Арт-дирекция, дизайн в стиле Apple, адаптивность, взаимодействия, работа по референсу и веб-3D (Three.js, React Three Fiber, WebGL, GLB/glTF, конфигураторы). Для лендинга применяй вместе с landing-master. Исключи нативные приложения и отдельные иллюстрации."
 ---
 
 # Apple-Modern UI and Web 3D
@@ -19,7 +19,7 @@ Inspect the brief and relevant code, assets, copy, tokens and dependencies. Pres
 | New UI, redesign or distinct concept | Read [art-direction.md](references/art-direction.md). Honor a supplied composition. When the brief and material allow, compare two approaches with the same facts and assets. Deliver the strongest unless asked for more. |
 | Variation of one element or A/B hypothesis | Vary only the requested factor. Keep the surrounding structure, destination and behavior stable. |
 
-**With `landing-master`.** Let it guide the offer, evidence, page sequence and conversion path. Use this skill for the requested UI direction or live 3D. Reuse the same concept comparison, sources and handoff. For a viewer-only request keep the host page's typography and layout. See [conflicts.md](references/conflicts.md).
+**Landing pages.** For a new landing page, redesign, visual concept or full review, use `landing-master` alongside this skill from the start when available. It guides the offer, evidence, page sequence and conversion path. This skill shapes the composition, visual identity and interaction. Make one shared decision before announcing a direction. Reuse sources and handoff. For a viewer-only request keep the host page's typography and layout. See [conflicts.md](references/conflicts.md).
 
 **Supplied references.** For a layout match, preserve the requested hierarchy, proportions, alignment and crop. For a mood reference, translate the relevant visual relationship to the project's content. For a defect screenshot, isolate the affected state. A still cannot establish what triggered a tooltip or how long it stays visible. Apply the original scope and stopping point in each case. See [working from a reference](references/art-direction.md#working-from-a-reference) for mixed requests.
 
@@ -39,7 +39,11 @@ Compare the affected header, H1, actions, metadata and accessible names with the
 
 ## Direction
 
-Identify what the visitor needs to recognize, decide or change, the evidence that makes it possible and what must stay together on a phone. Use this internally. Explain a consequential choice briefly in the user's language when useful.
+Identify what the visitor needs to recognize, decide or change, the evidence that makes it possible and what must stay together on a phone.
+
+**Open visual briefs.** Before picking a medium, name a specific subject, action or transformation in the material. Compare how different compositions could reveal it. For a promotional page include an art-directed idea, even without supplied imagery. Design the relationship between subject, headline and action in the first frame and carry its meaning into the next view. Use [the composition checks](references/art-direction.md#choose-an-original-opening) before committing. Keep this work internal unless alternatives are requested.
+
+Do not default to pixel art, a scenic backdrop with a small character, or a technical split screen with a mock editor. A preference for illustration leaves the subject, technique and layout open. Respect an explicit style, reference or established series. When a medium is fixed, originality can come from the scene, perspective and relationship to the type.
 
 - **More premium.** Remove competing labels, tune the crop to show the material, align type with a visible edge. Preserve useful density on working screens.
 - **Less generic.** Hide the logo mentally. Find a recognizable detail in the actual material or workflow. Carry it from the opening through the next decision and the phone layout wherever it helps. Keep routine controls familiar.

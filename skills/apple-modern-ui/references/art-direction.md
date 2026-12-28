@@ -16,9 +16,21 @@ For example, a title occupies the empty left half of the reference photo. The su
 
 ## Find the strongest thing already there
 
-Look at the actual assets at their expected display size. Read the longest real title. Try the main task. A decisive detail can be the seam visible only in profile, a switch that changes the result, the line in a paragraph that explains the problem or the field that determines which record to open. If nothing visual is available, start from useful text, a true comparison or a working operation. Leave unsupported claims out.
+Look at the actual assets at their expected display size. Read the longest real title. Try the main task when available. A decisive detail can be the seam visible only in profile, a switch that changes the result, the line in a paragraph that explains the problem or the field that determines which record to open. Without supplied imagery, use that detail to design an original illustration, typographic composition or working demonstration. Distinguish expressive artwork from evidence of a real product or result.
 
-When the brief and material allow, compare two approaches for the same person doing the same task with the same copy, assets, brand, destinations and facts. Vary the first focus and the route to the decision. When earlier work is visible, notice repeated openings and try a different starting point grounded in the material. Preserve shared navigation and predictable patterns across related pages. Prefer the approach that makes the important difference easier to see, survives a narrow viewport and works with the actual assets. Build one unless the user asks for more.
+## Choose an original opening
+
+For an open brief, hold the audience, facts, assets, brand and action steady. Sketch two feasible openings in working notes. For each, describe what occupies the most space, what the headline aligns with, what changes or becomes clear next, and the crop or reading order on a phone. If both reduce to the same shapes with the words removed, change the main subject or the way the visitor encounters it. A mirrored layout, a new color or a different rendering technique alone rarely changes the idea.
+
+For a promotional page, give at least one idea a visual premise drawn from the actual offering. A maker of folding objects could arrange the unfolded material around the title and show the finished object in the next view. Another approach could put the folded silhouette at full scale and reveal its construction at a single crease. Use only relationships the source material supports. A useful test is whether removing the defining detail would also break the idea.
+
+Check for repetition before choosing.
+
+- For a fresh concept, compare with the prior opening in this conversation, the project or its `DESIGN.md` when available. Keep what the user values and change the repeated subject, framing or route to the evidence. Preserve intentional continuity in a series, an approved reference, an incremental edit or a controlled test.
+- Even without history, drop stock combinations. A tiny laptop user beside a mountain lake under a centered title and a neon code panel over a particle wave are both reusable across unrelated products. Changing the character or accent leaves the underlying composition intact. Use such an arrangement only when the brief or established identity calls for it.
+- If the user asks for pixel art, design the action and viewpoint for this subject before drawing the scene. Keep the requested medium. Keep the interface readable independently of the illustration.
+
+Choose the approach with the strongest link to the subject, clearest action and most convincing narrow layout. When equally practical, favor the idea that would be hardest to transfer to another product. Build one unless the user asks for more.
 
 ## Choose a direction from the material
 

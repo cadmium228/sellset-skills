@@ -2,13 +2,13 @@
 
 ## Building a scene
 
-Start with one object or action. Move the camera in to show an important detail and pull back to reveal the context. Keep the anchor point fixed during the zoom. Show the change first, then place a short label next to the object that changed. Align labels along a shared axis and check their coordinates in every frame of the move.
+Use the framing that makes the decisive detail readable. Hold the shot if the action guides the eye. Move closer when the detail would be missed and pull back if the surrounding context matters. Keep the anchor point fixed during a zoom. Place any necessary label next to its subject. Align labels along a shared axis and check their coordinates throughout the move.
 
 Use authentic brand marks. Remove decorative stripes, underlines, and cuts that distract from the action. Match the sound to the physics of the action. For example, when an object falls, align the attack with the moment of contact. Start with the natural tail of the sound. Add a second impact only if the action calls for one.
 
 ## Choosing a palette for the task
 
-Choose one background per section of the story. Check text and silhouette contrast in grayscale. The project palette or a supplied reference takes precedence.
+Preserve the project palette or supplied reference. Otherwise sample the subject and its surroundings, then choose contrast for the detail that matters. Check text and silhouette contrast in grayscale. The combinations below illustrate options. A scene type alone never determines its colors.
 
 | Scene | Starting colors | Composition and motion |
 |---|---|---|

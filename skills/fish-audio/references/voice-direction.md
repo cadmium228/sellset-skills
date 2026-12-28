@@ -2,6 +2,10 @@
 
 Preserve the requested language, accent, delivery and wording. Read the scene once for intent before assigning line-level direction. For long material, keep a small local beat sheet keyed by line ID when it helps consistency. Keep editor notes out of spoken text.
 
+Before casting an open role, identify the hardest moment for this voice. It might be a quiet change of mind, a rapid exchange or a long technical name. If several readings fit, compare them on that moment using the text and available recordings. Favor the reading that makes the listener's next inference or action clear within the available time. No new audition takes are needed.
+
+For example, «Теперь можно» after a safety check gives someone permission to act. Let the check finish and land on «теперь». After a failed attempt finally succeeds, the same words can release tension on «можно». Carry over the speaker's identity across scenes while letting the situation change the delivery.
+
 ## Build the performance
 
 1. Identify the listener, the speaker's objective and what changed since the previous line. For dialogue, direct the response to the partner's last action. Compare recurring roles with their approved profile and favorite takes.
@@ -11,7 +15,7 @@ Preserve the requested language, accent, delivery and wording. Read the scene on
 
 ## Profiles
 
-Use `-Profile` with both [preparation and duration estimation](script-preparation.md). These are optional starting points for Russian delivery. Estimated words per minute include ordinary phrasing. They do not set the TTS speed.
+Use `-Profile` with [preparation and duration estimation](script-preparation.md) when it fits the scene. A format label alone is a poor reason to choose a delivery. During preparation, a Russian profile can append a cue to the role's saved direction. Use `neutral` to keep the role's direction alone, or supply complete line-specific `instructions` to replace both. Estimated words per minute include ordinary phrasing. They do not set the TTS speed.
 
 | Profile | WPM | Direction and review |
 |---|---:|---|

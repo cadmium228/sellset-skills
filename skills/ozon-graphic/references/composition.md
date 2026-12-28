@@ -1,6 +1,16 @@
 # Composition at catalogue scale
 
-Work from the supplied photo. Start with the visible mass and the most diagnostic edge. Keep the whole product and set together on a main image. Use a detail crop only when the buyer can tell which part it shows.
+Work from the supplied or sourced photo. Start with the visible mass and the most diagnostic edge. Keep the whole product and set together on a main image. Use a detail crop only when the buyer can tell which part it shows.
+
+## Rich infographic
+
+For a new standard Ozon main or a general product infographic, aim for one leading fact and 2–4 complementary verified facts. This is a design preference. Use fewer when the brief, available evidence or readable space warrants it. Keep clean covers and single-detail slides focused on their own purpose.
+
+1. Pair a short product name with the deciding value and its unit, or use a distinctive feature when a number would add little. Keep the whole product large. Use a contrasting colour field only where it clarifies the silhouette or groups related facts. Keep boundaries clear of important details and lettering.
+2. Build a second reading level around the actual silhouette. Try a column of short icon captions for a tall object, a row of comparable measurements for a wide one or a pointer to a visible control. Combine large secondary numerals and meaningful icons where helpful. Group related facts by alignment and contrast. See the [worked layout](layouts.md#more-detail-on-a-standard-ozon-main-or-infographic).
+3. Use a supplied style reference to judge density, hierarchy and placement. Adapt its composition to the category and overlay zones. Avoid copying claims, approval marks, extra items or competitor artwork.
+
+For example, on a power bank lead with capacity, pair output wattage with a lightning icon, and label the actual ports. A simultaneous device count needs explicit support in the specifications. A cable callout needs evidence that the seller includes it and any pictured cable must match. If only a background and one badge remain despite available facts, use the free space to answer the next buyer question. If labels crowd the photo, simplify the weakest one first.
 
 ## Place the product
 

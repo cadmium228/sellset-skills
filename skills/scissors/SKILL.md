@@ -1,6 +1,6 @@
 ---
 name: scissors
-description: "Сценарий, хук, раскадровка, монтаж, сравнение и экспорт видео, включая Shorts, Reels, TikTok и VK Клипы. Интервью, моушн-дизайн, субтитры, локальная расшифровка с GigaAM, офлайн-озвучка Windows, размещение речи, Foley, SFX, синхронизация с музыкой и анализ удержания. Для отдельного синтеза в Fish Audio достаточно fish-audio."
+description: "Создание, монтаж, сравнение и экспорт видео, включая Shorts, Reels, TikTok и VK Клипы. Сделай ролик, нарежь интервью, придумай хук, напиши сценарий, раскадруй, убери паузы, добавь субтитры, расшифруй запись, синхронизируй с музыкой. Моушн-дизайн, Foley, SFX, локальная расшифровка с GigaAM, офлайн-озвучка Windows, размещение речи и анализ удержания. Для отдельной озвучки через Fish Audio используй fish-audio."
 ---
 
 # Scissors
@@ -17,7 +17,7 @@ Identify the deliverable, latest approved cut, available sources and locked laye
 
 ## 2. Choose the workflow
 
-Open only relevant files under `references/`. For any new or revised short-form feed opening, including a script, read “Short-form openings” in [hook-craft.md](references/hook-craft.md). Compare distinct starts against the actual payoff and continue the strongest directly into the first revealing action. Keep a locked opening.
+For a new concept, script or substantial edit, use [direction.md](references/direction.md) before choosing an opening, pace or style. For a new or revised short-form feed opening, read “Short-form openings” in [hook-craft.md](references/hook-craft.md) as part of that same decision. Keep locked choices. Open only the references relevant to the task.
 
 | Request | Start here |
 |---|---|
@@ -25,7 +25,7 @@ Open only relevant files under `references/`. For any new or revised short-form 
 | Revise an existing cut | [editing.md](references/editing.md), “Revising an existing cut”. Use [reuse.md](references/reuse.md) for affected stages |
 | Hook or first frame | `hook-craft.md`. Lead with the recommendation. For options default to 3–5 distinct starts with image, sound or line and next beat |
 | Script, storyboard or narration copy | `hook-guide.md` §§2–3, `direction.md` for shots, `hook-craft.md` for pace. See `patterns.md` or `examples.md` for structure |
-| Voice recording, replacement or placement | [voiceover.md](references/voiceover.md) for existing takes, local WAV, casting and video markers. Reuse approved takes locally. Use Fish Audio for requested synthesis or its existing project files. |
+| Voice recording, replacement or placement | [voiceover.md](references/voiceover.md) for existing takes, offline Windows speech and video markers. Use `fish-audio` for directed synthesis or Fish project files. Reuse approved takes locally. A sync or caption request alone never authorizes synthesis. |
 | Direction, rhythm or series style | `direction.md` including “Reuse a project style” |
 | Reference, comparison or aspect ratio | `reference-analysis.md` for a reference, `versions.md` for comparison and recomposition |
 | Critique or published results | `audit.md` for editorial feedback, `retention.md` for local curves, `platforms.md` for metrics. Separate hypotheses from measurements and paid from organic |

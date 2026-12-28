@@ -84,7 +84,7 @@ Use the actual workspace location and slug. Open `product.check.jpg` on dark, ma
 | An artificial hole in a solid area | Consider `--fill-holes` only if no real opening would disappear. |
 | Light fringe on a thick edge | Try `--erode 2` and check the outline at export size. Avoid this on fine details. |
 
-Some cleanup filters depend on SciPy. Check the log for skipped steps. If the cutout still loses detail, frame the original where the slot allows it or ask for the needed shot. Do not reconstruct or paint over the product.
+Some cleanup filters depend on SciPy. Check the log for skipped steps. If the cutout still loses detail, frame the original where the slot allows it or [look for a better source](color.md#source-a-product-photo) before requesting another shot. Do not reconstruct or paint over the product.
 
 ## Background, light and depth
 
