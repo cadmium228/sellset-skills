@@ -84,7 +84,7 @@ CSS transition with an observer for Astro or server-rendered sections
   }
   html.js [data-reveal][data-inview] { opacity: 1; transform: none; }
 }
-html.motion-failsafe [data-reveal] { opacity: 1 !important; transform: none !important; }
+html.motion-failsafe [data-reveal], html.js [data-reveal]:focus-within { opacity: 1 !important; transform: none !important; transition: none !important; }
 ```
 
 ```ts
@@ -131,16 +131,22 @@ export function MenuDialog({ open, onOpenChange, children }: {
       ref={ref}
       className="menu-sheet"
       aria-label="Site menu"
-      onClose={() => onOpenChange(false)}
-      onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
+      onClose={(e) => { if (!e.currentTarget.open) onOpenChange(false); }}
+      onClick={(e) => {
+        const dialog = e.currentTarget;
+        if (e.target !== dialog) return;
+        const r = dialog.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX >= r.right || e.clientY < r.top || e.clientY >= r.bottom) dialog.close();
+      }}
     >
+      <button type="button" onClick={() => ref.current?.close()}>Close menu</button>
       {children}
     </dialog>
   );
 }
 ```
 
-- Trigger button: `aria-haspopup="dialog"`, `aria-controls="menu"`, `aria-expanded={open}`. For multiple menus, use a unique id for each trigger/dialog pair. On close refocus the trigger (native `dialog.close()` returns focus to the opener in modern browsers — verify; otherwise focus manually).
+- Localize both labels. Connect the trigger with `aria-haspopup="dialog"`, `aria-controls="menu"` and `aria-expanded={open}`. Use a unique pair of IDs for multiple menus. Preserve native focus return to a visible trigger. When a breakpoint removes the trigger, close the dialog, release the lock and move focus to the matching visible link if focus was in the menu. Preserve unrelated focus.
 - Links inside the menu close the dialog on click; after scrolling to the anchor, move focus to the section heading (`tabIndex={-1}`) and account for the fixed header (`scroll-margin`).
 - Scroll lock: `html:has(dialog[open]) { overflow: hidden; }` or a class toggled from open state; verify it releases on Escape and backdrop click.
 - No-JS fallback: hide the burger trigger until JS is ready (`html.menu-ready` class) and let the header nav wrap into a second row under the breakpoint. In React, add `menu-ready` after mount; CSS `html:not(.menu-ready) .header__nav { display: flex; flex-wrap: wrap; }`.
@@ -342,7 +348,7 @@ Start with the action and available channel in `forms.md`. Link directly to an e
 - **Preselect.** Keep cards and form in one island, share typed in-memory state or send a typed custom event after the receiver is ready. Keep service selections and personal data out of URLs. Use a real section link with a manual selection fallback. Scroll to the form using native behavior or the existing scroll integration, focus the heading (`tabIndex={-1}`) or the select, and announce the selected title via `role="status"`.
 - **Validation.** Use native validation or the project’s form layer. Check on blur and submit, associate error text using `aria-describedby`, set `aria-invalid`, focus the first invalid field and preserve values.
 - **Phone.** Only request a number for a flow that needs it. Use the input and validation guidance in `forms.md` §2.
-- **Submit.** POST to the existing route or server action. Announce progress, guard against duplicates, handle rejection and provide retry. Match success to the response. Receipt of a callback request cannot establish a booking.
+- **Submit.** POST to the existing route or server action. Guard against duplicates, announce progress and distinguish rejection from missing confirmation. Follow [forms.md §4](forms.md#4-confirmed-outcomes-and-demos) before retrying. A callback request and a confirmed booking are different outcomes.
 - **No backend.** For a real business, use a verified alternative channel and report any missing required integration. For a requested demo, server-render `<fieldset disabled>` around inputs and submit. Bind the local submit handler before enabling the fieldset. Include a visible explanation for unavailable scripts and prevent network requests, URL serialization and persistence. See the complete local example in `forms.md` §4.
 - **Consent.** Use approved disclosures for the purpose and jurisdiction. Keep optional marketing separate.
 

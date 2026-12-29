@@ -118,7 +118,7 @@ Compare `addedIds` and `omittedIds` with the requested edit. The previous ID lis
 
 The cache matches line ID, spoken text, voice ID, model, synthesis speed, instructions and format. The planner checks both file hashes. `-KeepPreviousModelTakes` preserves unchanged recordings even if the selected model changed. All new speech uses the current selection. Report mixed models and compare the replacement with both neighbors for timbre, pace, room sound and level.
 
-Earlier `fish-project-v1` files remain usable with `-Previous`. Without individual text and instruction hashes and speed, the planner reports their changes together as `text-speed-or-instructions-changed`. New projects also record `wordCount` and effective `speed` for local estimates. Old plans can still be collected offline. The guarded launcher needs a current plan.
+Earlier `fish-project-v1` files remain usable with `-Previous`. Without individual text and instruction hashes and speed, the planner reports their changes together as `text-speed-or-instructions-changed`. New plans record `wordCount`, `wordCountVersion` and effective `speed` for local estimates. A word-count update alone never invalidates a take. Old plans can still be collected offline. The guarded launcher needs a current plan.
 
 ### Failure recovery
 

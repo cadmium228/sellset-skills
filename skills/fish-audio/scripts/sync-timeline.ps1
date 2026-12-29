@@ -71,6 +71,8 @@ if ($source.dryRun -or $source.failedId -or $source.incomplete -or $source.parti
     $detail = if ($missingClips) { " Affected IDs: $($missingClips -join ', ')." } else { '' }
     throw "Supply a completed manifest, or select complete clips explicitly in a separate edit manifest.$detail"
 }
+$countIssue = Get-ManifestCountIssue $source
+if ($countIssue) { throw "$countIssue Check the original batch or create a separate edit manifest." }
 if (!$Sequential -and $PSBoundParameters.ContainsKey('GapSeconds')) { throw 'Use -GapSeconds with -Sequential.' }
 $cursor = 0.0
 $seen = @{}
@@ -174,9 +176,10 @@ $clips = for ($i = 0; $i -lt $lines.Count; $i++) {
         }
     }
     $segments = [Collections.Generic.List[object]]::new()
+    $timingsHash = $null
     if ($line.timings -and (Test-Path -LiteralPath $line.timings -PathType Leaf)) {
         $line.timings = (Get-Item -LiteralPath $line.timings).FullName
-        $null = Get-ClipHash $line.timings $line.timingsHash $id
+        $timingsHash = Get-ClipHash $line.timings $line.timingsHash $id
         $doc = Read-ProjectJson $line.timings
         if ($doc.segments -isnot [array]) { throw "Expected a segments array for '$id'." }
         $last = 0.0
@@ -200,7 +203,7 @@ $clips = for ($i = 0; $i -lt $lines.Count; $i++) {
     if (!($segments | Where-Object { $_.end -gt $_.start } | Select-Object -First 1)) { $missing.Add($id) }
     $clip = [ordered]@{
         id = $id; role = $line.role; audio = $line.audio; timings = $line.timings
-        audioHash = $line.audioHash
+        audioHash = $line.audioHash; timingsHash = $timingsHash
         start = $start; end = $finish; startFrame = Get-Frame $start; endFrame = Get-Frame $finish
         sourceDuration = $length; playbackRate = $speed; windowEnd = $window
         allowOverlap = [bool]$line.allowOverlap; overlapSeconds = $overlap

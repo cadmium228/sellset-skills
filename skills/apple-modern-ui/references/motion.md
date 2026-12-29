@@ -148,12 +148,12 @@ The following techniques are optional. Pick one only if it makes the change easi
 
 ```css
 @media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal] { opacity: 0; transform: translateY(24px); }
+  .js [data-reveal]:not([data-inview]) { opacity: 0; transform: translateY(24px); }
 }
-.motion-failsafe [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+.motion-failsafe [data-reveal], .js [data-reveal]:focus-within { opacity: 1 !important; transform: none !important; transition: none !important; }
 ```
 
-Set `window.__motionReady = true` after all reveal observers are attached. In Next.js, use the project's approved pre-hydration script mechanism and CSP.
+Use the [observer and fallback](static-starter.md#225-reveal-without-a-library) to set `data-inview`. Set `window.__motionReady = true` after every observer is attached. If initialization cannot complete, leave the failsafe active. In Next.js use the project’s approved pre-hydration script mechanism and CSP.
 
 **R2. Optional opening gesture in CSS.** Use sparingly when a short title benefits from a change of emphasis. Keep meaningful text visible from first paint. Let real copy wrap naturally. For a product-led opening, a small settling motion on a cropped image can serve the same purpose. Choose the relevant element. Keep the action immediately usable.
 

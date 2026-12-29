@@ -14,7 +14,8 @@ param(
     [ValidateRange('Positive')][int]$MaxLines = 2,
     # Optional provenance when checking output from merge-subtitles.ps1.
     [string[]]$SourceIds,
-    [object[]]$SourceWarnings
+    [object[]]$SourceWarnings,
+    [string]$SourceTimelineHash
 )
 $ErrorActionPreference = 'Stop'
 if ($MinDuration -gt $MaxDuration -or ![double]::IsFinite($MaxDuration + $MinDuration + $MaxCps)) {
@@ -160,6 +161,8 @@ $errors = @($issues | Where-Object { $_.severity -eq 'error' })
 $status = if ($errors.Count) { 'failed' } elseif ($issues.Count) { 'review' } else { 'pass' }
 $report = [pscustomobject]@{
     status = $status; subtitles = $file.FullName; cueCount = $index; validCueCount = $valid.Count
+    subtitlesHash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+    timelineHash = $SourceTimelineHash
     errorCount = $errors.Count; warningCount = $issues.Count - $errors.Count
     thresholds = @{
         maxCps = $MaxCps; minDuration = $MinDuration; maxDuration = $MaxDuration

@@ -8,12 +8,12 @@ import os
 import re
 import sys
 from html import escape
-from html.parser import HTMLParser
 from pathlib import Path
 
 sys.dont_write_bytecode = True
 from common import Fail, die, fail_from, reconfigure_stdio, skill_dir
-from export import Render, TARGETS, SLOTS, run_batch, source_size, tokens
+from build import parse_size
+from export import Render, TARGETS, SLOTS, SourceStyles, declared_size, run_batch, source_size, tokens
 from product_facts import slide_facts, unique_fields, validate_product
 
 # Share the art direction. Framing, text scale and canvas dimensions belong to each shot.
@@ -22,7 +22,7 @@ SHARED = ("--bg-1", "--bg-2", "--cover-bg", "--ink", "--ink-soft", "--paper", "-
 FINISHES = {"data-gradient": "card", "data-fill": "chip", "data-shadow": "hero"}
 
 
-class StarterFinishes(HTMLParser):
+class StarterFinishes(SourceStyles):
     """Capture only the starter's explicit, reusable presentation switches."""
 
     def __init__(self):
@@ -30,6 +30,9 @@ class StarterFinishes(HTMLParser):
         self.enabled = set()
 
     def handle_starttag(self, tag, attrs):
+        super().handle_starttag(tag, attrs)
+        if self.template_depth:
+            return
         fields = dict(attrs)
         classes = (fields.get("class") or "").split()
         for name, owner in FINISHES.items():
@@ -51,17 +54,18 @@ def init(a):
     file = a.design or a.sources[0].with_name("design.json")
     if file.suffix.lower() != ".json":
         raise Fail("--design must be a JSON path")
-    style = tokens(a.sources[0])
     finishes = StarterFinishes()
     finishes.feed(a.sources[0].read_text(encoding="utf-8-sig"))
     finishes.close()
+    style = finishes.tokens
     slides = []
     for i, src in enumerate(a.sources):
         if src.suffix.lower() not in (".html", ".htm"):
             raise Fail(f"expected a source HTML: {src}")
         rel = os.path.relpath(src.resolve(), file.parent.resolve())
+        size = source_size(src, css=style if not i else None)
         slides.append({"source": Path(rel).as_posix(), "target": a.target,
-                       "slot": "extra" if i else a.first, "size": source_size(src)})
+                       "slot": "extra" if i else a.first, "size": size})
     data = {"version": 1, "direction": a.direction, "light": a.light, "icons": a.icons,
             "finishes": sorted(finishes.enabled),
             "tokens": {name: style[name] for name in SHARED if name in style}, "slides": slides}
@@ -73,15 +77,14 @@ def init(a):
         data["facts"] = {}
         for slide in slides:
             slide["fact_ids"] = []
-    validate_product(data)
+    validate_design(data)
     if not data["tokens"]:
         print("[warn] no shared starter tokens found; record the project's CSS choices manually")
     write_new(file, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 
 
-def read_design(path: Path):
-    design = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_fields)
-    if not isinstance(design, dict) or design.get("version") != 1:
+def validate_design(design):
+    if not isinstance(design, dict) or type(design.get("version")) is not int or design["version"] != 1:
         raise Fail("expected a version 1 design.json")
     finishes = design.get("finishes", [])
     if not isinstance(finishes, list) or any(not isinstance(k, str) or k not in FINISHES for k in finishes):
@@ -92,8 +95,14 @@ def read_design(path: Path):
     for key, val in style.items():
         if (key not in SHARED or not isinstance(val, str) or not val.strip() or
                 re.search(r"[;<>{}]|url\s*\(|/\*", val, re.I)):
-            raise Fail(f"expected a plain supported CSS value for {key}")
+            raise Fail(f"expected a plain supported CSS value for {key}",
+                       "keep images and complex effects in the slide CSS and share plain style tokens")
     validate_product(design)
+
+
+def read_design(path: Path):
+    design = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_fields)
+    validate_design(design)
     return design
 
 
@@ -126,18 +135,23 @@ def plan(file: Path, design, strict: bool, *, impact: list[str] | None = None):
     selected = set(impact or [])
     referenced = set()
     affected = 0
+    styles = {}
+    markup = {}
+    required = ("source", "target", "slot") if impact is not None else ("source", "target", "slot", "size")
     for i, slide in enumerate(slides, 1):
         if not isinstance(slide, dict) or not all(isinstance(slide.get(k), str) and slide[k].strip()
-                                                  for k in ("source", "target", "slot", "size")):
-            raise Fail(f"slide {i} needs source, target, slot and size")
+                                                  for k in required):
+            raise Fail(f"slide {i} needs {', '.join(required)}")
         source = file.parent / slide["source"]
-        out_size = slide.get("out_size", "")
-        if not isinstance(out_size, str):
-            raise Fail(f"slide {i}: out_size must be a size string")
-        job = Render(source, slide["target"], slide["slot"], slide["size"], out_size)
-        job.validate()
+        job = Render(source, slide["target"], slide["slot"], slide.get("size", ""), slide.get("out_size", ""))
+        if impact is not None:
+            job.validate_source()  # Copy changes can be traced while the canvas is being recomposed.
+        else:
+            if not isinstance(job.out_size, str):
+                raise Fail(f"slide {i}: out_size must be a size string")
+            job.validate()
         label = f"slide {i:02} {job.target}/{job.slot} {slide['source']}"
-        used = slide_facts(design, slide, job, label, impact=impact is not None)
+        used = slide_facts(design, slide, job, label, impact=impact is not None, cache=markup)
         if impact is not None:
             referenced.update(used)
             matched = used.intersection(selected) if selected else used
@@ -154,8 +168,14 @@ def plan(file: Path, design, strict: bool, *, impact: list[str] | None = None):
             print(f"[warn] gallery-order: {label} has position {position:02} in upload/{job.target}/. "
                   "Place the intended main first for this target. Keep A/B options in separate releases. "
                   "A secondary clean view may stay here.")
+        if source not in styles:
+            styles[source] = tokens(source)
+        css = styles[source]
+        declared = declared_size(css)
+        if declared and declared != parse_size(job.size):
+            print(f"[warn] canvas-size: {label} declares {declared[0]}x{declared[1]} in CSS, plan uses {job.size}. "
+                  "Check the intended canvas and any overrides before rendering.")
         if not job.cover:
-            css = tokens(source)
             drift = [name for name, val in design["tokens"].items() if css.get(name) != val]
             if drift:
                 issues += 1

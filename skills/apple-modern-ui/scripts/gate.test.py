@@ -55,6 +55,19 @@ class GateTests(unittest.TestCase):
             result = self.run_gate(Path(temp))
             self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
 
+    def test_zoom_limit_and_placeholder_destinations(self):
+        with tempfile.TemporaryDirectory(prefix="ui-gate-") as temp:
+            root = Path(temp)
+            page = root / "index.html"
+            page.write_text('<meta content="maximum-scale=10"><meta content="maximum-scale=2"><a data-href="#" href="#buy">Buy</a>', encoding="utf-8")
+            clear = self.run_gate(root)
+            self.assertEqual(clear.returncode, 0, clear.stdout + clear.stderr)
+            page.write_text("<meta content='maximum-scale=1.5'><a href='  '>Buy</a>", encoding="utf-8")
+            review = self.run_gate(root)
+            self.assertEqual(review.returncode, 1, review.stdout + review.stderr)
+            self.assertIn("REVIEW Broad transitions", review.stdout)
+            self.assertIn("REVIEW Placeholder navigation", review.stdout)
+
     def test_missing_directory(self):
         with tempfile.TemporaryDirectory(prefix="ui-gate-") as temp:
             result = self.run_gate(Path(temp) / "missing")

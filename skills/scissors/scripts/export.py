@@ -20,7 +20,8 @@ if __name__ == '__main__':
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_captions import check as check_captions
-from probe import language, subtitles
+from check_plan import parse_fps
+from probe import display_size, language, subtitles
 
 PRESETS = {
     # name: (default size, video args, audio args, LUFS target)
@@ -50,13 +51,47 @@ def capture(*args, log=False):
 
 def probe(path):
     info = json.loads(capture("ffprobe", "-v", "error", "-show_entries",
-                             "stream=index,codec_type,codec_name,width,height,r_frame_rate,pix_fmt,duration:"
-                             "stream_disposition=attached_pic:stream_tags=language:format=duration",
+                             "stream=index,codec_type,codec_name,width,height,avg_frame_rate,r_frame_rate,"
+                             "sample_aspect_ratio,pix_fmt,duration:stream_disposition=attached_pic:"
+                             "stream_tags=language,rotate:stream_side_data=rotation:format=duration",
                              "-of", "json", str(path)))
     if not any(s["codec_type"] == "video" and not s.get("disposition", {}).get("attached_pic")
                for s in info["streams"]):
         raise ValueError(f"{path.name}: missing video stream")
     return info, sum(s["codec_type"] == "audio" for s in info["streams"])
+
+
+def fit_filter(size, master):
+    """Fit the display aspect, including non-square input pixels, into an exact canvas."""
+    match = re.fullmatch(r"\s*([0-9]+)\s*[xX×]\s*([0-9]+)\s*", size)
+    if not match:
+        raise ValueError("Use --size WIDTHxHEIGHT, e.g. 1080x1920")
+    width, height = map(int, match.groups())
+    if min(width, height) < 2 or (not master and (width % 2 or height % 2)):
+        raise ValueError("Use dimensions of at least 2 pixels and even sides for H.264")
+    # FFmpeg evaluates dar after autorotation. Quantize the fit before padding so
+    # a rounded inner edge does not change the pixel aspect of the entire canvas.
+    unit = 1 if master else 2
+
+    def fit(a, b):
+        return f"'max({unit},{unit}*round(min({a},{b})/{unit}))'"
+
+    scale = f"scale={fit(width, f'{height}*dar')}:{fit(height, f'{width}/dar')}:flags=lanczos"
+    return (width, height), f"{scale},setsar=1,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2"
+
+
+def verify_video(info, size, fps):
+    video = next(s for s in info["streams"] if s["codec_type"] == "video"
+                 and not s.get("disposition", {}).get("attached_pic"))
+    if size:
+        coded = (video["width"], video["height"])
+        sar = video.get("sample_aspect_ratio")
+        if coded != size or display_size(video) != size or sar not in (None, "0:1", "N/A", "1:1"):
+            raise ValueError(f"Expected {size[0]}x{size[1]} square pixels, got {coded[0]}x{coded[1]} SAR {sar}")
+    if fps is not None:
+        actual = parse_fps(video.get("avg_frame_rate")) or parse_fps(video.get("r_frame_rate"))
+        if actual is None or not math.isclose(actual, fps, rel_tol=1e-9):
+            raise ValueError(f"Expected {fps} fps, got {actual or 'unknown'}")
 
 
 def audio_log(path, track, af):
@@ -168,7 +203,7 @@ def verify(path, expect_audio, target, expected_subtitles=()):
     print(json.dumps(info, ensure_ascii=False))
     if not tracks:
         print("No audio stream")
-        return
+        return info
     log = audio_log(path, 0, "ebur128=peak=true:framelog=verbose")
     _, header, summary = log.rpartition("Summary:")
     m = re.search(r"I:\s+(-?\d+(?:\.\d+)?) LUFS", summary)
@@ -177,6 +212,7 @@ def verify(path, expect_audio, target, expected_subtitles=()):
     print(header + summary.rstrip())
     if target is not None and abs(float(m[1]) - target) > 1.0:
         print(f"WARNING: integrated loudness {m[1]} LUFS misses the {target} LUFS target. Check peaks and mix.")
+    return info
 
 
 def export(a):
@@ -188,22 +224,24 @@ def export(a):
         raise ValueError(f"Expected a regular output path: {out}")
     if out.exists() and not a.overwrite:
         raise ValueError(f"{out} already exists. Choose a new filename")
+    default_size, vargs, aargs, lufs = PRESETS[a.preset]
+    size = default_size if a.size is None else a.size
+    dimensions = fps = None
+    vf = []
+    if size is not None:
+        dimensions, fit = fit_filter(size, a.preset == "master")
+        vf.append(fit)
+    if a.fps is not None:
+        fps = parse_fps(a.fps)
+        if fps is None:
+            raise ValueError("Use a positive --fps up to 1000, e.g. 25 or 30000/1001")
+        vf.append(f"fps={fps}")
+    if a.preset != "master":
+        vf.append("format=yuv420p")
     info, tracks = probe(src)
     if a.track is not None and not 0 <= a.track < tracks:
         raise ValueError(f"No input audio track a:{a.track}. Found {tracks} audio tracks (zero-based)")
     track = a.track if a.track is not None else 0
-
-    size, vargs, aargs, lufs = PRESETS[a.preset]
-    size = a.size or size
-    vf = []
-    if size:
-        w, h = size.split("x")
-        vf.append(f"scale={w}:{h}:force_original_aspect_ratio=decrease:flags=lanczos,"
-                  f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2")
-    if a.fps:
-        vf.append(f"fps={a.fps}")
-    if a.preset != "master":
-        vf.append("format=yuv420p")
     cmd = ["-map", "0:V:0"]
     if tracks:
         cmd += ["-map", f"0:a:{track}"]
@@ -221,7 +259,8 @@ def export(a):
         inputs, subs, expected = subtitle_options(a, src, out, info, Path(folder))
         subprocess.run(["ffmpeg", "-nostdin", "-n", "-xerror", "-v", "error", "-stats",
                         "-i", str(src), *inputs, *cmd, *subs, str(staged)], check=True)
-        verify(staged, bool(tracks), target, expected)
+        result = verify(staged, bool(tracks), target, expected)
+        verify_video(result, dimensions, fps)
         if a.overwrite:
             staged.replace(out)
         elif os.name == "nt":
@@ -237,7 +276,7 @@ def main():
     ap.add_argument("out", type=Path)
     ap.add_argument("--preset", required=True, choices=PRESETS)
     ap.add_argument("--size")
-    ap.add_argument("--fps", type=float)
+    ap.add_argument("--fps", help="Convert to a frame rate such as 25 or 30000/1001")
     ap.add_argument("--loudnorm", action="store_true")
     ap.add_argument("--track", type=int, help="Export this zero-based audio track (default: first if present)")
     ap.add_argument("--subtitle", type=int, action="append", metavar="N",

@@ -16,7 +16,6 @@ final HTML needs no network and renders the same every time:
     <i data-icon="lucide:check"></i>              inline SVG from https://api.iconify.design/<set>/<name>.svg
     <i data-emoji="🔥" data-style="apple"></i>     PNG from https://emojicdn.elk.sh (styles: apple, google)
     <img data-product src="product.png">          mark the actual product; source-relative file or https URL
-    <img data-product data-required src="lid.png">  fail if this component is absent from the render
     <img data-product data-required src="lid.png">  require this individual part in every rendered variant
     <aside data-zone-check>…</aside>              audit the full badge rectangle, including any padding
     background: url(bg.jpg)                       in <style> or style="" — same rule
@@ -62,7 +61,9 @@ EMOJICDN = "https://emojicdn.elk.sh"
 MAX_FILE_MB = 10  # WB, Ozon and Yandex Market all cap an image at 10 MB
 # Code points every card needs; these subsets are always kept so a later copy tweak cannot break a font.
 ALWAYS = set(range(0x20, 0x7F)) | {ord(c) for c in "№₽€—–…«»„“”±×÷→←↑↓•Ёё"} | set(range(0x410, 0x450))
-URL_RE = re.compile(r"url\(\s*(?:'([^']*)'|\"([^\"]*)\"|([^'\")\s]+))\s*\)")
+# Skip comments and quoted content. Only actual url() functions reference assets.
+URL_RE = re.compile(r"""(?:/\*.*?\*/|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")"""
+                    r"""|(?<![\w-])url\(\s*(?:'([^']*)'|"([^"]*)"|([^'")\s]+))\s*\)""", re.S | re.I)
 
 DISCOVER_JS = r"""() => {
   const attr = (el) => el.hasAttribute('src') ? 'src' : el.hasAttribute('href') ? 'href' : el.hasAttribute('xlink:href') ? 'xlink:href' : '';
@@ -83,7 +84,8 @@ DISCOVER_JS = r"""() => {
 PATCH_JS = r"""(ops) => {
   const iconEls = [...document.querySelectorAll('[data-icon]')];
   const emojiEls = [...document.querySelectorAll('[data-emoji]')];
-  const imgEls = [...document.querySelectorAll('img, image')].filter((el) => el.getAttribute('src') || el.getAttribute('href') || el.getAttribute('xlink:href'));
+  // DISCOVER_JS records the DOM index before skipping images without a URL.
+  const imgEls = [...document.querySelectorAll('img, image')];
   const linkEls = [...document.querySelectorAll('link[data-embed]')];
   const scriptEls = [...document.querySelectorAll('script[data-embed]')];
   const styleEls = [...document.querySelectorAll('style')];
@@ -117,6 +119,7 @@ PATCH_JS = r"""(ops) => {
     } else if (op.kind === 'link') {
       const el = linkEls[op.index]; if (!el) continue;
       const st = document.createElement('style'); st.setAttribute('data-fonts', op.href); st.textContent = op.css;
+      if (el.hasAttribute('media')) st.setAttribute('media', el.getAttribute('media'));
       el.replaceWith(st);
     } else if (op.kind === 'script') {
       const el = scriptEls[op.index]; if (!el) continue;
@@ -488,21 +491,27 @@ def validate_ratio(size: tuple[int, int], out_size: tuple[int, int]) -> None:
 
 def cap_raster(data: bytes, mime: str, max_side: int) -> bytes:
     """Shrink huge photos to max_side on the long edge; a 6000px scan only bloats a 1200px card."""
+    if mime in ("image/gif", "image/svg+xml"):
+        return data
     try:
-        im = Image.open(io.BytesIO(data))
-        im.load()
+        with Image.open(io.BytesIO(data)) as source:
+            if max(source.size) <= max_side:
+                return data  # No resampling. Avoid decoding a full photo to read its dimensions.
+            has_alpha = "A" in source.getbands() or "transparency" in source.info
+            # Resolve indexed and colour-key transparency before resampling. Mixing the
+            # key colour with opaque pixels first leaves a fringe or loses the mask.
+            im = ImageOps.exif_transpose(source)
+            mode = "RGBA" if has_alpha else "RGB"
+            if im.mode != mode:
+                im = im.convert(mode)
     except Exception:  # noqa: BLE001 — Pillow cannot read it (heic, avif): leave the bytes alone
         return data
-    if max(im.size) <= max_side or mime in ("image/gif", "image/svg+xml"):
-        return data
-    im = ImageOps.exif_transpose(im)
     im.thumbnail((max_side, max_side), Image.LANCZOS)
-    has_alpha = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
     buf = io.BytesIO()
     if has_alpha or mime == "image/png":
-        im.convert("RGBA" if has_alpha else "RGB").save(buf, "PNG")
+        im.save(buf, "PNG")
     else:
-        im.convert("RGB").save(buf, "JPEG", quality=92, subsampling=0)
+        im.save(buf, "JPEG", quality=92, subsampling=0)
     return buf.getvalue()
 
 
@@ -513,28 +522,37 @@ class Bundler:
         self.src_dir = os.path.dirname(os.path.abspath(src))
         self.max_side = max_side
         self.cache: dict[str, bytes] = {}
+        self.assets: dict[Path | str, str] = {}
         self.inputs = {Path(src)}
 
-    def local_path(self, url: str) -> Path:
+    def local_path(self, url: str, *, parent: Path | None = None) -> Path:
         if url.lower().startswith("file:"):
             path = Path(urllib.request.url2pathname(urllib.parse.urlparse(url).path))
         else:
-            path = Path(self.src_dir) / urllib.parse.unquote(strip_query(url))
+            path = (parent or Path(self.src_dir)) / urllib.parse.unquote(strip_query(url))
         self.inputs.add(path)
         return path
 
-    def data_uri_for(self, url: str) -> str | None:
-        """Local path (relative to the source HTML), file:// or https:// URL -> data: URI."""
-        url = htmlmod.unescape(url).strip()
-        if url.startswith("data:"):
+    def data_uri_for(self, url: str, *, parent: Path | None = None) -> str | None:
+        """Local path beside HTML or linked CSS, file:// or https:// URL -> data: URI."""
+        url = url.strip()
+        if url.lower().startswith("data:") or url.startswith("#"):
             return None
+        url, sep, fragment = url.partition("#")
+        suffix = sep + fragment
         if re.match(r"^https?://", url, re.I):
+            key = url
+            if key in self.assets:
+                return self.assets[key] + suffix
             name = os.path.basename(strip_query(url)) or "file"
             data = self._remote(url, cache_dir("http"), sha1(url))
         else:
-            path = self.local_path(url)
+            path = self.local_path(url, parent=parent)
+            key = path.resolve()
+            if key in self.assets:
+                return self.assets[key] + suffix
             if not os.path.isfile(path):
-                raise Fail(f"file not found: {url}", hint=f"looked next to the source HTML ({self.src_dir}); fix the path relative to it")
+                raise Fail(f"file not found: {url}", hint=f"looked for {path}; check the path relative to its HTML or stylesheet")
             with open(path, "rb") as fh:
                 data = fh.read()
             name = os.path.basename(path)
@@ -542,7 +560,8 @@ class Bundler:
         if mime.startswith("image/") and mime not in ("image/gif", "image/svg+xml"):
             data = cap_raster(data, mime, self.max_side)
             mime = mime_for(name, data)
-        return f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"
+        self.assets[key] = f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"
+        return self.assets[key] + suffix
 
     def _remote(self, url: str, folder: str, key: str) -> bytes:
         if key in self.cache:
@@ -602,28 +621,34 @@ class Bundler:
     def link_css(self, href: str, text: str) -> str:
         """<link data-embed>: a Google Fonts stylesheet is subset to the card text; any other stylesheet —
         a local .css next to the source or an https URL — is inlined as it is, its url() refs included."""
-        href = htmlmod.unescape(href).strip()
+        href = href.strip()
         remote = bool(re.match(r"^https?://", href, re.I))
         if remote:
-            css = http_get(href, headers={"User-Agent": UA}, what="stylesheet")[0].decode("utf-8", "replace")
-            if "@font-face" in css:
-                return self.font_css_from(css, href, text)
+            if urllib.parse.urlsplit(href).hostname == "fonts.googleapis.com":
+                return self.font_css(href, text)
+            css = http_get(href, headers={"User-Agent": UA}, what="stylesheet")[0].decode("utf-8-sig", "replace")
+            base = href
         else:
             path = self.local_path(href)
             if not os.path.isfile(path):
                 raise Fail(f"stylesheet not found: {href}", hint="put the .css next to the source HTML (or use an https URL)")
-            with open(path, "r", encoding="utf-8", errors="replace") as fh:
+            # Preserve the Windows drive or UNC share throughout local relative resolution.
+            base = path.parent
+            with open(path, "r", encoding="utf-8-sig", errors="replace") as fh:
                 css = fh.read()
 
-        return self.inline_css(css)
+        return self.inline_css(css, base=base)
 
-    def inline_css(self, css: str) -> str:
-        """Keep data URIs and local SVG references intact in all three CSS entry points."""
+    def inline_css(self, css: str, *, base: str | Path = "") -> str:
+        """Linked styles resolve URLs beside the stylesheet. Inline styles use the HTML."""
         def repl(mm: re.Match) -> str:
             url = (mm.group(1) or mm.group(2) or mm.group(3) or '').strip()
             if not url or url.startswith('#') or url.lower().startswith('data:'):
                 return mm.group(0)
-            uri = self.data_uri_for(url)
+            if isinstance(base, Path):
+                uri = self.data_uri_for(url, parent=base)
+            else:
+                uri = self.data_uri_for(urllib.parse.urljoin(base, url) if base else url)
             return f'url("{uri}")' if uri else mm.group(0)
 
         return URL_RE.sub(repl, css)
@@ -632,7 +657,10 @@ class Bundler:
         used = ALWAYS | {ord(ch) for ch in text}
 
         def repl(mm: re.Match) -> str:
-            url = mm.group(1) or mm.group(2) or mm.group(3)
+            url = (mm.group(1) or mm.group(2) or mm.group(3) or "").strip()
+            if not url or url.startswith("#") or url.lower().startswith("data:"):
+                return mm.group(0)
+            url = urllib.parse.urljoin(href, url)
             data = self._remote(url, cache_dir("fonts"), sha1(url) + ".bin")
             return f'url("data:{mime_for(url, data)};base64,{base64.b64encode(data).decode("ascii")}")'
 

@@ -61,7 +61,9 @@ $sub = & "$scripts/merge-subtitles.ps1" -Timeline $cut.timeline -OutFile work/dr
 $sub.review.issues | Format-Table id, code, message -Wrap
 ```
 
-Proofread into `src/speech.srt`. For plain captions and ducking, import once. Omit `--captions` for ducking alone. The importer uses absolute speech segments, excluding empty pauses between them. It checks clip bounds, project rate, length and used voice markers, including the source onset and speed for a word tied to a marker. Rebuild from a changed edit before importing. A single verified onset does not provide word timing for the rest of the phrase.
+Proofread into `src/speech.srt`. For plain captions and ducking, import once. Omit `--captions` for ducking alone. The importer uses absolute speech segments. The default ducking envelope bridges gaps up to 120 ms. Set `--gap-ms 0` to keep separate pauses wherever the frame grid allows.
+
+The importer checks project rate, length, clip bounds and used voice markers. When source timing is present, each clip must end at `start + sourceDuration / playbackRate`, including clips placed without markers. For a word tied to a marker it also checks the source onset. If any timing changed, regenerate the timeline from the edit and reassemble the stem before importing. A single measured onset does not provide word timing for the rest of the phrase.
 
 ```powershell
 python -I -X utf8 "$S/scripts/speech_timing.py" --fish-timeline work/voice-timeline.json --timing src/timing.json --captions src/speech.srt --out src/speech.json

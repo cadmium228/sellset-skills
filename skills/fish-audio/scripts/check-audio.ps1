@@ -7,6 +7,8 @@ param(
     [string]$OutFile
 )
 $ErrorActionPreference = 'Stop'
+. "$PSScriptRoot/project.ps1"
+. "$PSScriptRoot/clip-duration.ps1"
 $PSNativeCommandUseErrorActionPreference = $false
 $ffprobe = Get-Command ffprobe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 $ffmpeg = Get-Command ffmpeg -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -19,12 +21,14 @@ function Test-Seconds($Value) {
         [double]::IsFinite($Value) -and $Value -ge 0
 }
 
-function Read-Alignment($Row) {
+function Read-Alignment($Row, $ExpectedHash) {
     if (!$Row.timings -or !(Test-Path -LiteralPath $Row.timings -PathType Leaf)) {
+        if ($ExpectedHash) { throw 'Missing timing JSON from the saved take. Restore the original pair.' }
         $Row.warnings += 'No timing JSON. Alignment could not be checked.'
         return
     }
-    $doc = Get-Content -LiteralPath $Row.timings -Encoding utf8 -Raw | ConvertFrom-Json
+    $Row.timingsHash = Get-ClipHash $Row.timings $ExpectedHash $Row.id
+    $doc = Read-ProjectJson $Row.timings
     if ($doc.segments -isnot [array] -or !$doc.segments.Count) { throw 'Expected a nonempty segments array.' }
     $last = 0.0
     $maxEnd = 0.0
@@ -60,10 +64,11 @@ function Read-Alignment($Row) {
     $Row.segmentCount = $doc.segments.Count
 }
 
-function Measure-Recording($Row) {
+function Measure-Recording($Row, $ExpectedHash) {
     if (!$Row.audio) { throw 'Missing audio path.' }
     $file = Get-Item -LiteralPath $Row.audio
     if ($file.PSIsContainer -or !$file.Length) { throw 'Empty file or directory.' }
+    $Row.audioHash = Get-ClipHash $file.FullName $ExpectedHash $Row.id
     if ($file.Extension -eq '.pcm') {
         $Row.warnings += 'Raw PCM requires known encoding, channel count and sample rate. Supply a lossless WAV for analysis.'
         return
@@ -116,12 +121,16 @@ function Measure-Recording($Row) {
 $missingIds = @()
 $audioOnly = @()
 if ($Manifest) {
-    $batch = Get-Content -LiteralPath $Manifest -Raw -Encoding utf8 | ConvertFrom-Json
+    $batch = Read-ProjectJson $Manifest
     if ($batch.partial) {
         $errors += 'Partial batch. Measurements cover saved recordings only.'
         if ($batch.lines -isnot [array] -and $batch.partial.lines -is [array]) { $batch = $batch.partial }
     }
+    # The CLI may omit lines entirely if the first request failed.
+    if ($batch.failedId -and $batch.completed -eq 0 -and $null -eq $batch.lines) { $batch.lines = @() }
     if ($batch.lines -isnot [array]) { throw 'Expected a manifest with a lines array.' }
+    $countIssue = Get-ManifestCountIssue $batch
+    if ($countIssue) { $errors += $countIssue }
     $source = @($batch.lines)
     if ($batch.failedId -or $batch.incomplete) { $errors += "Incomplete batch. Check failedId '$($batch.failedId)' and saved files." }
     if ($batch.missingIds.Count) {
@@ -138,7 +147,11 @@ if ($Manifest) {
     } else {
         # A failed CLI line and its recovered audio may point to the same file.
         $seenPaths = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-        foreach ($row in $source) { [void]$seenPaths.Add($row.audio) }
+        $seenIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        foreach ($row in $source) {
+            [void]$seenPaths.Add($row.audio)
+            if ($row.id -and !$seenIds.Add($row.id)) { $errors += "Duplicate line ID '$($row.id)'." }
+        }
         foreach ($saved in @($audioOnly; $batch.incomplete)) {
             if ($saved.audio -and $seenPaths.Add($saved.audio)) { $source += $saved }
         }
@@ -151,12 +164,13 @@ if ($Manifest) {
 $lines = @(foreach ($clip in $source) {
     $row = [ordered]@{
         id = $clip.id; role = $clip.role; audio = $clip.audio; timings = $clip.timings
+        audioHash = $null; timingsHash = $null
         measured = $false; duration = $null; timelineDuration = $null; peakDbfs = $null; rmsDbfs = $null; lufs = $null
         leadingSilence = $null; trailingSilence = $null; segmentCount = $null; errors = @(); warnings = @()
     }
     if ($clip.reason) { $row.warnings += [string]$clip.reason }
-    try { Measure-Recording $row } catch { $row.errors += "Audio: $($_.Exception.Message)" }
-    try { Read-Alignment $row } catch { $row.errors += "Timings: $($_.Exception.Message)" }
+    try { Measure-Recording $row $clip.audioHash } catch { $row.errors += "Audio: $($_.Exception.Message)" }
+    try { Read-Alignment $row $clip.timingsHash } catch { $row.errors += "Timings: $($_.Exception.Message)" }
     if (!$row.measured) { $incomplete = $true }
     [pscustomobject]$row
 })

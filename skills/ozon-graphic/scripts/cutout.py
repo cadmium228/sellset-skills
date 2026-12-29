@@ -36,6 +36,7 @@ sys.dont_write_bytecode = True  # keep the skill folder free of __pycache__
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import Fail, cache_dir, die, http_download_stream, reconfigure_stdio  # noqa: E402
 from imutil import alpha_stats, fit_within, load_font, open_photo, trim  # noqa: E402
+from publish import publish  # noqa: E402
 
 RELEASE = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/"
 IMAGENET = dict(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225))
@@ -241,26 +242,45 @@ def save_image(image, path: str, fmt: str, **options) -> None:
         temp.unlink(missing_ok=True)
 
 
-def tile(cut, color, height: int):
-    """The cutout scaled to `height`, composited on a solid colour tile."""
+def sheet_sample(cut, height: int):
+    """Scale once per cutout and reuse it on all three backgrounds."""
     from PIL import Image
+    if cut.width <= 1800 and cut.height <= height:
+        return cut
     cut = cut.copy()
-    cut.thumbnail((min(1800, max(1, round(cut.width * height / cut.height))), height), Image.LANCZOS)
+    cut.thumbnail((1800, height), Image.LANCZOS)
+    return cut
+
+
+def tile(cut, color, height: int):
+    """Composite an unmodified cutout on a solid colour tile."""
+    from PIL import Image
+    cut = sheet_sample(cut, height)
     tile = Image.new("RGB", cut.size, color)
     tile.paste(cut, (0, 0), cut)
     return tile
 
 
+def label_width(font, text: str) -> int:
+    """Pillow before 9.2 exposes getsize instead of getlength."""
+    if hasattr(font, "getlength"):
+        return math.ceil(font.getlength(text))
+    return font.getsize(text)[0]
+
+
 def check_sheet(rgba, path: str) -> str:
     """One cutout on dark, magenta and white at card size: magenta shows every light fringe and every hole."""
     from PIL import Image, ImageDraw
-    tiles = [tile(rgba, color, 560) for color, _ in TILES]
-    step = tiles[0].width + 16
-    sheet = Image.new("RGB", (len(tiles) * step + 16, tiles[0].height + 56), (255, 255, 255))
+    sample = sheet_sample(rgba, 560)
+    font = load_font(18)
+    label = max(label_width(font, name) for _, name in TILES)
+    step = max(sample.width, label) + 16
+    sheet = Image.new("RGB", (len(TILES) * step + 16, sample.height + 56), (255, 255, 255))
     draw = ImageDraw.Draw(sheet)
-    for i, (cut, (_, name)) in enumerate(zip(tiles, TILES)):
-        sheet.paste(cut, (16 + i * step, 16))
-        draw.text((22 + i * step, cut.height + 26), name, fill=(0, 0, 0), font=load_font(18))
+    for i, (color, name) in enumerate(TILES):
+        x = 16 + i * step
+        sheet.paste(tile(sample, color, 560), (x + (step - 16 - sample.width) // 2, 16))
+        draw.text((x, sample.height + 26), name, fill=(0, 0, 0), font=font)
     save_image(sheet, path, "JPEG", quality=88)
     return path
 
@@ -271,25 +291,26 @@ def model_sheet(im, args, sessions: dict, path: str) -> list[tuple[str, str, flo
     import numpy as np
     from PIL import Image, ImageDraw
     results, cutouts = [], []
+    height, gap, head = 420, 12, 60
     for model in ORDER:
         rgba, note = segment(im, model, args, sessions)
-        cutouts.append(rgba)
+        cutouts.append(sheet_sample(rgba, height))
         results.append((model, note, float((np.asarray(rgba.getchannel("A")) > 128).mean())))
-    height, gap, head = 420, 12, 60
-    scaled = [tile(c, TILES[0][0], height) for c in cutouts]
-    widths = [t.width for t in scaled]
+    font = load_font(20)
+    labels = [f"{model}  ({cover:.0%} of frame)" for model, _, cover in results]
+    widths = [max(t.width, label_width(font, label)) for t, label in zip(cutouts, labels)]
     sheet = Image.new("RGB", (sum(widths) + gap * (len(widths) + 1), head + len(TILES) * (height + gap)), (255, 255, 255))
     draw = ImageDraw.Draw(sheet)
     x = gap
-    for (model, _, cover), width in zip(results, widths):
-        draw.text((x + 4, 14), f"{model}  ({cover:.0%} of frame)", fill=(0, 0, 0), font=load_font(20))
+    for label, width in zip(labels, widths):
+        draw.text((x, 14), label, fill=(0, 0, 0), font=font)
         x += width + gap
     for row, (color, _) in enumerate(TILES):
         x = gap
-        for rgba in cutouts:
-            t = tile(rgba, color, height)
-            sheet.paste(t, (x, head + row * (height + gap)))
-            x += t.width + gap
+        for sample, width in zip(cutouts, widths):
+            t = tile(sample, color, height)
+            sheet.paste(t, (x + (width - t.width) // 2, head + row * (height + gap)))
+            x += width + gap
     save_image(sheet, path, "JPEG", quality=88)
     return results
 
@@ -303,9 +324,21 @@ def cutout(path: str, out: str, args, sessions: dict) -> dict:
         rgba, _ = trim(rgba, args.pad)
     else:
         rgba, note = segment(im, args.model, args, sessions)
-    save_image(rgba, out, "PNG", optimize=True)
     cover = float((np.asarray(rgba.getchannel("A")) > 128).mean())
-    check = check_sheet(rgba, os.path.splitext(out)[0] + ".check.jpg") if args.check else None
+    check = None
+    if args.check:
+        # A failed diagnostic must never leave a new PNG beside a stale review sheet.
+        dest = Path(out)
+        check = str(dest.with_suffix(".check.jpg"))
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".cutout-") as stage:
+            png = Path(stage) / dest.name
+            jpg = Path(stage) / Path(check).name
+            rgba.save(png, "PNG", optimize=True)
+            check_sheet(rgba, str(jpg))
+            publish([png, jpg], dest.parent)
+    else:
+        save_image(rgba, out, "PNG", optimize=True)
     return {"out": out, "size": rgba.size, "cover": cover, "note": note, "check": check}
 
 

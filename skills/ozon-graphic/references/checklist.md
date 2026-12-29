@@ -8,7 +8,7 @@ Use `--production` for deliverables. It is automatic on the starter's `html[data
 
 | Message | Action |
 |---|---|
-| `canvas-size`, `page-overflow` | Match the canvas origin, padding and CSS dimensions to `--size`. |
+| `canvas-size`, `page-overflow` | In a series plan, compare the declared CSS dimensions with the intended source size and any overrides. For a rendered failure, match the actual canvas origin, padding and CSS dimensions to `--size`. |
 | `aspect-ratio` | Production and batch builds reject mismatched ratios. Recompose for the target shape. A legacy single build may add white padding with a warning. |
 | `missing-product` | All marked images are hidden, empty, broken or outside the frame. Restore the correct photo and layer placement. |
 | `unmarked-product`, `missing-required-product` | Production needs a visible `img[data-product]`. Check that each mandatory photo has both `data-product` and `data-required`. Restore missing parts in the correct composition. For a photo grid used as a clean cover, supply a genuine whole-product or group shot in its own source. |

@@ -2,6 +2,7 @@
 import argparse
 from bisect import bisect_left, bisect_right
 from fractions import Fraction
+from itertools import accumulate
 import json
 import math
 from pathlib import Path
@@ -44,11 +45,15 @@ def project_rate(timing):
 _FISH_FRAME_EPSILON = Fraction(1, 10**7)
 
 
-def _check_onset_marker(line, markers, fps):
-    """Only the source word offset and duration need conversion to project time."""
+def _check_clip_timing(line, markers, fps):
+    """Reconcile the source clock with the edit before trusting project-time segments."""
     line_id, name = line['id'], line.get('onsetMarker')
-    if 'startMarker' in line or not isinstance(name, str) or name not in markers:
+    anchored = 'onsetMarker' in line or 'sourceOnset' in line
+    if anchored and ('startMarker' in line or not isinstance(name, str) or name not in markers):
         raise ValueError(f'Check onsetMarker for Fish clip {line_id!r}. Use one marker type per clip.')
+    # Older segment-only exports may not carry a source clock.
+    if not anchored and 'sourceDuration' not in line and 'playbackRate' not in line:
+        return
 
     def positive(key):
         value = line.get(key)
@@ -56,16 +61,19 @@ def _check_onset_marker(line, markers, fps):
             raise ValueError(f'Expected a positive finite {key} for Fish clip {line_id!r}')
         return Fraction(str(value))
 
-    onset, duration = positive('sourceOnset'), positive('sourceDuration')
+    duration = positive('sourceDuration')
     frames_per_source_second = fps / positive('playbackRate')
     first = Fraction(str(line['start'])) * fps
     stop = Fraction(str(line['end'])) * fps
+    if abs(first + duration * frames_per_source_second - stop) > _FISH_FRAME_EPSILON:
+        raise ValueError(f'Check sourceDuration and playbackRate against the end of Fish clip {line_id!r}')
+    if not anchored:
+        return
+    onset = positive('sourceOnset')
     if onset >= duration or not first < markers[name] < stop:
         raise ValueError(f'Word onset must be inside Fish clip {line_id!r}. Check source seconds.')
     if abs(first + onset * frames_per_source_second - markers[name]) > _FISH_FRAME_EPSILON:
         raise ValueError(f'Check sourceOnset and playbackRate for Fish clip {line_id!r} at {name!r}')
-    if abs(first + duration * frames_per_source_second - stop) > _FISH_FRAME_EPSILON:
-        raise ValueError(f'Check sourceDuration and playbackRate against the end of Fish clip {line_id!r}')
 
 
 def fish_intervals(track, timing):
@@ -82,7 +90,9 @@ def fish_intervals(track, timing):
     for key in ('overrunIds', 'overlapIds', 'missingTimingIds'):
         if summary.get(key) != []:
             raise ValueError(f'Check Fish timeline {key}: {summary.get(key)}. Resolve before import.')
-    if project_rate(dict(fps=track.get('fpsInput', track.get('fps')), frames=frames)) != fps:
+    rates = [track[k] for k in ('fpsInput', 'fps') if k in track]
+    if not rates or any(
+            not math.isclose(project_rate(dict(fps=rate, frames=frames)), fps, rel_tol=1e-12) for rate in rates):
         raise ValueError('Fish and project fps differ. Rebuild the voice timeline at the project rate.')
     if track.get('projectFrames', frames) != frames:
         raise ValueError('Project length changed. Rebuild the Fish timeline.')
@@ -116,8 +126,7 @@ def fish_intervals(track, timing):
             name = line['startMarker']
             if not isinstance(name, str) or name not in markers or start * fps != markers[name] * 1000:
                 raise ValueError(f'Check startMarker for Fish clip {line_id!r}')
-        if 'onsetMarker' in line or 'sourceOnset' in line:
-            _check_onset_marker(line, markers, fps)
+        _check_clip_timing(line, markers, fps)
         segments = line.get('segments')
         if not isinstance(segments, list) or not segments:
             raise ValueError(f'No speech timings for Fish line {line_id!r}')
@@ -267,6 +276,8 @@ def protect_reveals(pages, words, timing, markers):
     fps = Fraction(str(timing['fps']))
     spoken = [word for word in words if normalized(word['text'])]
     starts = [word['start_ms'] for word in spoken]
+    # One prefix maximum handles overlapping words without rescanning the track per marker.
+    prior_ends = list(accumulate((w['end_ms'] for w in spoken), max, initial=0))
     page_starts = [page['startMs'] for page in pages]
     cuts = {}
     for name in dict.fromkeys(markers):
@@ -278,7 +289,7 @@ def protect_reveals(pages, words, timing, markers):
         onset = starts[word_index]
         # A continuous phrase may have no gap. Put the marker on the frame
         # containing the answer onset, even when the previous word ends there.
-        if onset * fps >= (frame + 1) * 1000 and any(w['end_ms'] > at for w in spoken[:word_index]):
+        if onset * fps >= (frame + 1) * 1000 and prior_ends[word_index] > at:
             raise ValueError(f'Marker {name!r} falls inside speech. Mark the frame containing the answer onset.')
         i = bisect_right(page_starts, onset) - 1
         if i < 0 or onset >= pages[i]['endMs']:
@@ -311,13 +322,30 @@ def protect_reveals(pages, words, timing, markers):
         for a, b in zip(boundaries, boundaries[1:]):
             start = tokens[a]['startMs'] if a in cuts[i] else page['startMs']
             end = tokens[b]['startMs'] if b < len(tokens) else page['endMs']
-            if math.ceil(start * fps / 1000) >= math.ceil(end * fps / 1000):
-                raise ValueError(f'Splitting cue {i + 1} leaves no visible frame. Adjust the caption breaks.')
             part = tokens[a:b]
             if a:
                 part[0] = {**part[0], 'text': part[0]['text'].lstrip()}
             result.append({**caption(''.join(token['text'] for token in part), start, end), 'tokens': part})
     return result
+
+
+def check_visible_pages(pages, timing, require_highlights=False):
+    """Check the final splits. Rounding the last millisecond can add a phantom frame."""
+    fps, frames = project_rate(timing), timing['frames']
+
+    def visible(item):
+        first = math.ceil(item['startMs'] * fps / 1000)
+        stop = min(frames, math.ceil(item['endMs'] * fps / 1000))
+        return first < stop
+
+    for index, page in enumerate(pages, 1):
+        if not visible(page):
+            raise ValueError(f'Cue {index} at {page["startMs"]} ms has no visible frame. Check the caption breaks.')
+        if require_highlights:
+            for number, token in enumerate(page['tokens'], 1):
+                if not visible(token):
+                    raise ValueError(f'Cue {index}, word {number} at {token["startMs"]} ms has no visible '
+                                     'highlight frame. Check the word boundaries against the recording.')
 
 
 def read(path):
@@ -373,16 +401,11 @@ def main():
     if args.captions:
         duration = result['frames'] / result['fps'] if args.timing else None
         pages = caption_pages(words, args.captions, duration, require_highlights=args.require_highlights)
-        if args.timing:
-            fps = project_rate(timing)
-            for index, page in enumerate(pages, 1):
-                first = math.ceil(page['startMs'] * fps / 1000)
-                stop = min(result['frames'], math.ceil(page['endMs'] * fps / 1000))
-                if first >= stop:
-                    raise ValueError(f'Cue {index} has no visible frame. Check the caption breaks.')
         used = set(args.protect or ()).union(result.get('speechMarkers', {}))
         if args.protect:
             pages = protect_reveals(pages, words, timing, args.protect)
+        if args.timing:
+            check_visible_pages(pages, timing, args.require_highlights)
         if args.regions:
             from caption_layout import position_pages
             regions = read(args.regions)

@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
+from html.parser import HTMLParser
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -23,26 +24,54 @@ TARGETS = ("ozon", "ozon-select", "ozon-fresh", "wb", "yandex", "all")
 SLOTS = ("main", "cover", "extra")
 
 
+class SourceStyles(HTMLParser):
+    """Read starter tokens from style elements, never commented markup or script examples."""
+
+    def __init__(self):
+        super().__init__()
+        self.tokens = {}
+        self.in_style = False
+        self.template_depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "template":
+            self.template_depth += 1
+        if tag == "style" and not self.template_depth:
+            self.in_style = True
+
+    def handle_endtag(self, tag):
+        if tag == "template" and self.template_depth:
+            self.template_depth -= 1
+        elif tag == "style":
+            self.in_style = False
+
+    def handle_data(self, data):
+        if self.in_style:
+            clean = re.sub(r"/\*.*?\*/", "", data, flags=re.S)
+            for block in re.findall(r":root\s*\{([^{}]*)\}", clean):
+                for name, value in re.findall(r"(--[\w-]+)\s*:\s*([^;{}]+)", block):
+                    self.tokens[name] = value.strip()
+
+
 def tokens(source: Path) -> dict[str, str]:
-    """Read literal :root declarations from a starter-style HTML source, without running it."""
     if not source.is_file():
         raise Fail(f"missing source: {source}")
-    text = source.read_text(encoding="utf-8-sig")
-    result = {}
-    for css in re.findall(r"<style\b[^>]*>(.*?)</style\s*>", text, re.S | re.I):
-        clean = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-        for block in re.findall(r":root\s*\{([^{}]*)\}", clean):
-            for name, value in re.findall(r"(--[\w-]+)\s*:\s*([^;{}]+)", block):
-                result[name] = value.strip()
-    return result
+    reader = SourceStyles()
+    reader.feed(source.read_text(encoding="utf-8-sig"))
+    reader.close()
+    return reader.tokens
 
 
-def source_size(source: Path) -> str:
-    css = tokens(source)
+def declared_size(css: dict[str, str]) -> tuple[int, int] | None:
     values = [css.get(prop, "") for prop in ("--w", "--h")]
     if all(re.fullmatch(r"[1-9]\d*px", x) for x in values):
-        return "x".join(x[:-2] for x in values)
-    return "1200x1600"
+        return int(values[0][:-2]), int(values[1][:-2])
+    return None
+
+
+def source_size(source: Path, *, css: dict[str, str] | None = None) -> str:
+    size = declared_size(tokens(source) if css is None else css)
+    return f"{size[0]}x{size[1]}" if size else "1200x1600"
 
 
 @dataclass(frozen=True)
@@ -61,11 +90,14 @@ class Render:
     def cover(self):
         return self.slot == "cover" or (self.slot == "main" and self.target != "ozon")
 
-    def validate(self):
+    def validate_source(self):
         if self.target not in TARGETS or self.slot not in SLOTS:
             raise Fail(f"unknown target or slot: {self.target} / {self.slot}")
         if not self.source.is_file() or self.source.suffix.lower() not in (".html", ".htm"):
             raise Fail(f"expected a local HTML source: {self.source}")
+
+    def validate(self):
+        self.validate_source()
         w, h = parse_size(self.size)
         ow, oh = parse_size(self.out_size or self.size)
         validate_ratio((w, h), (ow, oh))

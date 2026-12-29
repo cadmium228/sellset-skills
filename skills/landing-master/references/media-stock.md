@@ -4,13 +4,13 @@ Photos and video make or break a local-service landing. Source them legally, kee
 
 ## 1. Sources and licences
 
-| Source | What it is good for | Licence in short (verify on the site before shipping) |
+| Source | Typical use | Starting points only. Verify the actual file, tier, use and attribution terms before shipping. |
 |---|---|---|
 | **Pexels** — pexels.com | Large free photo and video library; strong on people-at-work, clinics, cafes, interiors | Pexels License: free for commercial and personal use, modification allowed, attribution not required, no selling unmodified copies, no implying endorsement by people/brands shown |
 | **Unsplash** — unsplash.com | Editorial-quality photos, strong interiors/portraits | Unsplash License: free to use, attribution appreciated; no compiling to a similar service, no selling unmodified |
 | **Pixabay** — pixabay.com | Photos, video, vectors | Pixabay Content License: free commercial use, some restrictions on redistribution |
-| **Mixkit** — mixkit.co | Curated free stock video clips | Mixkit License: free for commercial projects, no redistribution as stock |
-| **Coverr** — coverr.co | Free stock video loops | Coverr License: free commercial use, attribution appreciated |
+| **Mixkit** — mixkit.co | Stock video loops | Check whether the particular clip permits commercial use and modification. Retain any restrictions on redistribution. |
+| **Coverr** — coverr.co | Short video loops | Confirm the applicable terms and attribution for this download. |
 
 Rules:
 
@@ -22,9 +22,9 @@ Rules:
 
 ## 2. Finding a consistent set
 
-1. Write the shot list first: hero (atmosphere/people-at-work), 1–2 about photos (team/place), 5 service photos (one per service), 6 gallery photos (results/patients/objects). 12–14 images total.
+1. List the buyer questions that actually need images. Plan views for the opening, service, detail or result only where they support a decision. Reuse a good image or crop when it carries the next point.
 2. Search in English: `veterinarian`, `veterinary clinic`, `vet examining dog`, `cat at vet`, `dog dental vet`, `barista espresso`, `coffee roastery`, `dentist patient`, `repair workshop`. Search video separately: `veterinarian`, `cafe`, `workshop`.
-3. **Prefer one shoot.** On Pexels, photos from one photographer/session share people, light and setting. Open a promising photo, note the author and series (IDs often cluster, e.g. 6235011…6235650), and pull 6–10 from that series. A consistent cast makes a small budget look like a real brand shoot.
+3. **Prefer a consistent shoot.** Compare light, setting, people and action in the available series. Keep illustrative stock clearly distinct from actual team and client work.
 4. Collect candidates, make a contact sheet, and choose by: does the subject survive a 16:10 and 4:5 crop? Is there quiet space for text (hero)? Does it show a specific action rather than a posed handshake?
 5. Note the author name while you are on the page — you will need it for credits.
 
@@ -36,7 +36,7 @@ Keep the original separate from processed variants. Verify the file format, dime
 
 ## 3. Processing with `<skill-dir>/scripts/prepare_media.py`
 
-The script crops, resizes to WebP variants and transcodes video + poster. It prints the exact `width`/`height` to put into the HTML. Run these examples from the project root. Replace `<skill-dir>` with the directory containing `SKILL.md` and adapt the input and output paths to the project.
+Run `prepare_media.py` from the project root with the installed skill path. Supply the output directory separately from the base name. Keep originals and approved versions separate. New variants use `<name>-<width>.webp`. A successful run may replace earlier derivatives with the same names.
 
 ```bash
 # Card photo: 16:10, two widths, focus point moves the crop toward the face (0..1)
@@ -48,7 +48,7 @@ python "<skill-dir>/scripts/prepare_media.py" image src/6235017.jpg assets/img s
 python "<skill-dir>/scripts/prepare_media.py" image src/6235112.jpg assets/img gal-1 \
   --widths 800 --ratio 4:5 --focus 0.5,0.4
 
-# Hero video: cut 3–9 s, play forward+reverse for a seamless loop, 720p, no audio
+# Hero video from a 16:9 source. Cut 3–9 s, play forward and reverse, 1280×720, silent.
 python "<skill-dir>/scripts/prepare_media.py" video src/hero-src.mp4 assets/video hero \
   --width 1280 --crf 29 --trim 3:9 --pingpong --poster-at 2.5 --poster-quality 72
 # → hero.mp4 + hero-poster.webp
@@ -56,11 +56,12 @@ python "<skill-dir>/scripts/prepare_media.py" video src/hero-src.mp4 assets/vide
 
 What to know:
 
-- **Ratios:** cards 16:10 (1200×750), gallery 4:5 (800×1000), about main 4:3 (1400×1050), about small 4:5 (720×900), hero poster 16:9 (1280×720 from the clip). Service photos at 1200, gallery at 800 is enough for a 1440 page with `sizes`.
+- **Responsive images.** Choose `--ratio` by placement. A 16:10 card and a 4:5 portrait require different crops. By default both output dimensions must fit the crop after orientation. If a width is skipped, omit that URL from `srcset`. The reported HTML dimensions use the largest file produced. `--allow-upscale` is explicit and adds no source detail.
 - **Focus:** `--focus X,Y` picks the crop window (0 = left/top, 1 = right/bottom). For a portrait source cropped to 16:10 you only keep ~35 % of the height — check the result visually; the script cannot see faces.
-- **Ping-pong loop:** `--trim 3:9 --pingpong` gives a 12 s clip that plays forward then backward, so the loop never jumps. Pick a trim where the motion is calm; avoid trims where someone walks out of frame.
+- **Video.** Use a positive even `--width`. The encoder keeps the source display ratio to even-pixel precision and outputs square pixels. With ffprobe, read the actual size from the result. `--trim 3:9 --pingpong` plays the selected interval forward and backward. Keep the clip short because the reverse filter buffers frames.
+- **Poster.** The default frame is at 1 s, falling back to the first frame for a short clip. An explicit `--poster-at` refers to the output timeline. A missing requested frame fails the run before publishing the new clip. Use `--no-poster` for MP4 only. An older poster with that name stays untouched.
 - **Budgets:** card photo 15–60 KB, gallery 20–70 KB, about photo ≤ 80 KB, hero poster ≤ 60 KB, hero video ≤ 1.5 MB (10–15 s). If over, lower `--width` or raise CRF 2–3 points.
-- Always open the generated contact sheet / files and look at the crops before wiring them in.
+- Inspect the crops when permitted. A contact sheet, if useful, is a separate step. The utility reports derivatives, dimensions and sizes.
 
 ## 4. Embedding images
 
@@ -79,7 +80,7 @@ What to know:
 
 ## 5. Video hero
 
-A hero video is decoration that carries atmosphere; the page must be complete without it.
+This example uses a silent, decorative 16:9 source at 1280×720. Set the dimensions to match the measured output. Keep the offer and action available without the video.
 
 ```html
 <div class="hero__media">
@@ -109,7 +110,7 @@ Rules and wiring:
 
 The Vitrine hero needs the product as a **transparent PNG/WebP** standing in front of the wordmark. Three ways to get one, best first:
 
-1. **Render it yourself (Blender or any 3D tool).** Build the product from primitives, set `scene.render.film_transparent = True`, `image_settings.color_mode = 'RGBA'`, render with EEVEE/Cycles, convert to WebP with `python "<skill-dir>/scripts/prepare_media.py" image render.png out/ name --widths 1100,700 --ratio 13:14 --alpha`. Render one image per colourway with the same camera/light for consistency; vary only material colours. A dark product needs strong rim/key highlights so it separates from black letters; if it still merges, add `filter: drop-shadow(0 22px 30px rgb(0 0 0 / .18))` in CSS.
+1. **Authorized product render.** When the brief includes modeling and verified geometry is available, render the product on transparency. In Blender use `scene.render.film_transparent = True` and `image_settings.color_mode = 'RGBA'`. Convert via `python "<skill-dir>/scripts/prepare_media.py" image render.png out/ name --widths 1100,700 --ratio 13:14 --alpha`. Keep camera and light fixed across approved colorways. Use a rim or key light to separate a dark object from dark lettering.
    - Blender headless one-liner: `blender --background --factory-startup --python-exit-code 1 --python render_product.py -- <outdir>` (EEVEE renders two 1300×1400 frames in a few seconds; `--alpha` WebP at 1100 px lands around 40–60 KB).
    - Keep a copy of the render script in the project (`scripts/` or next to the assets) — the product colours are then a one-line change.
 2. **Licensed cutout PNG** from a stock/PNG source with a clear commercial licence — check the licence per file and record it in `credits.md`.

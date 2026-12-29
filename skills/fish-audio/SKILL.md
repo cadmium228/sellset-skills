@@ -1,6 +1,6 @@
 ---
 name: fish-audio
-description: "Озвучка текста и диалогов, подбор голосов, режиссура речи и замена реплик в Fish Audio. Подходит для просьб «озвучь сценарий», «прочитай по ролям», «переозвучь фразу» без названия сервиса. Произношение, хронометраж, локальная сборка дублей, синхронизация с видео, SRT, WebVTT и JSON по готовым таймкодам. Исключи распознавание речи без разметки и синтез в другом движке."
+description: "Озвучка текста и диалогов в Fish Audio, включая «озвучь сценарий» и «прочитай по ролям» без указания сервиса. Выбор голосов, произношение, замена реплик, локальная сборка и синхронизация с видео. SRT, WebVTT и JSON по готовым таймкодам. Исключи распознавание речи без разметки и синтез в другом движке."
 ---
 
 # Fish Audio
@@ -36,7 +36,7 @@ if (!(Test-Path -LiteralPath $cli -PathType Leaf)) {
 $modelId = & "$scripts/select-model.ps1" -Cli $cli
 ~~~
 
-- **One recording.** Use one of UTF-8 `--input`, `--input -` or `--text`. Give `--instructions` without brackets. Prefer WAV and speed 1 (range 0.5–2). Keep the matching JSON. For a continuous conversation verify model support and use 2–6 distinct voices with the [speaker tags](references/dialogue.md).
+- **One recording.** Use UTF-8 `--input` or `--input -` for private copy to keep it out of command history. Use `--text` only for non-sensitive text. Give `--instructions` without brackets. Prefer WAV and speed 1 (range 0.5–2). Keep the matching JSON. For a continuous conversation verify model support and use 2–6 distinct voices with the [speaker tags](references/dialogue.md).
 - **Independent lines.** Prepare offline with `validate-batch.ps1`. For a [targeted revision](references/dialogue.md#change-only-affected-lines), keep the full cut and use `-OnlyIds` to limit new requests. Preview with `invoke-batch.ps1`. Check the line order and omissions separately from pending speech. Review pending text locally and summarize counts, reasons by ID, character count, model, cost status and cast. Stop on unexpected changes. Execute the reviewed plan once. Collect zero-request plans locally. The planner accepts free models. For an approved paid ID use the native CLI with that ID and a separate offline dry run.
 - **Failure.** Preserve files and inspect stderr, `partial`, `failedId`, `incomplete` and the manifest. Recover batches locally with `collect-batch.ps1`. Separate `audioOnly` and `uncertainIds` from completed lines. Never automatically retry paid or uncertain requests.
 
@@ -52,4 +52,4 @@ $review = & "$scripts/check-audio.ps1" -Audio $take.audio -Timings $take.timings
 
 Check status, errors, warnings and usable paths. Distinguish measurements from listening for omissions, pronunciation, intent and role consistency. Compare changed lines in context. Correct placement and level locally when in scope. For a performance defect, identify the line and the specific change needed before any authorized retake. Report model, cast evidence, new and reused counts, missing lines and remaining issues when relevant.
 
-Clip timings are in seconds and may cover whole phrases. Timeline segments already include placement and local speed. Use `check-subtitles.ps1` for readability and `review-project.ps1` for a combined review. Keep audio-only work scoped to the requested files.
+Clip timings are in seconds and may cover whole phrases. Timeline segments already include placement and local speed. Use `check-subtitles.ps1` for readability. For a [combined review](references/post-production.md#combined-delivery-review), pass the timeline and available reports to `review-project.ps1`, including `-MixReport` for the assembled WAV. A file of the same length can still be a different take. Keep audio-only work scoped to the requested files.

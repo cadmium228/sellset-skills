@@ -49,6 +49,20 @@ function Assert-CachedAudio($Clip) {
     }
 }
 
+# A truncated manifest may have lost the final line(s) without a failedId.
+# Project revisions count all collected lines. A CLI manifest counts its requests.
+function Get-ManifestCountIssue($Manifest) {
+    $count = $Manifest.lines.Count
+    if ($null -ne $Manifest.completed -and $Manifest.completed -ne $count) {
+        return "Manifest declares $($Manifest.completed) completed lines but contains $count."
+    }
+    if ($Manifest.schema -cne 'fish-project-v1' -and $null -ne $Manifest.requests -and
+        !$Manifest.failedId -and !$Manifest.partial -and !$Manifest.incomplete -and !$Manifest.dryRun -and
+        $Manifest.requests -ne $count) {
+        return "Manifest declares $($Manifest.requests) requests but contains $count completed lines."
+    }
+}
+
 function Compare-ProjectLineIds($Previous, $Rows) {
     # Partial projects store missing IDs separately, without their original positions.
     # Compare the relative order of retained takes only. Insertions are not moves.

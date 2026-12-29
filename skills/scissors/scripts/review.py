@@ -164,15 +164,32 @@ def measure_audio(source, audio, video, duration, tolerance, warnings, track=0):
         warnings.append('Integrated loudness unavailable: audio too short or below the gate')
     if peak > -1:
         warnings.append(f'True peak {peak:.2f} dBTP exceeds -1 dBTP')
-    delay = float(audio.get('start_time', 0)) - float(video.get('start_time', 0))
-    if delay > tolerance:
-        warnings.append(f'Audio starts {delay:.3f}s after video')
-    if 'duration' in audio:
-        gap = duration - delay - float(audio['duration'])
-        if gap > tolerance:
-            warnings.append(f'Audio ends {gap:.3f}s before video')
+
+    def seconds(stream, key):
+        value = stream.get(key)
+        if value in (None, 'N/A'):
+            return None
+        value = float(value)
+        return value if math.isfinite(value) else None
+
+    def report_offset(edge, offset):
+        if abs(offset) > tolerance:
+            direction = 'after' if offset > 0 else 'before'
+            warnings.append(f'Audio {edge} {abs(offset):.3f}s {direction} video')
+
+    # Compare both absolute ends. An early start can cancel a longer stream duration.
+    audio_start, video_start = seconds(audio, 'start_time'), seconds(video, 'start_time')
+    delay = tail = None
+    if audio_start is not None and video_start is not None:
+        delay = audio_start - video_start
+        report_offset('starts', delay)
+        length = seconds(audio, 'duration')
+        if length is not None:
+            tail = delay + length - duration
+            report_offset('ends', tail)
     return dict(track=track, stream_index=audio['index'], codec=audio['codec_name'], sample_rate=int(audio['sample_rate']),
-                channels=audio['channels'], integrated_lufs=loudness, true_peak_dbtp=peak)
+                channels=audio['channels'], integrated_lufs=loudness, true_peak_dbtp=peak,
+                start_offset_s=delay, end_offset_s=tail)
 
 
 def sample_times(log, sample, fps, origin):

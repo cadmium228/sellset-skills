@@ -10,7 +10,7 @@ findings=0
 style_notes=0
 errors=0
 scanned=0
-globs=(-g '*.{css,scss,html,htm,tsx,jsx,ts,js,vue,svelte,astro,mdx}'
+globs=(-g '*.{css,scss,html,htm,tsx,jsx,ts,js,mjs,cjs,mts,cts,vue,svelte,astro,mdx}'
   -g '!**/node_modules/**' -g '!**/vendor/**' -g '!**/dist/**'
   -g '!**/build/**' -g '!**/.next/**' -g '!**/coverage/**'
   -g '!**/*.min.*' -g '!**/*.test.*' -g '!**/*.spec.*')
@@ -27,7 +27,8 @@ fi
 check() {
   local level="$1" name="$2" pattern="$3" out status
   shift 3
-  out=$(rg --no-config --color never --no-heading -n "${globs[@]}" "$@" -- "$pattern" "$DIR")
+  out=$(rg --no-config --color never --no-heading -n --column --max-columns 300 \
+    "${globs[@]}" "$@" -- "$pattern" "$DIR")
   status=$?
   scanned=$((scanned + 1))
   if [ "$status" -gt 1 ]; then
@@ -46,7 +47,7 @@ check() {
 }
 
 check REVIEW 'Check focus replacement, clipped content and zoom restrictions' \
-  'outline\s*:\s*(none|0)\b|overflow-x\s*:\s*hidden|user-scalable\s*=\s*no|maximum-scale\s*=\s*1(?:\.0+)?(?:\s|,|"|$)' -i
+  "outline\\s*:\\s*(none|0)\\b|overflow-x\\s*:\\s*hidden|user-scalable\\s*=\\s*(?:no|0)\\b|maximum-scale\\s*=\\s*(?:[01](?:\\.[0-9]+)?|\\.[0-9]+)(?:[\\s,;\"']|$)" -i
 check STYLE 'Color literals in CSS/JS outside common token/theme modules (review project conventions)' \
   '#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b' \
   -g '!**/*token*.*' -g '!**/*theme*.*' -g '!**/*.html' -g '!**/*.htm' -g '!**/*.mdx'
@@ -57,7 +58,7 @@ check STYLE 'Vague promotional copy (review context and quoted text)' \
 check STYLE 'Broad or layout transitions (review scope and measured cost)' \
   'transition\s*:[^;]*\b(all|width|height|top|left|margin|padding)\b'
 check REVIEW 'Placeholder navigation' \
-  "\\bhref\\s*=\\s*['\"]\\s*#?\\s*['\"]" -i
+  "(?:^|[[:space:]<])href\\s*=\\s*(?:\\{\\s*)?['\"]\\s*#?\\s*['\"]" -i
 check STYLE 'Full-viewport height on mobile (use svh/dvh)' \
   '(?:min-|max-)?height\s*:\s*100vh'
 

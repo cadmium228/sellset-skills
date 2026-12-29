@@ -44,8 +44,13 @@ def describe(path: str) -> None:
     print("   palette : " + ", ".join(f"{c} {s:.0%}" for c, s in colors))
     if accent:
         print(f"   accent  : {accent} (the most common saturated colour)")
-    if max(im.size) < 900:
-        print(f"   low-res : only {im.width}×{im.height}; a hero shot above ~800px will look soft")
+    w, h = im.size
+    if a["bbox"]:
+        x0, y0, x1, y1 = a["bbox"]
+        w, h = x1 - x0, y1 - y0
+    if max(w, h) < 900:
+        scope = "visible content" if (w, h) != im.size else "frame"
+        print(f"   low-res : {scope} is only {w}×{h}; check native pixels against the planned placement")
     print()
 
 
@@ -53,13 +58,22 @@ def main() -> None:
     reconfigure_stdio()
     ap = argparse.ArgumentParser(description="Inspect product and background images.")
     ap.add_argument("images", nargs="+")
-    try:
-        for path in ap.parse_args().images:
+    failed = False
+    for path in ap.parse_args().images:
+        try:
             describe(path)
-    except ImportError as e:
-        die(f"missing dependency: {e.name}", hint="pip install pillow numpy")
-    except Fail as e:
-        die(str(e), hint=e.hint)
+        except ImportError as e:
+            die(f"missing dependency: {e.name}", hint="pip install pillow numpy")
+        except Fail as e:
+            failed = True
+            message = str(e)
+            if not message.startswith(path + ":"):
+                message = f"{path}: {message}"
+            print(f"ERROR: {message}", file=sys.stderr)
+            if e.hint:
+                print(f"fix:   {e.hint}", file=sys.stderr)
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

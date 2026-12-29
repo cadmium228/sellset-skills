@@ -52,7 +52,7 @@ site/
     </div>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <h1>Page title</h1>
     <!-- Place the actual content or working view here. -->
   </main>
@@ -188,6 +188,8 @@ if (sheet && menuButton && headerNav && typeof sheet.showModal === "function" &&
   function syncNavigation() {
     const focused = document.activeElement;
     const closing = !narrow.matches && sheet.open;
+    const moveToMenu = narrow.matches && headerNav.contains(focused);
+    const moveToNav = closing || (!narrow.matches && focused === menuButton);
     const href = closing ? focused?.closest("a[href]")?.href : null;
     headerNav.hidden = narrow.matches;
     menuButton.hidden = !narrow.matches;
@@ -195,6 +197,9 @@ if (sheet && menuButton && headerNav && typeof sheet.showModal === "function" &&
     if (closing) {
       sheet.close();
       syncScrollLock();
+    }
+    if (moveToMenu) menuButton.focus();
+    if (moveToNav) {
       const links = Array.from(headerNav.querySelectorAll("a[href]"))
         .filter(link => link.getClientRects().length);
       (links.find(link => link.href === href) || links[0])?.focus();
@@ -227,14 +232,14 @@ html.menu-open { overflow: hidden; }
 .sheet::backdrop { background: rgb(0 0 0 / .4); }
 ```
 
-- Native `<dialog>` + `showModal()` provides an inert background, focus containment and Escape. Native focus return works with a focused opener that remains visible. When widening closes an open sheet, focus the corresponding visible header link or the first link if no destination was focused. Keep ordinary resizes free of focus changes.
+- Native `<dialog>` with `showModal()` provides an inert background, focus containment and Escape. Keep a visible close control. On breakpoint changes, transfer focus only if the active navigation element is disappearing. Preserve a matching destination when possible.
 - The sheet header keeps a close button; Esc must not be the only exit (see Dialogs and sheets in `components.md`).
 - Do not animate the sheet with `transition: all`; use transform/opacity under `prefers-reduced-motion: no-preference` (see `motion.md`).
 
 ### 22.5 Reveal without a library
 
 ```html
-<p data-reveal style="--i: 0">…</p>
+<figure data-reveal style="--i: 0">…</figure>
 ```
 
 ```css
@@ -248,7 +253,7 @@ html.menu-open { overflow: hidden; }
   }
   .js [data-reveal][data-inview] { opacity: 1; transform: none; }
 }
-.motion-failsafe [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+.motion-failsafe [data-reveal], .js [data-reveal]:focus-within { opacity: 1 !important; transform: none !important; transition: none !important; }
 ```
 
 ```js

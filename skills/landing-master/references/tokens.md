@@ -324,7 +324,12 @@ Grid: `grid-template-columns: repeat(6, minmax(0,1fr))`; cards span 2; cards 4â€
   color: #fff; font: inherit; font-size: 1rem;
 }
 .field__input::placeholder { color: rgb(255 255 255 / .68); opacity: 1; }
-.field__input:focus { border-color: #fff; background: rgb(255 255 255 / .11); }
+.field__input:focus {
+  border-color: #fff; background: rgb(255 255 255 / .11);
+  outline: 2px solid var(--focus); outline-offset: -4px;
+  box-shadow: none;
+}
+@media (forced-colors: active) { .field__input:focus { outline-color: Highlight; } }
 .field__input:disabled { cursor: not-allowed; opacity: 1; color: var(--disabled-ink); border-style: dashed; }
 .field__input[aria-invalid="true"] { border-color: var(--danger-on-dark); }
 .field__error { margin-block-start: .35rem; font-size: .8125rem; line-height: 1.35; color: var(--danger-on-dark); }
@@ -334,7 +339,7 @@ Grid: `grid-template-columns: repeat(6, minmax(0,1fr))`; cards span 2; cards 4â€
 .select__chevron { position: absolute; inset-block-start: 50%; inset-inline-end: 1rem; inline-size: 1rem; block-size: 1rem; translate: 0 -50%; pointer-events: none; }
 ```
 
-Blended boundaries measured on `#0c2b2c`: 42 % white â‰ˆ 3.4:1; 68 % white placeholder â‰ˆ 6:1+; light danger `#ffb4ab` 8.85:1; `--focus-on-dark` 10.31:1.
+Measure against the actual panel and field fill, including on focus and error. For example, check the placeholder with `contrast.py "rgb(255 255 255 / .68)" "rgb(255 255 255 / .07)" --backdrop "#0c2b2c"`. Verify the border and focus ring separately at 3:1.
 
 ### Section head and accent phrase
 

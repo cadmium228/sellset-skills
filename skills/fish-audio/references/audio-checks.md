@@ -18,6 +18,8 @@ For a single clip, omitting `-Timings` looks for a matching JSON beside the audi
 - **incomplete** means measurements could not run, for example because tools are missing or the recording is raw PCM. With known sample format, channels and rate, wrap raw samples in a separate WAV first.
 - **review** flags a warning, including missing timings. **pass** means the automated checks found no issues. Check both the summary and the line-level details.
 
+When a manifest includes saved file hashes, the checker verifies the audio and timing JSON separately. A missing saved sidecar or a changed file fails that line. Review intentional replacements in a separate edit manifest. For an ordinary standalone WAV without saved timings, a missing sidecar still produces only a warning.
+
 For recovery, use the assembled project or the original partial CLI manifest. The report includes available audio from `incomplete` and `audioOnly`, with the recovery reason when supplied. A dry run, partial result, failed line, `missingIds` or `audioOnly` prevents a passing status. A dry run does not measure planned paths. Past `uncertainIds` alone do not fail the current selection. Resolve gaps before [timeline and subtitle export](video-sync.md). For a rendered track see [post-production](post-production.md).
 
 ## Interpreting measurements

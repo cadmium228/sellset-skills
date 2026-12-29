@@ -43,11 +43,12 @@ export function isValidPhone(value: string) {
 - Error presentation: field border turns `--danger`, message under the field in 13 px with a small alert icon, `aria-invalid="true"` and `aria-describedby` pointing at the message id. Reserve `min-height: 1lh` for the message line so the layout does not jump.
 - On submit: validate all; if invalid, focus the first invalid field (or an error summary at the top of the form for 3+ errors), announce the count in a polite live region (`role="status"`), and keep every entered value.
 - Give a correction that fits the field, e.g. "Include the country code" when the service needs one. Clear the message when corrected.
-- Disable double-submit only while pending; the button label stays, a spinner appears next to it, `aria-busy="true"`.
+- Block duplicate submissions while pending, retain the button label and show progress. If the form uses `aria-busy`, keep the live status outside that busy region. On timeout use the uncertain-outcome path below.
 
-## 4. Success states — honest
+## 4. Confirmed outcomes and demos
 
-- **Real integration.** Use the existing endpoint or server action. Submit personal data via POST. Validate again on the server. Block duplicate submits while pending, announce progress and keep entered values on failure. Confirm only the outcome acknowledged by the endpoint. If confirmation is uncertain, explain how to verify it before retrying an operation that could create a duplicate. Use the service's existing deduplication mechanism where available.
+- **Real integration.** POST to the existing server action or endpoint and validate there. Match confirmations and errors to the submitted values. Preserve later edits if the fields stay editable. Never clear the form or announce a booking based on a generic HTTP success alone.
+- **Unconfirmed outcome.** A timeout or disconnect can happen after acceptance. Offer a real status check or support channel. Retry an uncertain write only when the service documents safe replay. Reuse the same operation key and payload when required. Keep edited values for a separate submission after resolving the first.
 - **No handler for a real site.** Prefer a verified phone, email or calendar link. State any missing integration that prevents the requested flow. Use an actual form POST fallback when supported, otherwise show a reachable alternative before hydration and on script failure.
 - **Explicit demo.** Keep fields and submit disabled in the initial HTML. Attach the handler before enabling them. Explain the limitation in visible text, including when JS fails. Use no network, persistence or query strings. The sample deliberately omits field `name` attributes and uses native validation. Localize it for the page.
 
@@ -64,9 +65,11 @@ export function isValidPhone(value: string) {
 </form>
 <script>
   const demo = document.querySelector("#demo-subscribe");
+  const status = demo.querySelector('[role="status"]');
+  demo.addEventListener("input", () => { status.textContent = ""; });
   demo.addEventListener("submit", event => {
     event.preventDefault();
-    demo.querySelector('[role="status"]').textContent =
+    status.textContent =
       "Format accepted. No subscription was created.";
   });
   demo.querySelector("fieldset").disabled = false;

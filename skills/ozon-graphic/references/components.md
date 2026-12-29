@@ -26,7 +26,7 @@ The starter supplies `--pad`, `--radius`, `--accent`, `--accent-ink`, `--paper`,
 | `<i data-icon="lucide:check"></i>` | Embed a verified SVG glyph. Size with CSS and use `currentColor`. |
 | `url(bg.jpg)` inside an inline stylesheet | Embed a local background, font or mask. Relative paths start at the source directory. |
 
-Keep rebuild inputs beside the editable source. The builder can fetch assets during bundling, but the delivered HTML must work offline. Remove unused dependencies, especially from a dedicated photo-only source. Check licensing for every distributed asset.
+Keep rebuild inputs with the editable source. A linked `<link data-embed href="styles/card.css">` resolves `url(...)` relative to `styles/card.css`. Inline styles resolve paths relative to the HTML. Keep SVG fragment IDs on sprite and filter references. For offline work use licensed local dependencies throughout, including fonts and icons. Remove unused dependencies and check licensing for every distributed asset.
 
 Markup gives the audit real geometry. Borders and padding are included in marked boxes. Pseudo-elements, masks, long leader tips, shadows and painted pixels can extend beyond those boxes. Judge these on the exported image. Never silence a fact collision with `overlay-ok` or hide essential copy from the audit. Special cases for actual quotations are in [copy.md](copy.md).
 
@@ -74,7 +74,7 @@ python "<skill-dir>/scripts/imginfo.py" photo.jpg
 python "<skill-dir>/scripts/cutout.py" photo.jpg -o cards/<slug>/product.png --check
 ```
 
-Use the actual workspace location and slug. Open `product.check.jpg` on dark, magenta and white. Compare with the original for count, holes, fine edges and colour. Choose a targeted correction based on the defect.
+Use the actual workspace location and slug. With `--check`, the cutout and review sheet are prepared together. If the command fails, a previous pair may still exist. Check the exit status before reviewing `product.check.jpg` on dark, magenta and white. Compare with the original for count, holes, fine edges and colour. Choose a targeted correction based on the defect.
 
 | Observation | Action |
 |---|---|

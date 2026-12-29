@@ -104,25 +104,16 @@ foreach ($line in $scriptData.lines) {
     $voice = $cast[$line.role]
     $request = [ordered]@{}
     $row = [ordered]@{ id = $id; role = $line.role; voiceId = $voice }
+    Assert-SpeechSettings $line
     foreach ($field in $line.psbase.Keys) {
-        if ($field -cin 'start','end','playbackRate','speed') {
-            $value = $line[$field]
-            if ($value -isnot [ValueType] -or $value -is [bool] -or ![double]::IsFinite($value)) {
-                throw "$id needs a finite number for $field."
-            }
-        }
         if ($field -cin 'id','role','text','speed','instructions','start') { $request[$field] = $line[$field] }
         elseif ($field -cnotin 'end','playbackRate','displayText','allowOverlap') { throw "$id has unknown field '$field'." }
         if ($field -cin 'start','end','playbackRate','displayText','allowOverlap') { $row[$field] = $line[$field] }
     }
-    if (($line.Contains('instructions') -and $line.instructions -isnot [string]) -or
-        ($line.Contains('displayText') -and ($line.displayText -isnot [string] -or !$line.displayText.Trim())) -or
-        ($line.Contains('allowOverlap') -and $line.allowOverlap -isnot [bool]) -or
-        ($line.Contains('speed') -and ($line.speed -lt 0.5 -or $line.speed -gt 2)) -or
-        ($line.Contains('start') -and $line.start -lt 0) -or
-        ($line.Contains('end') -and $line.end -le ($line.start ?? 0)) -or
-        ($line.Contains('playbackRate') -and $line.playbackRate -le 0)) { throw "Invalid delivery or edit settings for '$id'." }
     $prior = $old[$id]
+    if ($prior -and $prior.id -cne $id) {
+        throw "Line '$id' differs only in case from '$($prior.id)' in -Previous. Keep the original ID or choose a distinct new one."
+    }
     if ($uncertain.Contains($id) -and $id -cnotin $RefreshId) {
         throw "Inspect the incomplete or uncertain request '$id'. A deliberate retry requires -RefreshId."
     }
@@ -130,6 +121,7 @@ foreach ($line in $scriptData.lines) {
     $row.fingerprint = Get-RequestFingerprint $ModelId $format $voice $line
     $row.speed = [double]($line.speed ?? 1)
     $row.wordCount = Get-SpeechWordCount $line.text
+    $row.wordCountVersion = $speechWordCountVersion
     $row.textHash = Get-StringHash $line.text
     $row.instructionsHash = Get-StringHash ([string]$line.instructions).Trim()
     $candidate = $row.fingerprint

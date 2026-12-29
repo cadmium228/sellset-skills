@@ -8,9 +8,10 @@ For each interactive component, identify trigger → pending → result → reco
 
 - Buttons inside forms declare `type`. A toggle communicates its state; a disclosure uses `aria-expanded` and points to its controlled region. Avoid redundant or conflicting ARIA on native elements.
 - Give timely progress and a safe recovery path. Block duplicate submits while pending. Use optimistic updates only for reversible changes and roll them back on confirmed failure. Wait for durable acceptance before announcing saved, paid or submitted.
-- **Unknown outcome.** A timed-out order may already exist. Replace the spinner with a message such as “We couldn't confirm your order.” Check the existing status endpoint or offer a link to order history. An empty history may reflect a delay. While the outcome remains uncertain, repeat only if the service guarantees safe replay, reusing the same operation key and payload where required. If the outcome cannot be checked or safely retried, explain this and offer an existing support route if available.
+- **Unknown outcome.** A timed-out order may already exist. Tell the user confirmation is pending. Check the status endpoint or offer order history. A missing entry may reflect a delay. Repeat only with a documented safe replay mechanism, preserving the original operation key and payload where required. Otherwise offer an existing support route if available.
+- **Overlapping reads.** Give each request its own sequence number. Check it in success, failure and cleanup before updating anything. In an A → B → A search a late first A must never clear the latest spinner. Cancel obsolete reads when possible. Canceling a write cannot prove it was undone.
 - Clipboard actions can fail due to permissions/security context. Announce success only after success; offer manual selection/copy on failure.
-- Preserve a person's input after validation/network failure. Do not clear a form until acceptance. Do not retain sensitive fields in local storage merely for convenience.
+- Associate confirmation with the values actually submitted. When editing remains possible during the request, preserve later changes and make any unsaved state clear. Keep entered values on failure. Keep sensitive fields out of browser storage.
 - Loading placeholders preserve geometry and have an accessible status without an infinite chorus of live-region announcements. A loading state is not an excuse for an unbounded request.
 
 ## 21.2 Forms and accessible errors

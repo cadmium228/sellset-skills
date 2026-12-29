@@ -26,10 +26,11 @@ LCP ≤2.5 s, INP ≤200 ms and CLS ≤0.1 are good field thresholds at the 75th
 
 Use `bash "<skill-dir>/scripts/gate.sh" "<source-dir>"` for scoped pattern review (bash + ripgrep). Exit 0: no pattern matches; 1: review findings; 2: setup/search error. Regex matches may be legitimate; inspect context. A clean run does not verify rendering, semantics or all accessibility issues.
 
-For flat sRGB colors, run:
+Use hex or numeric CSS `rgb()`/`rgba()` for flat sRGB layers. Quote each color in a shell.
 
 ```bash
 python "<skill-dir>/scripts/contrast.py" '#6e6e73' '#f5f5f7' --min 4.5
+python "<skill-dir>/scripts/contrast.py" 'rgb(255 255 255 / 88%)' '#0006' --backdrop '#1d1d1f'
 ```
 
-This measures that color pair only. Transparent foreground requires an opaque background; photos, gradients, backdrop blur and overlapping surfaces need inspection of the actual composited pixels. See `scripts/contrast.test.py`, `scripts/gate.test.py` and `tests/` for helper maintenance checks; do not run maintenance tests for every UI task.
+For a translucent background provide the opaque color behind it with `--backdrop`. The helper composites both layers before comparing the unrounded ratio. Exit 0 meets the threshold, 1 falls short and 2 means invalid input. Group opacity, photos, gradients, blur and overlapping surfaces need actual pixel evidence. Run maintenance checks in `scripts/contrast.test.py`, `scripts/gate.test.py` and `tests/` only for applicable helper changes.

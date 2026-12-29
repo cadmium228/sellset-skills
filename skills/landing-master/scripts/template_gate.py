@@ -21,7 +21,7 @@ except Exception:
 
 EXTS = {
     ".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro", ".mdx",
-    ".js", ".ts", ".mjs", ".cjs",
+    ".js", ".ts", ".mjs", ".cjs", ".mts", ".cts",
 }
 SKIP_DIRS = {
     "node_modules", "dist", "build", ".next", ".astro", ".nuxt", ".svelte-kit",
@@ -39,7 +39,7 @@ def review_rules() -> list[tuple[str, re.Pattern[str]]]:
         ),
         (
             "Empty navigation target (verify the destination or use a button)",
-            re.compile(r"""\bhref\s*=\s*(?:"\s*#?\s*"|'\s*#?\s*')""", re.I),
+            re.compile(r"""(?<![\w-])href\s*=\s*(?:\{\s*)?(?:"\s*#?\s*"|'\s*#?\s*')""", re.I),
         ),
     ]
 
@@ -128,9 +128,14 @@ def style_rules() -> list[tuple[str, re.Pattern[str]]]:
     ]
 
 
+def _walk_error(error: OSError) -> None:
+    # Never report a clean result for a partially unreadable source tree.
+    raise error
+
+
 def collect(root: str) -> list[str]:
     files: list[str] = []
-    for base, dirs, names in os.walk(root):
+    for base, dirs, names in os.walk(root, onerror=_walk_error):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
         for name in sorted(names):
             if os.path.splitext(name)[1].lower() not in EXTS:
@@ -149,7 +154,11 @@ def main() -> int:
     if not os.path.isdir(root):
         print(f"Directory not found: {root}", file=sys.stderr)
         return 2
-    files = collect(root)
+    try:
+        files = collect(root)
+    except OSError as exc:
+        print(f"ERROR listing {root}: {exc}", file=sys.stderr)
+        return 2
     if not files:
         print(f"No eligible markup/component files under {root}", file=sys.stderr)
         return 2

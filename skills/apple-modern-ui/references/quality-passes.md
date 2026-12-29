@@ -20,10 +20,10 @@ Choose relevant steps within the user's verification limits. Record what was obs
 
 1. On a page with repeated navigation, focus the skip link with `Tab`. Check it is fully visible and `Enter` skips to `main`.
 2. Start again at the header. Check that tab order is logical, every item shows focus and sticky chrome leaves it visible.
-3. At a mobile width open the menu with the keyboard (`Enter`/`Space`): focus moves into the sheet and cannot leave it while open.
-4. Press `Escape`: the sheet closes, focus returns to the trigger, and the page scrolls again (no stuck scroll lock).
+3. At a mobile width open the navigation by keyboard. A modal contains focus until closed. A disclosure keeps links in normal tab order and reflects its state with `aria-expanded`.
+4. Dismiss the open menu with `Escape` and check focus return and scroll unlock. Cross the navigation breakpoint with a link focused. If it disappears, move focus to a visible equivalent. Keep unrelated focus in place.
 5. In a segmented radio group, use arrows to change the selection and `Tab` to leave the group. The choice stays identifiable after focus moves away, including in forced colors.
-6. In a form, submit with `Enter`; on failure focus reaches the error summary or the first invalid field, and entered values remain.
+6. Check validation and recovery with synthetic data only at an authorized test destination. The first invalid field or summary receives focus and values remain. Use code review for a live form without an authorized test path.
 7. Open and close a dialog with the keyboard; check focus entry, containment, `Escape` and focus return.
 8. Zoom text to 200% and repeat steps 1–3: no control or message is clipped or covered.
 9. At 320 CSS px keep essential actions reachable without horizontal page scrolling. A genuinely two-dimensional table may scroll in its own labeled region.

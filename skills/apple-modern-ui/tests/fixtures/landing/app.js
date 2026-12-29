@@ -53,6 +53,8 @@ if (sheet && menuButton && headerNav && typeof sheet.showModal === "function" &&
   function syncNavigation() {
     const focused = document.activeElement;
     const closing = !narrow.matches && sheet.open;
+    const moveToMenu = narrow.matches && headerNav.contains(focused);
+    const moveToNav = closing || (!narrow.matches && focused === menuButton);
     const href = closing ? focused?.closest("a[href]")?.href : null;
     headerNav.hidden = narrow.matches;
     menuButton.hidden = !narrow.matches;
@@ -60,6 +62,9 @@ if (sheet && menuButton && headerNav && typeof sheet.showModal === "function" &&
     if (closing) {
       sheet.close();
       syncScrollLock();
+    }
+    if (moveToMenu) menuButton.focus();
+    if (moveToNav) {
       const links = Array.from(headerNav.querySelectorAll("a[href]"))
         .filter(link => link.getClientRects().length);
       (links.find(link => link.href === href) || links[0])?.focus();

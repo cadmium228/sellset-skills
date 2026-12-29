@@ -9,7 +9,7 @@ command -v rg >/dev/null 2>&1 || { printf '%s\n' 'ripgrep (rg) is required.' >&2
 findings=0
 errors=0
 scanned=0
-globs=(-g '*.{css,scss,html,htm,tsx,jsx,ts,js,vue,svelte,astro,mdx}'
+globs=(-g '*.{css,scss,html,htm,tsx,jsx,ts,js,mjs,cjs,mts,cts,vue,svelte,astro,mdx}'
   -g '!**/node_modules/**' -g '!**/vendor/**' -g '!**/dist/**'
   -g '!**/build/**' -g '!**/.next/**' -g '!**/coverage/**'
   -g '!**/*.min.*' -g '!**/*.test.*' -g '!**/*.spec.*')
@@ -26,7 +26,8 @@ fi
 check() {
   local name="$1" pattern="$2" out status
   shift 2
-  out=$(rg --no-config --color never --no-heading -n "${globs[@]}" "$@" -- "$pattern" "$DIR")
+  out=$(rg --no-config --color never --no-heading -n --column --max-columns 300 \
+    "${globs[@]}" "$@" -- "$pattern" "$DIR")
   status=$?
   scanned=$((scanned + 1))
   if [ "$status" -gt 1 ]; then
@@ -41,7 +42,7 @@ check() {
 }
 
 check 'Broad transitions / focus removal / global overflow hidden / zoom restrictions' \
-  'transition\s*:\s*all|outline\s*:\s*(none|0)\b|overflow-x\s*:\s*hidden|user-scalable\s*=\s*no|maximum-scale\s*=\s*1'
+  "transition\\s*:\\s*all\\b|outline\\s*:\\s*(none|0)\\b|overflow-x\\s*:\\s*hidden|user-scalable\\s*=\\s*(?:no|0)\\b|maximum-scale\\s*=\\s*(?:[01](?:\\.[0-9]+)?|\\.[0-9]+)(?:[\\s,;\"']|$)" -i
 check 'Color literals in CSS/JS outside common token/theme modules (review project conventions)' \
   '#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b' \
   -g '!**/*token*.*' -g '!**/*theme*.*' -g '!**/*.html' -g '!**/*.htm' -g '!**/*.mdx'
@@ -52,7 +53,7 @@ check 'Vague promotional copy (review context, not an absolute word ban)' \
 check 'Layout transitions (review scope and measured cost)' \
   'transition\s*:[^;]*\b(width|height|top|left|margin|padding)\b'
 check 'Placeholder navigation' \
-  "href\\s*=\\s*['\"]#['\"]"
+  "(?:^|[[:space:]<])href\\s*=\\s*(?:\\{\\s*)?['\"]\\s*#?\\s*['\"]" -i
 check 'Full-viewport height on mobile (use svh/dvh)' \
   '(?:min-|max-)?height\s*:\s*100vh'
 

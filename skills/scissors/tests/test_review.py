@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -21,6 +22,22 @@ class MarkerSelection(unittest.TestCase):
     def test_missing_pts_is_a_labeled_estimate(self):
         times = review.sample_times(b'[showinfo] n: 0 pts: NOPTS pts_time:NOPTS', [30], 30, 1)
         self.assertEqual(times, [dict(frame=30, pts_s=None, time_s=1, source='estimate')])
+
+    @patch.object(review, 'execute', return_value=b'{"input_i": "-15", "input_tp": "-2"}')
+    def test_report_both_sides_of_audio_offsets_and_unknown_timestamps(self, _):
+        audio = dict(index=1, codec_name='aac', sample_rate='48000', channels=2,
+                     start_time='0.75', duration='2.5')
+        for start, length, offsets, messages in (
+                ('0.75', '2.5', (-.25, .25), ['starts 0.250s before', 'ends 0.250s after']),
+                ('1.25', '1.5', (.25, -.25), ['starts 0.250s after', 'ends 0.250s before']),
+                ('0.75', '2.25', (-.25, 0), ['starts 0.250s before']),
+                ('N/A', '2', (None, None), []), ('1', 'N/A', (0, None), [])):
+            with self.subTest(start=start, length=length):
+                warnings = []
+                audio.update(start_time=start, duration=length)
+                report = review.measure_audio('mix.mp4', audio, dict(start_time='1'), 2, .05, warnings)
+                self.assertEqual((report['start_offset_s'], report['end_offset_s']), offsets)
+                self.assertEqual(warnings, [f'Audio {message} video' for message in messages])
 
     def test_phone_video_uses_display_size_and_actual_pts(self):
         with tempfile.TemporaryDirectory() as temp:

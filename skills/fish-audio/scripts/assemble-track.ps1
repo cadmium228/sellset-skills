@@ -19,6 +19,7 @@ $target = Get-NewWavPath $OutFile
 if ($ReportFile -and ([IO.Path]::GetExtension($ReportFile) -ne '.json' -or (Test-Path -LiteralPath $ReportFile))) {
     throw 'Choose a new .json report path.'
 }
+$timelineHash = (Get-FileHash -LiteralPath $Timeline -Algorithm SHA256).Hash
 $doc = Read-ProjectJson $Timeline
 if (!$doc.fps -or $doc.lines -isnot [array] -or !$doc.lines.Count -or $doc.summary.clipCount -ne $doc.lines.Count) {
     throw 'Use the JSON written by sync-timeline.ps1.'
@@ -41,7 +42,7 @@ $jobs = @(for ($i = 0; $i -lt $lines.Count; $i++) {
     $rate = [double]$line.playbackRate
     if ($rate -lt 0.5 -or $rate -gt 2) { throw "Review '$id'. Local speech playback supports 0.5 to 2x." }
     $path = (Get-Item -LiteralPath $line.audio).FullName
-    if ($line.Contains('audioHash')) { $null = Get-ClipHash $path $line.audioHash $id }
+    $audioHash = if ($line.Contains('audioHash') -or $ReportFile) { Get-ClipHash $path $line.audioHash $id }
     $length = Get-ClipLength $path
     if ([math]::Abs($line.sourceDuration - $length) -gt 0.001 -or
         [math]::Abs($line.start + $length / $rate - $line.end) -gt 0.001 -or
@@ -54,7 +55,10 @@ $jobs = @(for ($i = 0; $i -lt $lines.Count; $i++) {
     $end = Get-Samples $line.end
     if ($end -le $start) { throw "Empty audio interval at '$id'." }
     $maxSample = [math]::Max($maxSample,$end)
-    [pscustomobject]@{ id = $id; path = $path; start = $start; end = $end; rate = $rate; level = $null }
+    [pscustomobject]@{
+        id = $id; path = $path; start = $start; end = $end; rate = $rate; level = $null
+        audioHash = $audioHash; timingsHash = $line.timingsHash
+    }
 })
 if ($PSBoundParameters.ContainsKey('DurationSeconds')) {
     $requested = Get-Samples $DurationSeconds
@@ -122,10 +126,15 @@ try {
 }
 $report = [pscustomobject]@{
     audio = $target; duration = $measured; sampleRate = $sampleRate; channels = $Channels
+    timelineHash = $timelineHash
+    audioHash = if ($ReportFile) { (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash }
     clips = $jobs.Count; lanes = $lanes.Count; targetLufs = $goal; level = $level
     missingTimingIds = $doc.summary.missingTimingIds
     lines = @(foreach ($job in $jobs) {
-        [ordered]@{ id = $job.id; startSample = $job.start; endSample = $job.end; playbackRate = $job.rate; level = $job.level }
+        [ordered]@{
+            id = $job.id; startSample = $job.start; endSample = $job.end; playbackRate = $job.rate; level = $job.level
+            audioHash = $job.audioHash; timingsHash = $job.timingsHash
+        }
     })
 }
 if ($ReportFile) { Write-ProjectJson $ReportFile $report }

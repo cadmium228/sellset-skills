@@ -40,47 +40,57 @@ def validate_product(design):
 class FactText(HTMLParser):
     """Read literal marked text, ignoring the info wrappers removed for a cover."""
 
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
+            "meta", "param", "source", "track", "wbr"}
+
     def __init__(self, cover, label):
         super().__init__(convert_charrefs=True)
         self.cover, self.label = cover, label
         self.values = {}
         self.skus = set()
         self.tag, self.depth, self.key = "", 0, None
+        self.hidden_tag, self.hidden_depth = "", 0
         self.parts = []
 
     def handle_starttag(self, tag, attrs):
+        if self.hidden_depth:
+            if tag == self.hidden_tag:
+                self.hidden_depth += 1
+            return
         data = dict(attrs)
+        if tag == "template" or (self.cover and data.get("data-layer") == "info"):
+            if tag not in self.VOID:
+                self.hidden_tag, self.hidden_depth = tag, 1
+            return
+        if "data-sku" in data:
+            self.skus.add(data["data-sku"])
         if self.depth:
             if tag == self.tag:
                 self.depth += 1
-            if self.key and "data-fact" in data:
+            if "data-fact" in data:
                 raise Fail(f"{self.label}: do not nest data-fact elements")
-            if self.key and "data-sku" in data:
-                self.skus.add(data["data-sku"])
             if tag == "br":
                 self.handle_data(" ")
             return
-        hidden = self.cover and data.get("data-layer") == "info"
-        if not hidden and "data-sku" in data:
-            self.skus.add(data["data-sku"])
-        if not hidden and "data-fact" not in data:
+        if "data-fact" not in data:
             return
-        if tag in ("area", "base", "br", "col", "embed", "hr", "img", "input", "link",
-                   "meta", "param", "source", "track", "wbr"):
-            if hidden:
-                return
+        if tag in self.VOID:
             raise Fail(f"{self.label}: put data-fact on a text element")
         self.tag, self.depth = tag, 1
-        self.key = None if hidden else data["data-fact"]
-        if not hidden and not nonempty(self.key):
+        self.key = data["data-fact"]
+        if not nonempty(self.key):
             raise Fail(f"{self.label}: missing data-fact ID")
         self.parts = []
 
     def handle_data(self, data):
-        if self.depth and self.key:
+        if self.depth and not self.hidden_depth:
             self.parts.append(data)
 
     def handle_endtag(self, tag):
+        if self.hidden_depth:
+            if tag == self.hidden_tag:
+                self.hidden_depth -= 1
+            return
         if self.depth and tag == self.tag:
             self.depth -= 1
             if not self.depth and self.key:
@@ -93,11 +103,12 @@ class FactText(HTMLParser):
             return
         self.feed(html)
         self.close()
-        if self.depth:
-            raise Fail(f"{self.label}: unclosed marked <{self.tag}>")
+        if self.depth or self.hidden_depth:
+            tag = self.hidden_tag if self.hidden_depth else self.tag
+            raise Fail(f"{self.label}: unclosed marked <{tag}>")
 
 
-def slide_facts(design, slide, job, label, *, impact=False):
+def slide_facts(design, slide, job, label, *, impact=False, cache=None):
     """Both explicit references and markup count. An impact report must work mid-edit."""
     if "question" in slide and not nonempty(slide["question"]):
         raise Fail(f"{label}: question must be a non-empty string")
@@ -105,8 +116,14 @@ def slide_facts(design, slide, job, label, *, impact=False):
     if not isinstance(ids, list) or not all(nonempty(k) for k in ids) or len(set(ids)) != len(ids):
         raise Fail(f"{label}: fact_ids must be an array of distinct non-empty IDs")
     sku = design.get("sku")
-    marked = FactText(job.cover, label)
-    marked.read(job.source)
+    # A shared source can appear in several slots. Cover and infographic visibility differ.
+    key = (job.source, job.cover)
+    marked = cache.get(key) if cache is not None else None
+    if marked is None:
+        marked = FactText(job.cover, label)
+        marked.read(job.source)
+        if cache is not None:
+            cache[key] = marked
     used = set(ids).union(marked.values)
     if impact:
         return used

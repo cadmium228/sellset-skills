@@ -22,9 +22,9 @@ if ($MinDuration -gt $MaxDuration -or ![double]::IsFinite($MaxDuration + $MinDur
 }
 $vtt = $ext -eq '.vtt'
 $separator = if ($vtt) { '.' } else { ',' }
-$options = @{ AsHashtable = $true }
-if ((Get-Command ConvertFrom-Json).Parameters.ContainsKey('DateKind')) { $options.DateKind = 'String' }
-$doc = Get-Content -LiteralPath $Timeline -Raw -Encoding utf8 | ConvertFrom-Json @options
+. "$PSScriptRoot/project.ps1"
+$timelineHash = (Get-FileHash -LiteralPath $Timeline -Algorithm SHA256).Hash
+$doc = Read-ProjectJson $Timeline
 if (!$doc.fps -or !$doc.lines.Count) { throw 'Use the timeline JSON written by sync-timeline.ps1.' }
 if ($doc.summary.missingTimingIds.Count) {
     throw "Missing timings for $($doc.summary.missingTimingIds -join ', '). Restore them and rebuild the timeline."
@@ -149,6 +149,7 @@ try {
 } finally { $stream.Dispose() }
 $options = @{
     InputFile = $target; OutFile = $ReviewFile; SourceIds = $ids.ToArray(); SourceWarnings = $sourceWarnings.ToArray()
+    SourceTimelineHash = $timelineHash
     MaxCps = $MaxCps; MinDuration = $MinDuration; MaxDuration = $MaxDuration
     MaxLineLength = $MaxLineLength; MaxLines = $MaxLines
 }

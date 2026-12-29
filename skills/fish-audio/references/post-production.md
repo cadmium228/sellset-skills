@@ -35,9 +35,16 @@ Assembly checks source lengths and any saved audio hashes, refuses unresolved ov
 
 ~~~powershell
 $qa = & "$scripts/check-audio.ps1" -Manifest take-01/project.json -OutFile recordings.json
-$report = & "$scripts/review-project.ps1" -AudioReport recordings.json -Timeline timeline.json -CaptionReport captions.json -Estimate forecast.json -Track narration.wav -OutFile delivery.json
+$report = & "$scripts/review-project.ps1" -AudioReport recordings.json -Timeline timeline.json -CaptionReport captions.json -Estimate forecast.json -MixReport mix.json -OutFile delivery.json
 $report | Format-List status, warnings, errors, captionIssues, overlapPairs, trackSeconds, targetSeconds
 $report.lines | Format-Table id, lufs, peakDbfs, deltaSeconds, overrunSeconds, errors, warnings -Wrap
 ~~~
 
-Only `-AudioReport` is required. Supply reports from the same edit. `-Estimate` compares spoken duration against the earlier forecast. `-Track` measures the final length and checks timeline and caption bounds. Use `check-audio.ps1 -Audio narration.wav` for actual mix levels. A combined track with external SRT alone has no clip-relative JSON, so a missing-sidecar warning is expected. Automated checks cannot assess delivery, pronunciation or speaker identity.
+Only `-AudioReport` is required. Supply reports from the same edit.
+
+- `-MixReport` reads the WAV path from the assembly report. To check a copy in another location, also pass `-Track` with that path. Without the report, `-Track` measures length and checks caption and timeline bounds only.
+- Without `-Timeline`, the recording and mix reports must agree on line IDs and per-line audio and timing hashes. Missing hashes in older reports prompt review. Supply the matching timeline to check editing windows and compare retimed lengths with the forecast.
+- New reports compare available hashes of recordings, timing JSON, timeline, subtitle file and mixed WAV. A mismatch or a moved subtitle file needs review. Even reformatting timeline JSON changes its hash. Check the edit before reusing outputs. Older reports lack some comparisons.
+- After proofreading, check the edited SRT or VTT again and supply the new review. Standalone caption checks cannot establish which timeline produced a file. `-Estimate` compares the edited durations with an earlier forecast.
+
+Use `check-audio.ps1 -Audio narration.wav` for actual mix levels. A combined track with external SRT alone has no clip-relative JSON, so a missing-sidecar warning is expected. Automated checks cannot assess delivery, pronunciation or speaker identity.

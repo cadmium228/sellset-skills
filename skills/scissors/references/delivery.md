@@ -39,6 +39,8 @@ An early failure, such as missing required speech, may prevent report creation. 
 
 On success, open `*.frames.png` and `*.review.json`. Check `warnings`, appearance, sync, and actual file properties. The report keeps coded `width` and `height` and compares `display_size` with `--expect` after applying sample aspect ratio and rotation. `sample_times` records decoded `pts_s` and playback `time_s` relative to the file start. A label with `est.` or `source: estimate` means the timestamp was unavailable. Verify those positions via `ffmpeg.md` §1 before cutting variable-rate footage.
 
+Check `audio.start_offset_s` and `audio.end_offset_s` when present. Each is the selected audio boundary minus the matching video boundary, in seconds. Negative means earlier, positive means later and `null` means the timestamps or duration were unavailable. Inspect intentional lead-ins or tails before changing anything. Matching stream boundaries cannot establish word or effect sync.
+
 Compare loudness with the brief. A full web mix typically targets −16 to −14 LUFS and a peak ≤ −1 dBTP. Other files may have different requirements (`mix.md`). Use `frames.py` only if you need additional moments. For a suspect file or an integrity check, decode all audio and video streams to the end.
 
 ```bash

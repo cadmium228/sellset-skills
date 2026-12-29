@@ -23,6 +23,14 @@ $targetSet = $PSBoundParameters.ContainsKey('TargetSeconds')
 $warnings = [Collections.Generic.List[string]]::new()
 $rates = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
 $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+$scriptCounts = @{}
+$countsByHash = @{}
+foreach ($line in $data.lines) {
+    $n = Get-SpeechWordCount $line.text
+    if (!$n) { throw "Cannot estimate '$($line.id)' without spoken words." }
+    $scriptCounts[$line.id] = $n
+    if ($Previous.Count -and !$forced) { $countsByHash[(Get-StringHash $line.text)] = $n }
+}
 if (!$ModelId) { $ModelId = $data.model }
 if ($Previous.Count -and !$forced) {
     . "$PSScriptRoot/clip-duration.ps1"
@@ -38,11 +46,24 @@ if ($Previous.Count -and !$forced) {
                 $source = (Get-Item -LiteralPath $old.audio).FullName
                 if ($seen.Contains($source)) { continue }
                 if ($old.audioHash -and (Get-FileHash -Algorithm SHA256 -LiteralPath $source).Hash -cne $old.audioHash) { throw 'changed audio' }
-                $n = [int]$old.wordCount
-                if (!$n) {
+                # A matching line ID alone does not prove the wording stayed the same.
+                $estimateNote = $null
+                if ($old.wordCountVersion -eq $speechWordCountVersion -and $old.wordCount) {
+                    $n = [int]$old.wordCount
+                } elseif ($old.textHash -and $countsByHash.ContainsKey($old.textHash)) {
+                    $n = $countsByHash[$old.textHash]
+                } elseif ($old.text -is [string] -and $old.text.Trim() -and
+                    (!$old.textHash -or (Get-StringHash $old.text) -eq $old.textHash)) {
+                    $n = Get-SpeechWordCount $old.text
+                } elseif ($old.timings -and (Test-Path -LiteralPath $old.timings -PathType Leaf)) {
+                    if ($old.timingsHash) { $null = Get-ClipHash $old.timings $old.timingsHash $old.id }
                     $timing = Read-ProjectJson $old.timings
                     $n = Get-SpeechWordCount ($timing.segments.text -join ' ')
-                }
+                    $estimateNote = 'estimated the word count from timing segments'
+                } elseif ($old.wordCount) {
+                    $n = [int]$old.wordCount
+                    $estimateNote = 'used an older word count without the original text. Stress marks may inflate the estimated rate'
+                } else { throw 'missing spoken text, timings and word count' }
                 if ($n -lt 3) { continue }
                 $seconds = Get-ClipLength $source
                 if ($seconds -lt 1) { continue }
@@ -52,9 +73,21 @@ if ($Previous.Count -and !$forced) {
                 if (!$rates.ContainsKey($voice)) { $rates[$voice] = [Collections.Generic.List[double]]::new() }
                 $rates[$voice].Add($baseRate)
                 $null = $seen.Add($source)
-                if (!$old.wordCount -or !$old.speed) { $warnings.Add("$($old.id) used legacy timing words or assumed speed 1.") }
+                if ($estimateNote) { $warnings.Add("$($old.id) $estimateNote.") }
+                if (!$old.speed) { $warnings.Add("$($old.id) assumed synthesis speed 1.") }
             } catch { $warnings.Add("Skipped $($old.id) in '$file' ($($_.Exception.Message)).") }
         }
+    }
+}
+# The same voice often serves hundreds of lines. Sort each history once.
+$history = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+foreach ($voice in $rates.psbase.Keys) {
+    $sample = $rates[$voice]
+    $sample.Sort()
+    $middle = [int][math]::Floor($sample.Count / 2)
+    $history[$voice] = @{
+        samples = $sample.Count
+        median = ($sample[$middle] + $sample[$sample.Count - 1 - $middle]) / 2
     }
 }
 $cursor = 0.0
@@ -62,8 +95,7 @@ $extent = 0.0
 $words = 0
 $fixedStarts = $false
 $rows = @(foreach ($line in $data.lines) {
-    $n = Get-SpeechWordCount $line.text
-    if (!$n) { throw "Cannot estimate '$($line.id)' without spoken words." }
+    $n = $scriptCounts[$line.id]
     if ($line.text -match '\d|[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]') {
         $warnings.Add("$($line.id) contains digits or unsegmented text. A word-count estimate may be unreliable.")
     }
@@ -72,11 +104,9 @@ $rows = @(foreach ($line in $data.lines) {
     $source = if ($forced) { 'manual' } else { 'profile' }
     $rate = $Wpm
     $count = 0
-    if ($voice -and $rates.ContainsKey($voice)) {
-        $sample = @($rates[$voice] | Sort-Object)
-        $count = $sample.Count
-        $middle = [int][math]::Floor($count / 2)
-        $rate = ($sample[$middle] + $sample[$count - 1 - $middle]) / 2
+    if ($voice -and $history.ContainsKey($voice)) {
+        $count = $history[$voice].samples
+        $rate = $history[$voice].median
         $source = 'history'
     }
     $effective = $rate * ($line.speed ?? 1) * ($line.playbackRate ?? 1)
