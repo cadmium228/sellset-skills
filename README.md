@@ -1,3 +1,5 @@
+![Sellset Skills](assets/sellset/00-sellset-skills.png)
+
 # Sellset Skills
 
 Six agent skills for editing short videos, generating voiceovers, building web interfaces with interactive 3D and designing graphics for screen, print and marketplace listings. Install only the ones you need.
@@ -15,6 +17,8 @@ Six agent skills for editing short videos, generating voiceovers, building web i
 
 ### [Scissors](skills/scissors/)
 
+![Scissors](assets/sellset/01-scissors.png)
+
 Plans and edits short videos for Reels, Shorts, TikTok and similar feeds. Cuts, captions and sound effects follow named markers on one timeline. Scissors keeps titles free of decorative category headings. When editing spoken video, it adds visible captions and saves an editable SRT by default. It can [transcribe Russian speech locally with GigaAM](skills/scissors/references/captions.md).
 
 > Turn `demo.mp4` into a 20-second vertical tutorial. Show the result first, caption the steps and check the exported file against the timeline.
@@ -22,6 +26,8 @@ Plans and edits short videos for Reels, Shorts, TikTok and similar feeds. Cuts, 
 For rendering, see [Windows setup](skills/scissors/references/render.md). The workflow uses Python, FFmpeg, Node.js and a pinned Remotion runtime. The project helper defaults to `assets/runtime`. To use a separate installation, set `MOTIONLAB_HOME` and, for 3D work, `BLENDER_EXE`. You can also store these paths in an optional `local.json` beside `SKILL.md`.
 
 ### [Fish Audio](skills/fish-audio/)
+
+![Fish Audio](assets/sellset/02-fish-audio.png)
 
 Finds voices and generates narration, multi-speaker dialogue or separate clips for each line. When you leave casting to the agent, it ranks voices by usage in the target language and compares available previews for clarity, natural delivery and fit. It can export timing data as JSON, SRT or WebVTT. Use Scissors to transcribe an existing recording.
 
@@ -31,17 +37,23 @@ Use PowerShell 7.3+ with the bundled Windows x64 CLI (`bin/fish-audio.exe`) or a
 
 ### [Apple Modern UI](skills/apple-modern-ui/)
 
+![Apple Modern UI](assets/sellset/03-apple-modern-ui.png)
+
 Designs and reviews responsive pages, storefronts and application screens. The package includes Onest, offline contrast and layout checks, and a [web 3D guide](skills/apple-modern-ui/references/3d.md) for WebGL, Three.js and React Three Fiber. The same skill handles model framing, lighting, accessible controls and fallback views.
 
 > Add a rotatable view of `speaker.glb` beside the product details. Keep the purchase button usable on mobile and show the supplied poster if WebGL fails.
 
 ### [Landing Master](skills/landing-master/)
 
+![Landing Master](assets/sellset/04-landing-master.png)
+
 Builds or revises one-page product and service sites. It works from the audience, offer, available evidence and intended action to choose a visual direction, order sections, write copy and build forms. Use it alone for landing-page copy, offers or structure. Pair it with Apple Modern UI from the start for a new landing page, redesign, visual concept or full review.
 
 > Build a one-page site for a photo studio using the supplied portfolio and price sheet. Lead visitors to a booking request and show what happens if the form fails.
 
 ### [GraphicX](skills/graphicx/)
+
+![GraphicX](assets/sellset/05-graphicx.png)
 
 Creates, edits and adapts static graphics for screen and print: illustrations, photo composites, posters, covers, banners, logos, packaging and infographics. It works from the brief and supplied material, keeps required content intact and prepares the requested files with suitable dimensions, typography and color. Use Ozon Graphic for marketplace product covers and galleries.
 
@@ -50,6 +62,8 @@ Creates, edits and adapts static graphics for screen and print: illustrations, p
 Optional local helpers need Python 3.10+: the [raster tools](skills/graphicx/references/raster.md) use Pillow with ImageCms for image inspection, screen copies and comparison sheets; the [vector tools](skills/graphicx/references/vector.md) use PySide6 with QtSvg to outline SVG text or export PNG. The skill can also work in the project's existing image editor.
 
 ### [Ozon Graphic](skills/ozon-graphic/)
+
+![Ozon Graphic](assets/sellset/06-ozon-graphic.png)
 
 Uses a real product photograph and verified specifications to create covers and gallery slides for Ozon, Wildberries and Yandex Market. It checks marketplace overlay zones, product visibility and claims, then produces editable HTML, a standalone HTML file, a PNG and a 240-pixel thumbnail. The [composition guide](skills/ozon-graphic/references/composition.md) explains how to frame different product shapes.
 
