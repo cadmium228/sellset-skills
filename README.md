@@ -1,6 +1,6 @@
 # Sellset Skills
 
-Five agent skills for editing short videos, generating voiceovers, building web interfaces with interactive 3D and creating marketplace product images. Install only the ones you need.
+Six agent skills for editing short videos, generating voiceovers, building web interfaces with interactive 3D and designing graphics for screen, print and marketplace listings. Install only the ones you need.
 
 | If you need to… | Start with |
 | --- | --- |
@@ -8,6 +8,7 @@ Five agent skills for editing short videos, generating voiceovers, building web 
 | Generate narration or dialogue with timed subtitles | [Fish Audio](skills/fish-audio/SKILL.md) |
 | Design a web interface or add an interactive 3D viewer | [Apple Modern UI](skills/apple-modern-ui/SKILL.md) |
 | Explain an offer and guide visitors to one action | [Landing Master](skills/landing-master/SKILL.md) |
+| Create or edit a poster, illustration, logo or other static image | [GraphicX](skills/graphicx/SKILL.md) |
 | Turn a product photograph into a marketplace cover or slide | [Ozon Graphic](skills/ozon-graphic/SKILL.md) |
 
 ## What each skill does
@@ -36,9 +37,17 @@ Designs and reviews responsive pages, storefronts and application screens. The p
 
 ### [Landing Master](skills/landing-master/)
 
-Builds or revises one-page product and service sites. It works from the audience, offer, available evidence and intended action to choose a visual direction, order sections, write copy and build forms. Use it when the problem is what a page should say and how visitors should respond. Choose Apple Modern UI instead when the flow is already settled and the interface needs work.
+Builds or revises one-page product and service sites. It works from the audience, offer, available evidence and intended action to choose a visual direction, order sections, write copy and build forms. Use it alone for landing-page copy, offers or structure. Pair it with Apple Modern UI from the start for a new landing page, redesign, visual concept or full review.
 
 > Build a one-page site for a photo studio using the supplied portfolio and price sheet. Lead visitors to a booking request and show what happens if the form fails.
+
+### [GraphicX](skills/graphicx/)
+
+Creates, edits and adapts static graphics for screen and print: illustrations, photo composites, posters, covers, banners, logos, packaging and infographics. It works from the brief and supplied material, keeps required content intact and prepares the requested files with suitable dimensions, typography and color. Use Ozon Graphic for marketplace product covers and galleries.
+
+> Turn `event.jpg` and the supplied text into an exhibition poster. Keep the title editable and deliver a 1080 × 1350 PNG plus a square version for social media.
+
+Optional local helpers need Python 3.10+: the [raster tools](skills/graphicx/references/raster.md) use Pillow with ImageCms for image inspection, screen copies and comparison sheets; the [vector tools](skills/graphicx/references/vector.md) use PySide6 with QtSvg to outline SVG text or export PNG. The skill can also work in the project's existing image editor.
 
 ### [Ozon Graphic](skills/ozon-graphic/)
 
@@ -59,7 +68,7 @@ npx skills add cadmium228/sellset-skills --list
 npx skills add cadmium228/sellset-skills -g -a codex --skill scissors fish-audio --copy
 ```
 
-To install all five, use `--skill '*'` in place of `--skill scissors fish-audio`. Check for existing copies in both `~/.agents/skills/` and `~/.codex/skills/` first. Back up local edits before reinstalling.
+To install all six, use `--skill '*'` in place of `--skill scissors fish-audio`. To install GraphicX on its own, use `--skill graphicx`. Check for existing copies in both `~/.agents/skills/` and `~/.codex/skills/` first. Back up local edits before reinstalling.
 
 ### Manual installation
 
